@@ -12,3 +12,6 @@ PROMPT.md
 # Системне
 *.deb
 .DS_Store
+
+# тимчасові probe-файли для автопревірок
+site/__*.html
