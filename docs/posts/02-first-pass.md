@@ -1,46 +1,77 @@
 # Допис 02 — Перший Stage-1 PASS (етап 12 плану)
 
-**Статус:** чернетва, не опубліковано
-**Підготовлено:** 2026-12-19 | **Канали:** dev.to (основний) або Mastodon (коротка версія)
-**Матеріали:** лог `../baseline/observatory-stage1-pass.txt` (25 PASS, exit 0), скріншот сторінки `../baseline/observatory-page.png`, зображення `img/post-02-first-pass.png` (1200×630)
+**Статус:** чернетка, не опубліковано
+**Підготовлено:** 2026-12-19
+**Канали:** dev.to (основний) або Mastodon (коротка версія)
 
-## Текст для dev.to (основний, технічний)
+**Матеріали:**
+- Лог перевірки: `../baseline/observatory-stage1-pass.txt` — 25 PASS, exit code 0.
+- Скріншот сторінки: `../baseline/observatory-page.png`.
+- Зображення для публікації: `img/post-02-first-pass.png` (1200×630).
+- Обкладинка dev.to: `img/post-02-first-pass-devto.png` (**1000×420**, окрема).
 
-> **I ran the official Open Agentic Web conformance checker on my hackathon site — first PASS**
->
-> Building [Agentic Site Observatory](https://github.com/koztechie/agentic-site-observatory) for the Open Agentic Web Challenge, I wanted a hard signal early: does the site conform to MVP Profile 0.3?
->
-> The official checker is `conformance/check_site.mjs` from `cognizant-ai-labs/agentic-web`. It takes a URL, reads the published files, then opens the page in Chrome and uses it as a visitor would. Results on my two-agent site (coordinator → auditor):
->
-> ```text
-> 25 × PASS   1 × WARN (S2 site.https — loopback http, expected locally)
-> 1 × INFO    (P2 page.model — no LLM key set, real model request skipped)
-> Result: PASS
-> ```
->
-> Two things I learned the hard way:
-> 1. The checker wants a **URL**, not a folder — run `serve_site.mjs` first, it also serves the CORS headers your `M2 manifest.cors` check needs.
-> 2. For local builds you need `--local-site`, otherwise `P1 page.runs` fails with "publish the page at a public address".
->
-> First run failed on `N10 network.grounded` + `P3 page.grounded` — the site had no grounded capability yet. Fixed by registering one read-only site action (`get_observatory_state`) in the manifest and wiring it to both agents. The build also generated the action bridge for future partner calls.
->
-> Honest caveat the checker itself prints: without a key it skips the real model request. And, as our reports will always say: conformance is not trust; consent is not safety.
->
-> Work in progress for the Open Agentic Web Challenge — repo: https://github.com/koztechie/agentic-site-observatory
+## Назва для dev.to
 
-## Текст для Mastodon (≤280 символів)
+**First Stage-1 PASS: running the official Open Agentic Web conformance checker**
 
-> Перший Stage-1 PASS для мого хакатонського сайту: офіційний чекер `check_site.mjs` → 25 PASS, 1 WARN (loopback), Result: PASS. Два уроки: чекер хоче URL + `serve_site.mjs`, а не папку; локально — `--local-site`. N10/P3 виправив однією read-дією. Work in progress: https://github.com/koztechie/agentic-site-observatory
+## Теги для dev.to (4)
 
-## Alt-текст для зображення
+`webdev` · `ai` · `opensource` · `javascript`
 
-«Термінал на темному тлі: вивід офіційного чекера конформансу зеленими рядками PASS і підсумком Result: PASS, поруч заголовок First PASS».
+## dev.to — основна технічна версія
 
-## Чек-ліст публікації
+**I ran the official Open Agentic Web conformance checker on my hackathon site. It passed Stage 1.**
 
-- [ ] dev.to (або Mastodon) — із зображенням 1200×630
-- [ ] Після публікації: дата в цьому файлі, статус → «опубліковано»
+I'm building [Agentic Site Observatory](https://github.com/koztechie/agentic-site-observatory) for the Open Agentic Web Challenge. I wanted an objective signal early in development: does the site conform to MVP Profile 0.3?
+
+The official checker is `conformance/check_site.mjs` from `cognizant-ai-labs/agentic-web`. It takes a URL, reads the published files, then opens the page in Chrome and checks it from a visitor's perspective.
+
+I ran it against my two-agent setup (coordinator → auditor). The result:
+
+```text
+25 × PASS
+1 × WARN (S2 site.https — loopback http, expected locally)
+1 × INFO (P2 page.model — no LLM key set, real model request skipped)
+
+Result: PASS
+```
+
+Two things I had to figure out along the way:
+
+1. The checker expects a **URL**, not a directory. Run `serve_site.mjs` first. It also serves the CORS headers required by the `M2 manifest.cors` check.
+2. For local builds, pass `--local-site`. Otherwise, `P1 page.runs` fails with "publish the page at a public address".
+
+The first run did not pass. It failed on `N10 network.grounded` and `P3 page.grounded`: the site didn't have a grounded capability registered yet.
+
+I fixed that by registering one read-only site action, `get_observatory_state`, in the manifest and connecting it to both agents. The build also generated the action bridge needed for future partner calls.
+
+There are limitations worth stating. The checker itself reports that without an API key, it skips the real model request. So this PASS does not mean every part of the system has been exercised.
+
+And the distinction remains important: conformance is not trust; consent is not safety.
+
+The project is still in development for the Open Agentic Web Challenge.
+
+Repository: https://github.com/koztechie/agentic-site-observatory
+
+## Mastodon — коротка версія (до 280 символів)
+
+Перший Stage-1 PASS для Agentic Site Observatory: офіційний `check_site.mjs` повернув 25 PASS, 1 WARN і Result: PASS. Два уроки: чекеру потрібен URL через `serve_site.mjs`, а для локальної перевірки — `--local-site`. `N10` і `P3` виправив однією read-only дією. https://github.com/koztechie/agentic-site-observatory
+
+## Alt-текст
+
+«Термінал на темному тлі. У виводі офіційного чекера конформансу — зелені рядки PASS і підсумок Result: PASS. Поруч заголовок First PASS».
+
+## Чекліст публікації
+
+- [ ] dev.to — назва, чотири теги, обкладинка 1000×420; Mastodon — зображення 1200×630.
+- [ ] Після публікації зафіксувати дату в цьому файлі.
+- [ ] Змінити статус на «опубліковано».
 
 ## Правила
 
-Див. `01-anons-repo.md` (конвенція): окремий файл на допис, зображення 1200×630, метод HTML+CSS → скріншот headless Chrome, планка якості — професійний рівень із самоперевіркою.
+Конвенція описана в `01-anons-repo.md`:
+
+- кожен допис — окремий файл;
+- зображення — 1200×630;
+- метод створення — HTML+CSS із подальшим скриншотом у headless Chrome;
+- вимога до якості — професійний рівень, перевірка готового результату й виправлення знайдених недоліків.

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>First PASS — dev.to cover 1000×420</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1000px; height: 420px; overflow: hidden; }
+
+  body {
+    position: relative;
+    background:
+      radial-gradient(700px 480px at 76% 50%, rgba(52,211,153,.10), transparent 64%),
+      radial-gradient(560px 420px at 6% 100%, rgba(53,194,219,.09), transparent 66%),
+      linear-gradient(158deg, #04090f 0%, #071424 58%, #050d18 100%);
+    font-family: "IBM Plex Sans", "DejaVu Sans", sans-serif;
+    color: #eef5fa;
+    padding: 38px 44px 0;
+    display: flex;
+    gap: 34px;
+  }
+  body::after {
+    content: ""; position: absolute; inset: 0; opacity: .5; mix-blend-mode: overlay; pointer-events: none; z-index: 6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='170' height='170' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .accent {
+    position: absolute; top: 0; left: 0; right: 0; height: 3px; z-index: 5;
+    background: linear-gradient(90deg, #34d399 0%, #35c2db 45%, rgba(53,194,219,0) 100%);
+  }
+
+  /* ===== LEFT ===== */
+  .left { position: relative; z-index: 2; width: 356px; flex: none; padding-top: 6px; }
+
+  .eyebrow {
+    display: flex; align-items: center; gap: 10px;
+    font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 500;
+    letter-spacing: .26em; text-transform: uppercase; color: #6ee7b7;
+  }
+  .eyebrow .mark { width: 8px; height: 8px; background: #34d399; box-shadow: 0 0 10px rgba(52,211,153,.9); }
+
+  h1 { margin-top: 26px; }
+  h1 .l1 {
+    display: block; font-size: 56px; line-height: .98; font-weight: 700; letter-spacing: -2px; color: #f4f9fd;
+  }
+  h1 .l2 {
+    display: block; font-family: "IBM Plex Serif", serif; font-style: italic; font-weight: 600;
+    font-size: 62px; line-height: 1.06; letter-spacing: -1px;
+    background: linear-gradient(92deg, #6ee7b7 0%, #34d399 55%, #2dd4bf 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+
+  .tagline { margin-top: 18px; font-size: 16px; line-height: 1.55; color: #97b0c6; }
+  .tagline b { color: #eef5fa; font-weight: 600; }
+
+  .meta {
+    margin-top: 18px; font-family: "IBM Plex Mono", monospace; font-size: 11.5px;
+    color: #6d8fa9; line-height: 1.9; letter-spacing: .02em;
+  }
+  .meta .g { color: #6ee7b7; }
+
+  /* ===== RIGHT: terminal ===== */
+  .termwrap { position: relative; z-index: 2; flex: 1; min-width: 0; padding-top: 10px; }
+  .termwrap::before {
+    content: ""; position: absolute; inset: -30px -40px -40px -30px; z-index: -1;
+    background: radial-gradient(closest-side, rgba(52,211,153,.15), transparent 72%);
+    filter: blur(8px);
+  }
+
+  .term {
+    background: linear-gradient(180deg, rgba(9,20,33,.97), rgba(6,14,25,.98));
+    border: 1px solid rgba(148,197,224,.22);
+    border-radius: 14px;
+    box-shadow: 0 34px 70px -28px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.07);
+    overflow: hidden;
+  }
+  .term .bar {
+    display: flex; align-items: center; gap: 7px; padding: 11px 15px;
+    background: rgba(255,255,255,.04); border-bottom: 1px solid rgba(148,197,224,.16);
+  }
+  .term .bar .d { width: 9px; height: 9px; border-radius: 50%; }
+  .term .bar .d.r { background: #e06c60; } .term .bar .d.y { background: #f0a848; } .term .bar .d.g { background: #4fbf8a; }
+  .term .bar .cmd {
+    margin-left: 8px; font-family: "IBM Plex Mono", monospace; font-size: 12px; color: #7fa8c4;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .term .bar .cmd .p { color: #4fbf8a; }
+
+  .rows { padding: 12px 16px 4px; font-family: "IBM Plex Mono", monospace; font-size: 13.5px; }
+  .row { display: flex; align-items: center; padding: 5.5px 0; }
+  .row .code { color: #35c2db; font-weight: 600; width: 42px; }
+  .row .id { color: #b9d2e4; flex: 1; min-width: 0; }
+  .row .st { font-weight: 600; letter-spacing: .1em; font-size: 12.5px; color: #34d399; }
+  .row .st.warn { color: #f0a848; }
+  .row .st.info { color: #5f819c; }
+  .row .note { color: #5f819c; font-size: 11.5px; margin-left: 10px; max-width: 150px; }
+
+  .divider { height: 1px; background: rgba(148,197,224,.16); margin: 8px 0 0; }
+
+  .result {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 17px 15px; margin-top: 8px;
+    background: linear-gradient(180deg, rgba(52,211,153,.10), rgba(52,211,153,.04));
+    border-top: 1px solid rgba(52,211,153,.3);
+    font-family: "IBM Plex Mono", monospace;
+  }
+  .result .verdict { font-size: 20px; font-weight: 700; color: #6ee7b7; }
+  .result .verdict span { color: #f4f9fd; }
+  .result .count { font-size: 12px; color: #7fa8c4; letter-spacing: .05em; }
+</style>
+</head>
+<body>
+  <div class="accent"></div>
+
+  <div class="left">
+    <div class="eyebrow"><span class="mark"></span>Stage 1 · Conformance</div>
+
+    <h1>
+      <span class="l1">First</span>
+      <span class="l2">PASS.</span>
+    </h1>
+
+    <p class="tagline">The official checker ran on my hackathon site — <b>25 checks, one honest WARN</b>, no key set.</p>
+
+    <div class="meta">
+      two-agent network · <span class="g">coordinator → auditor</span><br>
+      github.com/koztechie/<wbr>agentic-site-observatory
+    </div>
+  </div>
+
+  <div class="termwrap">
+    <div class="term">
+      <div class="bar">
+        <span class="d r"></span><span class="d y"></span><span class="d g"></span>
+        <span class="cmd"><span class="p">$</span> node check_site.mjs --local-site localhost:8090/</span>
+      </div>
+      <div class="rows">
+        <div class="row"><span class="code">S2</span><span class="id">site.https</span><span class="st warn">WARN</span><span class="note">loopback http, expected</span></div>
+        <div class="row"><span class="code">M2</span><span class="id">manifest.cors</span><span class="st">PASS</span></div>
+        <div class="row"><span class="code">N10</span><span class="id">network.grounded</span><span class="st">PASS</span></div>
+        <div class="row"><span class="code">P1</span><span class="id">page.runs</span><span class="st">PASS</span></div>
+        <div class="row"><span class="code">P3</span><span class="id">page.grounded</span><span class="st">PASS</span></div>
+        <div class="row"><span class="code">P4</span><span class="id">page.asks</span><span class="st">PASS</span></div>
+        <div class="row"><span class="code">P6</span><span class="id">page.key</span><span class="st">PASS</span></div>
+        <div class="divider"></div>
+      </div>
+      <div class="result">
+        <span class="verdict">Result: <span>PASS</span></span>
+        <span class="count">25 × PASS · 1 WARN · 1 INFO</span>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
