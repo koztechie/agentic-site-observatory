@@ -11,6 +11,6 @@
 
 ## 2026-12-19
 
-- **Закрито:** етапи 1–13 — реєстрація + TickTick; середовище; spec + чек-лист; репо + допис-анонс ✓; ризик-реєстр; чекер PASS×3; runtime + CORS; partner-чек; API runtime; каркас сайту; **Stage-1 PASS** + допис-02 ✓ (dev.to); **схема звіту + 12 кодів** (`components/report-format/SCHEMA.md`); **UI-каркас** — 3 стани + адаптив 320–1440 перевірено (`index.html`/`styles.css`/`ui.js`).
+- **Закрито:** етапи 1–13 — реєстрація + TickTick; середовище; spec + чек-лист; репо + допис-анонс ✓; ризик-реєстр; чекер PASS×3; runtime + CORS; partner-чек; API runtime; каркас сайту; **Stage-1 PASS** + допис-02 ✓ (dev.to); **схема звіту + 12 кодів** (`components/report-format/SCHEMA.md`); **UI-каркас** — 3 стани + адаптив 320–1440 перевірено (`index.html`/`styles.css`/`ui.js`); **fetch-шар** (`fetcher.js`) — 8 випадків наживо: found×2, unreadable, not-json, 404, invalid, UI end-to-end×2.
 - **Блокувань нема.** Відомі обмеження: Otari-voucher вичерпано (працюємо без ключа — фолбек етапу 39); LLM-кейс безкоштовний лише через OpenRouter free.
-- **Далі:** Етап 15 (~2 год) — in-browser fetch маніфесту/мережі: таймаути, CORS/404/HTML-обробка, стани unverified. *Допис-02 опубліковано 2026-12-19 (dev.to).*
+- **Далі:** Етап 16 (~3 год) — двигун file-level перевірок (коди з `SCHEMA.md`: M1–M3, N1–N5, B1, F1, S1, R1) на даних fetcher. *Допис-02 опубліковано 2026-12-19 (dev.to).*
