@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Call teaser — 1200×630</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    position: relative;
+    background:
+      radial-gradient(760px 560px at 74% 46%, rgba(245,167,66,.08), transparent 62%),
+      radial-gradient(620px 460px at 4% 100%, rgba(53,194,219,.09), transparent 66%),
+      linear-gradient(158deg, #04090f 0%, #071424 58%, #050d18 100%);
+    font-family: "IBM Plex Sans", "DejaVu Sans", sans-serif;
+    color: #eef5fa;
+    padding: 52px 60px 0;
+    display: flex; gap: 44px;
+  }
+  body::after {
+    content: ""; position: absolute; inset: 0; opacity: .5; mix-blend-mode: overlay; pointer-events: none; z-index: 6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='170' height='170' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .accent {
+    position: absolute; top: 0; left: 0; right: 0; height: 3px; z-index: 5;
+    background: linear-gradient(90deg, #34d399 0%, #35c2db 50%, rgba(53,194,219,0) 100%);
+  }
+
+  /* ===== LEFT ===== */
+  .left { position: relative; z-index: 2; width: 452px; flex: none; padding-top: 6px; }
+  .eyebrow {
+    display: flex; align-items: center; gap: 12px;
+    font-family: "IBM Plex Mono", monospace; font-size: 12px; font-weight: 500;
+    letter-spacing: .26em; text-transform: uppercase; color: #6ee7b7;
+  }
+  .eyebrow .mark { width: 9px; height: 9px; background: #34d399; box-shadow: 0 0 10px rgba(52,211,153,.9); }
+  h1 { margin-top: 30px; }
+  h1 .l1 { display: block; font-size: 54px; line-height: 1.04; font-weight: 700; letter-spacing: -1.8px; color: #f4f9fd; }
+  h1 .l2 {
+    display: block; font-family: "IBM Plex Serif", serif; font-style: italic; font-weight: 600;
+    font-size: 57px; line-height: 1.1; letter-spacing: -1px;
+    background: linear-gradient(92deg, #7ee3f2 0%, #35c2db 55%, #6fe8d4 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .tagline { margin-top: 24px; font-size: 19px; line-height: 1.55; color: #97b0c6; max-width: 420px; }
+  .tagline b { color: #eef5fa; font-weight: 600; }
+  .meta {
+    margin-top: 22px; font-family: "IBM Plex Mono", monospace; font-size: 12.5px;
+    color: #6d8fa9; line-height: 1.9;
+  }
+  .meta .g { color: #6ee7b7; }
+
+  /* ===== RIGHT: storyboard ===== */
+  .flow { position: relative; z-index: 2; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0; padding-top: 4px; }
+
+  .mini {
+    background: linear-gradient(180deg, rgba(9,20,33,.97), rgba(6,14,25,.98));
+    border-radius: 14px; overflow: hidden;
+    box-shadow: 0 34px 70px -30px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .mini-consent { border: 1.5px solid rgba(245,167,66,.65); }
+  .mini-result { border: 1.5px solid rgba(52,211,153,.5); }
+
+  .mini .head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 16px; font-family: "IBM Plex Mono", monospace;
+    font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  }
+  .mini-consent .head { background: rgba(245,167,66,.14); color: #f5a742; border-bottom: 1px solid rgba(245,167,66,.35); }
+  .mini-result .head { background: rgba(52,211,153,.12); color: #6ee7b7; border-bottom: 1px solid rgba(52,211,153,.3); }
+
+  .mini .body { padding: 12px 16px 14px; }
+  .row { display: grid; grid-template-columns: 92px 1fr; gap: 8px; padding: 4px 0; align-items: baseline; }
+  .row dt { font-family: "IBM Plex Mono", monospace; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5f819c; }
+  .row dd { margin: 0; font-size: 13px; color: #dce9f4; line-height: 1.45; word-break: break-all; }
+  .row dd .mono { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: #8fd8ea; }
+  .payload {
+    margin-top: 5px; font-family: "IBM Plex Mono", monospace; font-size: 12.5px; color: #8fd8ea;
+    background: #04090f; border: 1px solid rgba(148,197,224,.2); border-radius: 7px; padding: 7px 10px;
+  }
+  .btns { display: flex; gap: 8px; margin-top: 11px; }
+  .b-cancel { flex: 0 0 auto; border: 1.2px solid rgba(148,197,224,.4); color: #9db8cc; background: transparent; border-radius: 7px; padding: 6px 16px; font-size: 12.5px; font-weight: 600; font-family: inherit; }
+  .b-call { flex: 0 0 auto; border: 0; color: #06121f; background: linear-gradient(180deg, #f7b45c, #f09a2e); border-radius: 7px; padding: 6px 16px; font-size: 12.5px; font-weight: 700; font-family: inherit; }
+
+  .arrow {
+    align-self: center; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 8px 0; color: #f5a742; font-family: "IBM Plex Mono", monospace; font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
+  }
+  .arrow .line { width: 2px; height: 22px; background: linear-gradient(180deg, #f5a742, rgba(245,167,66,.15)); }
+  .arrow .tip { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid #f5a742; }
+
+  .raw {
+    font-family: "IBM Plex Mono", monospace; font-size: 12.5px; line-height: 1.6; color: #b9d2e4;
+    background: #04090f; border: 1px solid rgba(148,197,224,.18); border-radius: 7px; padding: 9px 11px;
+    max-height: 96px; overflow: hidden;
+  }
+  .raw .g { color: #6ee7b7; }
+  .raw .dim { color: #5f819c; }
+
+  .rail {
+    position: absolute; left: 60px; right: 60px; bottom: 26px; z-index: 3;
+    border-top: 1px solid rgba(150,200,225,.18); padding-top: 13px;
+    display: flex; justify-content: space-between;
+    font-family: "IBM Plex Mono", monospace; font-size: 12px; letter-spacing: .13em;
+    text-transform: uppercase; color: #5f819c;
+  }
+  .rail .r { color: #9db8cc; }
+  .rail .r b { color: #f4f9fd; }
+</style>
+</head>
+<body>
+  <div class="accent"></div>
+
+  <div class="left">
+    <div class="eyebrow"><span class="mark"></span>Teaser · cross-site call</div>
+    <h1>
+      <span class="l1">What happens when you</span>
+      <span class="l2">call another agent's site?</span>
+    </h1>
+    <p class="tagline">The <b>exact payload</b> is shown before anything leaves your browser. Cancel — and <b>nothing is sent</b>.</p>
+    <div class="meta">
+      consent → call → raw response<br>
+      <span class="g">conformance is not trust · consent is not safety</span>
+    </div>
+  </div>
+
+  <div class="flow">
+    <div class="mini mini-consent">
+      <div class="head"><span>⚠ Consent required</span><span>step 1 / 2</span></div>
+      <div class="body">
+        <div class="row"><dt>Recipient</dt><dd class="mono">localhost:8080/tidewhistle_guesthouse</dd></div>
+        <div class="row"><dt>Payload</dt><dd>exact request, before sending</dd></div>
+        <div class="payload">"What does your site offer? Reply in two sentences."</div>
+        <div class="row" style="margin-top:6px"><dt>Effect</dt><dd>read — only the request text leaves your browser</dd></div>
+        <div class="row"><dt>Your key</dt><dd>never sent to the partner</dd></div>
+        <div class="btns"><span class="b-cancel">Cancel</span><span class="b-call">Call partner</span></div>
+      </div>
+    </div>
+
+    <div class="arrow"><span class="line"></span><span class="tip"></span>after consent</div>
+
+    <div class="mini mini-result">
+      <div class="head"><span>Cross-site result · raw</span><span>step 2 / 2</span></div>
+      <div class="body">
+        <div class="raw"><span class="g">(mock summary)</span> Based on the tools I consulted:<br>{"source":{"origin":"localhost:8080",<br>"network":"tidewhistle_guesthouse"} }<br><span class="dim">388 chars · verbatim · no editing</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rail">
+    <div class="l">github.com/koztechie/agentic-site-observatory</div>
+    <div class="r">Full demo in the <b>submission video</b></div>
+  </div>
+
+</body>
+</html>
