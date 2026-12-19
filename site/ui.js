@@ -10,6 +10,7 @@
 
 import { runChecks } from "./checks.js";
 import { buildReport, serializeReport, parseReport } from "./report.js";
+import { extractReverse } from "./capabilities.js";
 import { getSelectedByokProfile } from "./runtime/byok.js";
 
 const els = {};
@@ -160,6 +161,8 @@ function summaryText(counts, total, durationMs) {
 
 function beginRun(urlKey) {
   const prevRun = lastRuns.get(urlKey);
+  const rev = document.getElementById("reverse");
+  if (rev) rev.hidden = true; // no stale reverse info while re-running
   pending = {
     started: false,
     counts: { pass: 0, fail: 0, warn: 0, unverified: 0 },
@@ -262,10 +265,27 @@ function completeRun(result, urlKey) {
   els.download.hidden = false;
   const caps = lastReport.capabilities || [];
   renderCards(caps);
+  renderReverse(result.site);
   setState("found", {
     message: `Manifest found. ${summaryText(result.summary, result.checks.length, result.durationMs)}`,
     cards: caps.length > 0,
   });
+}
+
+/** Stage 25: reverse direction — who can call this site (shown only when described). */
+export function renderReverse(site) {
+  const section = document.getElementById("reverse");
+  const list = document.getElementById("reverse-list");
+  if (!section || !list) return;
+  const data = site && site.manifest ? extractReverse(site.manifest.data) : null;
+  if (!data) {
+    section.hidden = true;
+    return;
+  }
+  list.innerHTML = data.items
+    .map((i) => `<li><span class="rev-kind">${escapeHtml(i.kind)}</span>${escapeHtml(i.text)}</li>`)
+    .join("");
+  section.hidden = false;
 }
 
 /** Stage 24: render capability cards (SCHEMA §3) under the report. */
@@ -374,5 +394,7 @@ function renderReport(report) {
   const caps = report.capabilities || [];
   renderCards(caps);
   els.cards.hidden = caps.length === 0;
+  const rev = document.getElementById("reverse");
+  if (rev) rev.hidden = true; // an imported report carries no manifest for reverse info
   setStatus(`Loaded report for ${report.url} (generated ${report.timestamp}).`, "ok");
 }

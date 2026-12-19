@@ -57,8 +57,75 @@ export function collectEffects(actions) {
   return map;
 }
 
-/** Compact argument summary from a JSON Schema: "url: string (required), …" */
-export function summarizeSchema(schema) {
+/**
+ * Conditions for calling a partner network (stage 25): consent + the caller's
+ * own peer policy, read strictly from the manifest. Never invents: an absent
+ * policy is stated as unverified.
+ */
+export function partnerConditions(man, ref) {
+  const parts = ["visitor approval required before the call (spec §3.2)"];
+  let origin;
+  try { origin = new URL(ref).origin; } catch { origin = null; }
+  const allowed = Array.isArray(man.allowed_peers) ? man.allowed_peers : null;
+  const policy = man.peer_policy || null;
+
+  if (policy && policy.mode === "open") {
+    parts.push("peer_policy: open — any https origin may be called, after consent");
+    if (origin && Array.isArray(policy.deny_origins) && policy.deny_origins.includes(origin)) {
+      parts.push("origin is in deny_origins — the runtime will refuse this call");
+    }
+  } else if (allowed) {
+    if (origin && allowed.includes(origin)) parts.push("origin listed in allowed_peers");
+    else parts.push("origin NOT in allowed_peers — the runtime will refuse this call");
+  } else {
+    parts.push("no peer policy published (unverified which partners may be called)");
+  }
+
+  if (policy && typeof policy.note === "string" && policy.note.trim()) {
+    parts.push(`publisher note: “${policy.note.trim()}”`);
+  }
+  return parts.join("; ");
+}
+
+/**
+ * Reverse direction (stage 25): who may call THIS site, from published data —
+ * link exports (networks published for others) and action-bridge sharing.
+ * Returns null when nothing is described (caller hides the block).
+ */
+export function extractReverse(man) {
+  if (!man || typeof man !== "object") return null;
+  const items = [];
+
+  const linking = man.linking;
+  const exports = linking && Array.isArray(linking.exports) ? linking.exports : [];
+  for (const e of exports) {
+    if (e && e.network) {
+      items.push({
+        kind: "link export",
+        text: `network “${e.network}”${e.front_man ? ` (front agent: ${e.front_man})` : ""} is published for other sites to call${linking.protocol ? ` via ${linking.protocol}` : ""}`,
+      });
+    }
+  }
+
+  const actions = man.actions;
+  if (actions) {
+    const callers = actions.callerOrigins;
+    if (Array.isArray(callers)) {
+      items.push({
+        kind: "action bridge",
+        text: callers.includes("*")
+          ? "the action bridge is shared with ANY origin (callerOrigins: *)"
+          : `the action bridge is shared with: ${callers.join(", ")}`,
+      });
+    } else {
+      items.push({ kind: "action bridge", text: "site actions are page-local — no cross-origin bridge sharing declared" });
+    }
+  }
+
+  return items.length ? { items } : null;
+}
+
+/** Compact argument summary from a JSON Schema: "url: string (required), …" */export function summarizeSchema(schema) {
   if (!schema || typeof schema !== "object" || !schema.properties) return null;
   const required = new Set(Array.isArray(schema.required) ? schema.required : []);
   const parts = Object.entries(schema.properties).map(([name, p]) => {
@@ -102,6 +169,7 @@ export function extractCapabilities(site) {
 
   const agents = net && Array.isArray(net.tools) ? net.tools.filter(isAgent) : [];
   const agentNames = new Set(agents.map((a) => a.name));
+  const linkLabels = (net && net.link_labels) || {};
 
   // front agent, from the manifest entry that matches this network
   const netName = net && net.name;
@@ -164,17 +232,20 @@ export function extractCapabilities(site) {
       } else if (/^https?:\/\//.test(ref)) {
         // partner network or MCP endpoint
         const isMcp = /\/mcp(\/|$)|\/mcp\./.test(ref);
+        const label = linkLabels[ref];
         cards.push({
           agent: agent.name,
           tool: ref,
           kind: isMcp ? "mcp server" : "partner network",
           description: isMcp
             ? "MCP server referenced by this agent; its tool list is published by that server."
-            : "Partner network called after the visitor agrees on a consent card.",
+            : `${label ? `${label} — ` : ""}partner network called after the visitor agrees on a consent card.`,
           arguments: null,
           argsSummary: isMcp ? "arguments defined by the MCP server" : "arguments defined by the partner network",
           effect: effectLabel(null),
-          conditions: `conditions are set by ${new URL(ref).origin} — not declared here`,
+          conditions: isMcp
+            ? "visitor approval required; conditions are set by the MCP server, not declared here"
+            : partnerConditions(man, ref),
           source: "network.json#tools",
         });
       } else {

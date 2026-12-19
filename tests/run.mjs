@@ -99,7 +99,7 @@ if (BREAK) {
 // --- run --------------------------------------------------------------------
 const { runChecks } = await import("../site/checks.js");
 const { buildReport, serializeReport, reportForCompare } = await import("../site/report.js");
-const { extractCapabilities, collectEffects } = await import("../site/capabilities.js");
+const { extractCapabilities, collectEffects, extractReverse } = await import("../site/capabilities.js");
 const servers = [];
 let failed = 0;
 
@@ -177,12 +177,35 @@ try {
     capProblems.push("collectEffects: grouped/object/irreversible forms mis-parsed: " + JSON.stringify(eff));
   }
 
+  // stage 25: partner conditions + reverse direction
+  const pizzaPartners = pizzaCaps.filter((c) => c.kind === "partner network");
+  if (pizzaPartners.length !== 2) capProblems.push(`pizza: expected 2 partner cards, got ${pizzaPartners.length}`);
+  if (!pizzaPartners.every((c) => c.conditions && c.conditions.includes("allowed_peers"))) {
+    capProblems.push("pizza: partner conditions lack allowed_peers evidence → " + pizzaPartners.map((c) => c.conditions).join(" | "));
+  }
+  if (!pizzaPartners.some((c) => (c.description || "").includes("Tidewhistle Guesthouse"))) {
+    capProblems.push("pizza: link_labels display name not shown on the partner card");
+  }
+  const pizzaRev = extractReverse(pizzaMan);
+  if (!pizzaRev || !pizzaRev.items.some((i) => i.text.includes("little_oven_pizza"))) {
+    capProblems.push("pizza: reverse direction (link export) missing");
+  }
+  const syn = extractCapabilities({
+    manifest: { data: { networks: [{ name: "s", front_man: "a", hocon: "./s.json" }] } },
+    network: { data: { name: "s", tools: [{ name: "a", function: { description: "d" }, instructions: "i", tools: ["https://else.example/x_net"] }] } },
+  });
+  const synPartner = syn.find((c) => c.kind === "partner network");
+  if (!synPartner || !String(synPartner.conditions).includes("unverified")) {
+    capProblems.push("synthetic: absent peer policy must read as unverified");
+  }
+  if (extractReverse({})) capProblems.push("reverse: an empty manifest must return null (block hidden)");
+
   if (capProblems.length) {
     failed += 1;
     console.log("FAIL  capability cards");
     for (const p of capProblems) console.log(`      ${p}`);
   } else {
-    console.log(`ok    capability cards — pizza ${pizzaCaps.length} cards (args + owners + no invented effects), ours ${ourCaps.length} cards (${readCards.length} declared read), 3 effect forms parsed`);
+    console.log(`ok    capability cards — pizza ${pizzaCaps.length} cards (args + owners + no invented effects + partner conditions via allowed_peers + reverse export), ours ${ourCaps.length} cards (${readCards.length} declared read), 3 effect forms parsed, absent policy → unverified`);
   }
 } finally {
   for (const s of servers) s.close();

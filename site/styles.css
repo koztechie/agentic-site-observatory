@@ -197,6 +197,18 @@ header .tagline { margin: 0; color: var(--muted); max-width: 640px; }
 }
 .cap-card .cap-cond { margin-top: 7px; font-size: 12.5px; color: var(--faint); font-style: italic; }
 
+/* reverse access (stage 25) */
+.reverse-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.reverse-list li {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 15px; font-size: 14.5px; color: var(--muted); line-height: 1.5;
+  display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap;
+}
+.reverse-list .rev-kind {
+  font-family: ui-monospace, monospace; font-size: 11.5px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--teal); flex: none;
+}
+
 /* ---------- honesty banner + footer (stage 18) ---------- */
 .report-banner {
   border: 1px solid rgba(53,194,219,.45);
