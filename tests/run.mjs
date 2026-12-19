@@ -86,6 +86,11 @@ const FIXTURES = [
     dir: "todo", port: 18105, cors: true,
     expect: { ...u({ S1: "warn", M1: "pass", M2: "pass", M3: "pass", N1: "pass", N2: "warn", N3: "pass", N4: "pass", N5: "pass", B1: "pass", F1: "pass", R1: "pass" }) },
   },
+  {
+    name: "broken — 3 fails (N3 substitution, N4 no grounding, R1 no runtime) + N2 warn",
+    dir: "broken", port: 18106, cors: true,
+    expect: { ...u({ S1: "warn", M1: "pass", M2: "pass", M3: "pass", N1: "pass", N2: "warn", N3: "fail", N4: "fail", N5: "pass", B1: "pass", F1: "pass", R1: "fail" }) },
+  },
 ];
 
 // --- breakage self-test -----------------------------------------------------
@@ -199,6 +204,31 @@ try {
     capProblems.push("synthetic: absent peer policy must read as unverified");
   }
   if (extractReverse({})) capProblems.push("reverse: an empty manifest must return null (block hidden)");
+
+  // stage 26: report-grounded quick answers (pure function, cannot invent)
+  const { buildAnswer } = await import("../site/ui.js");
+  const brokenFixture = FIXTURES.find((f) => f.dir === "broken");
+  const brokenResult = await runChecks(`http://127.0.0.1:${brokenFixture.port}/`);
+  const brokenReport = buildReport(brokenResult, brokenResult.target);
+  const failAns = buildAnswer(brokenReport, "failures");
+  const callAns = buildAnswer(brokenReport, "call");
+  const sumAns = buildAnswer(brokenReport, "summary");
+  const qaProblems = [];
+  if (!failAns.includes("N3") || !failAns.includes("R1") || !failAns.includes("→")) {
+    qaProblems.push("failures answer must quote failing codes with consequences: " + failAns.slice(0, 160));
+  }
+  if (!failAns.includes("N4")) qaProblems.push("failures answer misses N4");
+  if (!callAns.includes("solo")) qaProblems.push("call answer misses the published agent: " + callAns.slice(0, 120));
+  if (!sumAns.includes("unverified") || !sumAns.includes(String(brokenReport.checks.length))) {
+    qaProblems.push("summary answer incomplete: " + sumAns.slice(0, 160));
+  }
+  if (qaProblems.length) {
+    failed += 1;
+    console.log("FAIL  quick answers");
+    for (const p of qaProblems) console.log(`      ${p}`);
+  } else {
+    console.log("ok    quick answers — failures quote N3/N4/R1 with consequences, call lists agents, summary counts");
+  }
 
   if (capProblems.length) {
     failed += 1;

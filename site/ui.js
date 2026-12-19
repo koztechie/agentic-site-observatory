@@ -38,6 +38,24 @@ export function initUi() {
   els.form.addEventListener("submit", onSubmit);
   els.download.addEventListener("click", onDownload);
   els.import.addEventListener("change", onImport);
+  els.qaBlock = document.getElementById("qa-block");
+  els.qaLog = document.getElementById("qa-log");
+  if (els.qaBlock) {
+    els.qaBlock.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-qa]");
+      if (!btn || !lastReport) return;
+      const answer = buildAnswer(lastReport, btn.dataset.qa);
+      if (!answer) return;
+      const q = document.createElement("div");
+      q.className = "qa-q";
+      q.textContent = btn.textContent;
+      const a = document.createElement("div");
+      a.className = "qa-a";
+      a.textContent = answer;
+      els.qaLog.appendChild(q);
+      els.qaLog.appendChild(a);
+    });
+  }
   window.addEventListener("obs:check", (e) => onStreamCheck(e.detail));
 
   setState("empty");
@@ -163,6 +181,7 @@ function beginRun(urlKey) {
   const prevRun = lastRuns.get(urlKey);
   const rev = document.getElementById("reverse");
   if (rev) rev.hidden = true; // no stale reverse info while re-running
+  if (els.qaBlock) { els.qaBlock.hidden = true; els.qaLog.innerHTML = ""; }
   pending = {
     started: false,
     counts: { pass: 0, fail: 0, warn: 0, unverified: 0 },
@@ -266,6 +285,7 @@ function completeRun(result, urlKey) {
   const caps = lastReport.capabilities || [];
   renderCards(caps);
   renderReverse(result.site);
+  if (els.qaBlock) els.qaBlock.hidden = false;
   setState("found", {
     message: `Manifest found. ${summaryText(result.summary, result.checks.length, result.durationMs)}`,
     cards: caps.length > 0,
@@ -377,6 +397,40 @@ async function onImport(event) {
   }
 }
 
+/** Stage 26: deterministic, report-grounded answers for the quick-reply buttons.
+ *  Pure function of the report — cannot invent anything that is not in it. */
+export function buildAnswer(report, kind) {
+  if (!report || !Array.isArray(report.checks)) return "";
+  const count = (s) => report.checks.filter((c) => c.status === s).length;
+
+  if (kind === "summary") {
+    const notice = (report.meta && report.meta.notice) || "";
+    return `Report for ${report.url} — spec ${String(report.specCommit || "").slice(0, 7)}: `
+      + `${report.checks.length} checks · ${count("pass")} passed · ${count("fail")} failed · `
+      + `${count("warn")} warned · ${count("unverified")} unverified. ${notice}`;
+  }
+
+  if (kind === "failures") {
+    const bad = report.checks.filter((c) => c.status === "fail" || c.status === "warn");
+    if (!bad.length) {
+      return `No failing or warned checks in this report (${report.checks.length} checks — everything passed or is unverified).`;
+    }
+    return bad
+      .map((c) => `${c.code} ${c.id} — ${c.status.toUpperCase()}: ${c.detail || "no detail"}\n    → ${c.consequence}`)
+      .join("\n\n");
+  }
+
+  if (kind === "call") {
+    const caps = Array.isArray(report.capabilities) ? report.capabilities : [];
+    if (!caps.length) return "No capabilities are published in this site's files.";
+    return caps
+      .map((c) => `${c.tool} (${c.kind}) — effect: ${c.effect ? c.effect.text : "not declared"}; owner: ${c.agent}\n    args: ${c.argsSummary || "not described"}${c.conditions ? `\n    conditions: ${c.conditions}` : ""}`)
+      .join("\n\n");
+  }
+
+  return "";
+}
+
 /** Render a full report (fresh run or imported) into the stream area. */
 function renderReport(report) {
   pending = null;
@@ -396,5 +450,6 @@ function renderReport(report) {
   els.cards.hidden = caps.length === 0;
   const rev = document.getElementById("reverse");
   if (rev) rev.hidden = true; // an imported report carries no manifest for reverse info
+  if (els.qaBlock) { els.qaLog.innerHTML = ""; els.qaBlock.hidden = false; }
   setStatus(`Loaded report for ${report.url} (generated ${report.timestamp}).`, "ok");
 }

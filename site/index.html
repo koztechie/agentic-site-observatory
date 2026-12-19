@@ -66,6 +66,16 @@
         <div id="stream-summary" class="stream-summary"></div>
         <h2>Checks</h2>
         <div id="stream-rows"></div>
+
+        <!-- quick grounded answers over the report (stage 26) -->
+        <div class="qa-block" id="qa-block" hidden>
+          <div class="qa-buttons" role="group" aria-label="Quick answers from this report">
+            <button type="button" class="btn-secondary" data-qa="summary">What does this report say?</button>
+            <button type="button" class="btn-secondary" data-qa="failures">Show failures</button>
+            <button type="button" class="btn-secondary" data-qa="call">What can I call?</button>
+          </div>
+          <div id="qa-log" class="qa-log" aria-live="polite"></div>
+        </div>
       </section>
 
       <!-- CAPABILITY CARDS (filled by stage 24) -->

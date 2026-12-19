@@ -197,6 +197,24 @@ header .tagline { margin: 0; color: var(--muted); max-width: 640px; }
 }
 .cap-card .cap-cond { margin-top: 7px; font-size: 12.5px; color: var(--faint); font-style: italic; }
 
+/* quick grounded answers (stage 26) */
+.qa-block { margin-top: 22px; }
+.qa-buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.qa-log { display: flex; flex-direction: column; gap: 10px; }
+.qa-q {
+  align-self: flex-end; max-width: 78%;
+  background: rgba(53,194,219,.14); border: 1px solid rgba(53,194,219,.4);
+  color: #bdeaf5; border-radius: 12px 12px 3px 12px;
+  padding: 9px 15px; font-size: 14.5px; font-weight: 600;
+}
+.qa-a {
+  align-self: flex-start; max-width: 92%;
+  background: var(--panel); border: 1px solid var(--border);
+  color: var(--muted); border-radius: 12px 12px 12px 3px;
+  padding: 12px 16px; font-size: 14.5px; line-height: 1.55;
+  white-space: pre-wrap; word-break: break-word;
+}
+
 /* reverse access (stage 25) */
 .reverse-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
 .reverse-list li {
