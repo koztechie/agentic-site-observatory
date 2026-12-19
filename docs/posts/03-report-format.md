@@ -1,67 +1,124 @@
-# Допис 03 — Есей: формат живого звіту (етап 20 плану)
+# Допис 03 — Есей: формат звіту, який можна перевірити (етап 20 плану)
 
-**Статус:** чернетка, не опубліковано
+**Статус:** опубліковано 2026-12-19
 **Підготовлено:** 2026-12-19
-**Канали:** dev.to (основний)
-**Матеріали:** обкладинка `img/post-03-report-format-devto.png` (**1000×420**), приклад JSON — з `components/report-format/SCHEMA.md` і прогону на фікстурі
+**Канал:** dev.to (основний)
+**Матеріали:** обкладинка `img/post-03-report-format-devto.png` (**1000×420**); приклад JSON зі схеми `components/report-format/SCHEMA.md` і результату перевірки на фікстурі.
 
 ## Назва для dev.to
 
-**Lists go stale: building a live report format for the open agentic web**
+**Lists Go Stale: Building a Live Report Format for the Open Agentic Web**
 
-## Теги для dev.to (4)
+## Теги для dev.to
 
 `webdev` · `ai` · `opensource` · `javascript`
 
 ## Текст есею (dev.to)
 
-> There is already a list of agentic websites in the spec repository. It is a pull-request away from being stale, and — more importantly — a list entry cannot answer the question people actually have: **what does this site expose, under what conditions, and what happens when I call it?**
->
-> A row in a directory tells you a site exists. It does not tell you whether `agent-manifest.json` is readable from another origin, whether the published network parses, whether the agents hold any grounded capability, or what a failed check means for you as a caller.
->
-> So instead of maintaining a list, I built something that **asks the site itself**: paste a URL, the browser fetches the public agent files, runs file-level checks, and streams the results with timings. This is the core loop of [Agentic Site Observatory](https://github.com/koztechie/agentic-site-observatory), my entry for the Open Agentic Web Challenge.
->
-> ## A report format, not a screenshot
->
-> Every run produces a machine-readable JSON report — the schema is published as a standalone component: [`components/report-format/SCHEMA.md`](https://github.com/koztechie/agentic-site-observatory/blob/main/components/report-format/SCHEMA.md). Design decisions worth stealing for your own tooling:
->
-> - **Deterministic.** Same URL + same pinned `specCommit` ⇒ byte-identical report, except timing metadata (`timestamp`, per-check `ms`) which lives in separate fields you can strip before diffing. I verify this in CI: two runs must be structurally equal, and export→import must round-trip exactly.
-> - **Stable check codes.** Twelve codes (`S1`, `M1–M3`, `N1–N5`, `B1`, `F1`, `R1`) that are never reused, each with a `consequence` written **for the caller**: "Your browser cannot read this site's manifest from your own site: cross-site discovery fails silently for every caller." That sentence is the product; the status is just a label.
-> - **`unverified` is a first-class status.** When CORS blocks the browser, the report says files exist but are not readable from here — it never promotes "could not check" to "passed".
-> - **Honesty scope baked in.** Every report carries `meta.notice`: these are file-level checks mirroring Stage-1 logic; the authoritative run is `check_site.mjs` (Node + Chrome). And the standing caveat: *conformance is not trust; consent is not safety*.
->
-> A trimmed example from a real run:
->
-> ```json
-> {
->   "schemaVersion": "1.0",
->   "specCommit": "b33d11b22326668f030ab7496083980b0b6fc5db",
->   "checks": [
->     { "code": "M2", "id": "manifest.cors", "status": "pass",
->       "consequence": "Your browser can read this site's manifest from your own site." },
->     { "code": "N4", "id": "network.grounded", "status": "fail",
->       "consequence": "The agents can talk but cannot do or read anything — answers will be unverified claims with no data behind them." }
->   ],
->   "meta": {
->     "checker": "observatory-file-checks",
->     "notice": "File-level checks mirror the spec's Stage-1 logic. The authoritative run is check_site.mjs."
->   }
-> }
-> ```
->
-> The page exports this file with one click and imports it back to re-render the same report — so a report is something you can attach to an issue, diff against yesterday's run, or feed into your own tooling. That is the point: **the list goes stale, the format stays checkable.**
->
-> Work in progress for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/). Repo: https://github.com/koztechie/agentic-site-observatory — and yes, the report you just read about can be downloaded from the live demo.
+There is already a list of agentic websites in the specification repository.
+
+The problem is that a list can become outdated with one pull request. And even when it is current, it doesn't answer the questions that actually matter:
+
+**What does this site expose? Under what conditions? What happens when I call it?**
+
+A directory entry tells you that a site exists. It doesn't tell you whether `agent-manifest.json` is readable from another origin, whether the published network can be parsed, whether the agents have any grounded capabilities, or what a failed check means for someone trying to use the site.
+
+I didn't want to build another directory that someone would have to maintain. I wanted a way to check what a site actually exposes.
+
+That's what [Agentic Site Observatory](https://github.com/koztechie/agentic-site-observatory), my entry for the Open Agentic Web Challenge, is meant to do. You paste a URL. The browser fetches the public agent files, runs checks against them and streams the results, including timings.
+
+## A report format, not a screenshot
+
+Every run produces a machine-readable JSON report. The schema is available as a standalone component: [`components/report-format/SCHEMA.md`](https://github.com/koztechie/agentic-site-observatory/blob/main/components/report-format/SCHEMA.md).
+
+A few decisions behind it are worth explaining.
+
+**Deterministic output.**
+
+The same URL and the same pinned `specCommit` should produce structurally identical reports. Timing metadata (`timestamp` and per-check `ms`) is kept in separate fields, so it can be stripped before comparing results.
+
+I check this in CI: two runs must be structurally equal, and exporting a report and importing it again must preserve it exactly.
+
+**Stable check codes.**
+
+There are twelve codes: `S1`, `M1–M3`, `N1–N5`, `B1`, `F1` and `R1`. Codes are never reused.
+
+Each check also has a `consequence` field written from the caller's perspective. For example:
+
+> Your browser cannot read this site's manifest from your own site: cross-site discovery fails silently for every caller.
+
+That's the part that matters to someone using the report. The status is just a label.
+
+**`unverified` is a separate status.**
+
+If CORS prevents the browser from reading a file, the report says exactly that: the file exists, but it isn't readable from this origin.
+
+It does not turn an inability to check something into a PASS. I don't want the report to claim more than it knows.
+
+**The scope of the checks is explicit.**
+
+Every report includes `meta.notice`. These are file-level checks that mirror the Stage-1 logic. The authoritative check is `check_site.mjs`, which runs through Node and Chrome.
+
+The report also carries the caveat that applies to the whole project:
+
+*Conformance is not trust. Consent is not safety.*
+
+Here's a shortened example from a real run:
+
+```json
+{
+  "schemaVersion": "1.0",
+  "specCommit": "b33d11b22326668f030ab7496083980b0b6fc5db",
+  "checks": [
+    {
+      "code": "M2",
+      "id": "manifest.cors",
+      "status": "pass",
+      "consequence": "Your browser can read this site's manifest from your own site."
+    },
+    {
+      "code": "N4",
+      "id": "network.grounded",
+      "status": "fail",
+      "consequence": "The agents can talk but cannot do or read anything — answers will be unverified claims with no data behind them."
+    }
+  ],
+  "meta": {
+    "checker": "observatory-file-checks",
+    "notice": "File-level checks mirror the spec's Stage-1 logic. The authoritative run is check_site.mjs."
+  }
+}
+```
+
+The report isn't just something to look at on the page. You can export it with one click and import it again to render the same results.
+
+That makes it possible to attach a report to an issue, compare it with yesterday's run or use it in another tool. It's a file with a published schema, not a screenshot that only makes sense inside my application.
+
+A directory tells you that a site exists. A report gives you something you can inspect and check.
+
+**The list goes stale. The format stays checkable.**
+
+This is still work in progress for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/).
+
+Repository: https://github.com/koztechie/agentic-site-observatory
+
+The report described here can also be downloaded from the live demo.
 
 ## Alt-текст для обкладинки
 
-«Темне тлі з двома частинами: ліворуч заголовок “Lists go stale. Ask the site.”, праворуч картка з витягом JSON-звіту зі статусами перевірок і підсумком Result».
+«Темний фон, розділений на дві частини. Ліворуч напис “Lists go stale. Ask the site.” Праворуч — картка з фрагментом JSON-звіту, статусами перевірок і підсумком Result».
 
 ## Чекліст публікації
 
-- [ ] dev.to — назва, чотири теги, обкладинка 1000×420
-- [ ] Після публікації: дата в цьому файлі, статус → «опубліковано»
+- [x] dev.to — назва, чотири теги, обкладинка 1000×420. Опубліковано 2026-12-19.
+- [x] Після публікації зафіксувати дату в цьому файлі.
+- [x] Змінити статус на «опубліковано».
 
 ## Правила
 
-Конвенція в `01-anons-repo.md`: окремий файл на допис, обкладинка dev.to 1000×420, метод HTML+CSS → скріншот headless Chrome, планка якості — професійний рівень + самоперевірка.
+Конвенція описана в `01-anons-repo.md`:
+
+- окремий файл на кожен допис;
+- обкладинка dev.to — 1000×420;
+- HTML+CSS із подальшим скриншотом у headless Chrome;
+- професійний рівень виконання та обов'язкова самоперевірка готового зображення.
