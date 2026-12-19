@@ -10,226 +10,194 @@
   body {
     position: relative;
     background:
-      radial-gradient(1100px 750px at 78% 30%, rgba(53,194,219,.13), transparent 62%),
-      radial-gradient(750px 550px at 8% 105%, rgba(53,194,219,.07), transparent 65%),
-      linear-gradient(155deg, #06121f 0%, #0a1b2d 58%, #071525 100%);
+      radial-gradient(900px 700px at 78% 42%, rgba(255,243,222,.07), transparent 62%),
+      linear-gradient(160deg, #04090f 0%, #071424 55%, #050d18 100%);
     font-family: "IBM Plex Sans", "DejaVu Sans", sans-serif;
     color: #eef5fa;
-    padding: 58px 64px 0;
-    display: flex;
-    gap: 40px;
-  }
-  /* engineering grid, masked to the left */
-  body::before {
-    content: ""; position: absolute; inset: 0;
-    background-image:
-      linear-gradient(rgba(148,197,224,.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(148,197,224,.045) 1px, transparent 1px);
-    background-size: 48px 48px;
-    mask-image: linear-gradient(105deg, #000 30%, transparent 75%);
+    padding: 56px 64px 0;
   }
   /* grain */
   body::after {
-    content: ""; position: absolute; inset: 0; opacity: .55; mix-blend-mode: overlay; pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='170' height='170' filter='url(%23n)'/%3E%3C/svg%3E");
+    content: ""; position: absolute; inset: 0; opacity: .5; mix-blend-mode: overlay; pointer-events: none; z-index: 6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='170' height='170' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
-  /* ================= LEFT — editorial type ================= */
-  .left { position: relative; z-index: 2; width: 636px; flex: none; display: flex; flex-direction: column; }
+  /* ---------- starfield ---------- */
+  .stars { position: absolute; inset: 0; z-index: 0; }
+
+  /* ---------- orbit + eclipse ---------- */
+  .orbit {
+    position: absolute; left: 540px; top: 105px; width: 800px; height: 340px;
+    border: 1px solid rgba(150,200,225,.15); border-radius: 50%;
+    transform: rotate(-14deg); z-index: 1;
+  }
+  .moon {
+    position: absolute; left: 894px; top: 105px; width: 7px; height: 7px; border-radius: 50%;
+    background: #eaf6ff; box-shadow: 0 0 12px rgba(234,246,255,.85); z-index: 1;
+  }
+
+  .eclipse { position: absolute; left: 790px; top: 125px; width: 300px; height: 300px; z-index: 1; }
+  .rays {
+    position: absolute; inset: -40%; border-radius: 50%; opacity: .62;
+    background: conic-gradient(from 0deg,
+      rgba(255,244,222,.55) 0deg, rgba(255,244,222,.12) 40deg, rgba(255,246,226,.5) 95deg,
+      rgba(255,244,222,.1) 150deg, rgba(255,247,230,.58) 210deg, rgba(255,244,222,.14) 265deg,
+      rgba(255,246,226,.5) 315deg, rgba(255,244,222,.55) 360deg);
+    -webkit-mask-image: radial-gradient(closest-side, transparent 50%, #000 57%, #000 73%, transparent 88%);
+            mask-image: radial-gradient(closest-side, transparent 50%, #000 57%, #000 73%, transparent 88%);
+    filter: blur(17px);
+  }
+  .rays.long {
+    inset: -52%; opacity: .13; filter: blur(6px);
+    background: repeating-conic-gradient(from 7deg, rgba(255,246,228,.8) 0deg 2.4deg, transparent 2.4deg 45deg);
+    -webkit-mask-image: radial-gradient(closest-side, transparent 46%, #000 54%, #000 76%, transparent 94%);
+            mask-image: radial-gradient(closest-side, transparent 46%, #000 54%, #000 76%, transparent 94%);
+  }
+  .disc {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: radial-gradient(circle at 36% 30%, #0a1727 0%, #040a12 55%, #02060b 100%);
+    box-shadow:
+      0 0 0 1.5px rgba(255,248,232,.95),
+      0 0 34px 5px rgba(255,244,222,.5),
+      0 0 110px 30px rgba(255,244,222,.14),
+      inset 0 0 70px rgba(0,0,0,.85);
+    overflow: hidden;
+  }
+  .disc .inside { position: absolute; inset: 0; }
+  .disc .inside svg { width: 100%; height: 100%; }
+
+  /* ---------- left column ---------- */
+  .left { position: relative; z-index: 2; width: 620px; padding-top: 2px; }
 
   .eyebrow {
     display: flex; align-items: center; gap: 14px;
-    font-family: "IBM Plex Mono", monospace; font-size: 13px; font-weight: 500;
-    letter-spacing: .3em; text-transform: uppercase; color: #5ec8dd;
+    font-family: "IBM Plex Mono", monospace; font-size: 12.5px; font-weight: 500;
+    letter-spacing: .3em; text-transform: uppercase; color: #8fd8ea;
   }
-  .eyebrow .mark { width: 10px; height: 10px; background: #35c2db; box-shadow: 0 0 14px #35c2db; }
-  .eyebrow .rule { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(53,194,219,.55), transparent); }
+  .eyebrow .mark { width: 9px; height: 9px; background: #35c2db; box-shadow: 0 0 12px rgba(53,194,219,.9); }
+  .eyebrow .rule { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(143,216,234,.4), transparent); }
 
-  h1 {
-    margin-top: 44px;
-    font-size: 94px; line-height: .97; font-weight: 700; letter-spacing: -3.5px;
-    text-wrap: balance;
+  h1 { margin-top: 46px; }
+  h1 .l1 {
+    display: block; font-size: 88px; line-height: .98; font-weight: 700; letter-spacing: -3.2px;
+    color: #f4f9fd;
   }
-  h1 .grad {
-    background: linear-gradient(92deg, #4ccbe6 0%, #35c2db 45%, #67e8d4 100%);
+  h1 .l2 {
+    display: block; font-family: "IBM Plex Serif", serif; font-style: italic; font-weight: 600;
+    font-size: 94px; line-height: 1.06; letter-spacing: -1.5px; margin-left: -2px;
+    background: linear-gradient(92deg, #7ee3f2 0%, #35c2db 55%, #6fe8d2 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 0 34px rgba(53,194,219,.28));
   }
 
   .tagline {
-    margin-top: 34px; font-size: 22px; line-height: 1.6; color: #93aec4; max-width: 575px;
+    margin-top: 32px; font-size: 21.5px; line-height: 1.6; color: #97b0c6; max-width: 560px;
   }
   .tagline b { color: #eef5fa; font-weight: 600; white-space: nowrap; }
 
   .cta {
-    margin-top: 42px; display: inline-flex; align-items: center; gap: 14px; align-self: flex-start;
-    background: linear-gradient(180deg, rgba(53,194,219,.14), rgba(53,194,219,.07));
-    border: 1.5px solid rgba(53,194,219,.55);
-    box-shadow: 0 0 44px -12px rgba(53,194,219,.6), inset 0 1px 0 rgba(255,255,255,.1);
-    color: #bdeaf5; border-radius: 13px; padding: 17px 28px;
-    font-family: "IBM Plex Mono", monospace; font-size: 17px; font-weight: 500;
+    margin-top: 40px; display: inline-flex; align-items: center; gap: 13px;
+    background: #f2f7fb; color: #06121f; border-radius: 12px; padding: 16px 26px;
+    font-family: "IBM Plex Mono", monospace; font-size: 15.5px; font-weight: 500;
+    box-shadow: 0 26px 50px -22px rgba(0,0,0,.75);
   }
-  .cta svg { width: 23px; height: 23px; }
+  .cta svg { width: 21px; height: 21px; }
 
-  /* ================= RIGHT — hero lens scene ================= */
-  .hero { position: relative; z-index: 2; flex: 1; }
-
-  .card {
-    position: absolute; left: 6px; top: 26px; width: 300px; height: 348px;
-    background: linear-gradient(180deg, #0e2338, #0b1d30);
-    border: 1px solid rgba(148,197,224,.22);
-    border-radius: 18px;
-    box-shadow: 0 40px 80px -30px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.07);
-    transform: rotate(-4deg);
-    overflow: hidden;
-  }
-  .card .head {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 16px 18px; border-bottom: 1px solid rgba(148,197,224,.16);
-    font-family: "IBM Plex Mono", monospace; font-size: 12.5px; color: #7fa8c4; letter-spacing: .04em;
-  }
-  .card .chip {
-    font-size: 10.5px; font-weight: 600; letter-spacing: .14em; color: #34d399;
-    background: rgba(52,211,153,.1); border: 1px solid rgba(52,211,153,.4);
-    padding: 3px 9px; border-radius: 999px;
-  }
-  .card .body { position: relative; height: calc(100% - 51px); }
-  .card .body svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-
-  /* lens wrapper (not clipped) */
-  .lenswrap { position: absolute; left: 122px; top: 132px; width: 236px; height: 236px; z-index: 4; }
-  .handle {
-    position: absolute; width: 23px; height: 128px; right: -58px; bottom: -70px;
-    transform: rotate(-45deg); border-radius: 12px; z-index: -1;
-    background: linear-gradient(90deg, #a3651a, #f5a742 38%, #ffe0ad 50%, #f5a742 62%, #a3651a);
-    box-shadow: 10px 14px 30px rgba(0,0,0,.55);
-  }
-  .lens {
-    position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
-    box-shadow:
-      0 0 0 4px #f5a742,
-      0 0 0 5.5px rgba(255,255,255,.22),
-      0 36px 70px -14px rgba(0,0,0,.7),
-      0 0 90px -18px rgba(245,167,66,.45),
-      inset 0 0 46px rgba(53,194,219,.2),
-      inset 0 14px 34px rgba(255,255,255,.12);
-  }
-  /* magnified copy of the card content, centred on the teal node under the lens */
-  .zoom {
-    position: absolute; left: -23px; top: -87px; width: 300px; height: 348px;
-    transform: scale(1.45); transform-origin: 141px 205px;
-    filter: brightness(1.4) saturate(1.2);
-  }
-  .zoom .card-inner {
-    position: absolute; inset: 0; background: linear-gradient(180deg, #0e2338, #0b1d30);
-    border: 1px solid rgba(148,197,244,.3); border-radius: 18px; overflow: hidden;
-  }
-  /* glass sheen + specular */
-  .lens::after {
-    content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
-    background:
-      radial-gradient(130px 85px at 28% 20%, rgba(255,255,255,.4), transparent 72%),
-      radial-gradient(300px 300px at 80% 88%, rgba(53,194,219,.16), transparent 60%);
-  }
-
-  .float-tag {
-    position: absolute; left: 6px; top: 398px; z-index: 5; white-space: nowrap;
-    font-family: "IBM Plex Mono", monospace; font-size: 12.5px; letter-spacing: .06em;
-    color: #8fe0ef; background: rgba(9,26,42,.88);
-    border: 1px solid rgba(53,194,219,.45); border-radius: 999px; padding: 8px 15px;
-    box-shadow: 0 16px 34px -12px rgba(0,0,0,.7), 0 0 30px -10px rgba(53,194,219,.5);
-  }
-  .float-tag b { color: #f5a742; font-weight: 600; }
-
-  /* ================= BOTTOM rail ================= */
+  /* ---------- rail ---------- */
   .rail {
-    position: absolute; left: 64px; right: 64px; bottom: 34px; z-index: 3;
-    border-top: 1px solid rgba(148,197,224,.2);
-    padding-top: 16px;
+    position: absolute; left: 64px; right: 64px; bottom: 30px; z-index: 3;
+    border-top: 1px solid rgba(150,200,225,.18);
+    padding-top: 15px;
     display: flex; justify-content: space-between; align-items: center;
-    font-family: "IBM Plex Mono", monospace; font-size: 13px; letter-spacing: .14em;
+    font-family: "IBM Plex Mono", monospace; font-size: 12.5px; letter-spacing: .14em;
     text-transform: uppercase; color: #5f819c;
   }
-  .rail .l { display: flex; gap: 34px; }
-  .rail .r { color: #7fa8c4; }
-  .rail .r b { color: #f5a742; font-weight: 500; }
+  .rail .l { display: flex; gap: 32px; }
+  .rail .r { color: #9db8cc; }
+  .rail .r b { color: #f4f9fd; font-weight: 600; }
 </style>
 </head>
 <body>
 
-  <div class="left">
-    <div class="eyebrow"><span class="mark"></span>Entry · Open Agentic Web Challenge<span class="rule"></span></div>
+  <svg class="stars" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
+    <g fill="#cfe6f5">
+      <circle cx="72" cy="98" r="1.4" opacity=".8"/><circle cx="145" cy="55" r=".9" opacity=".5"/>
+      <circle cx="210" cy="130" r="1.1" opacity=".65"/><circle cx="96" cy="205" r=".8" opacity=".4"/>
+      <circle cx="178" cy="268" r="1.3" opacity=".7"/><circle cx="60" cy="330" r=".9" opacity=".5"/>
+      <circle cx="132" cy="415" r="1.1" opacity=".6"/><circle cx="205" cy="470" r=".8" opacity=".45"/>
+      <circle cx="85" cy="530" r="1.4" opacity=".75"/><circle cx="255" cy="580" r=".9" opacity=".5"/>
+      <circle cx="310" cy="70" r="1" opacity=".55"/><circle cx="365" cy="160" r="1.3" opacity=".7"/>
+      <circle cx="298" cy="240" r=".8" opacity=".4"/><circle cx="420" cy="300" r="1.1" opacity=".6"/>
+      <circle cx="340" cy="380" r=".9" opacity=".5"/><circle cx="455" cy="455" r="1.2" opacity=".65"/>
+      <circle cx="380" cy="530" r=".8" opacity=".45"/><circle cx="520" cy="80" r="1.2" opacity=".65"/>
+      <circle cx="585" cy="180" r=".9" opacity=".5"/><circle cx="640" cy="60" r="1.4" opacity=".8"/>
+      <circle cx="700" cy="140" r="1" opacity=".55"/><circle cx="655" cy="330" r="1.2" opacity=".6"/>
+      <circle cx="720" cy="420" r=".8" opacity=".45"/><circle cx="600" cy="500" r="1.1" opacity=".6"/>
+      <circle cx="680" cy="580" r=".9" opacity=".5"/><circle cx="760" cy="70" r="1.1" opacity=".6"/>
+      <circle cx="830" cy="480" r="1.3" opacity=".7"/><circle cx="900" cy="560" r=".9" opacity=".5"/>
+      <circle cx="975" cy="75" r="1" opacity=".55"/><circle cx="1050" cy="520" r="1.2" opacity=".65"/>
+      <circle cx="1120" cy="90" r="1.4" opacity=".8"/><circle cx="1160" cy="240" r=".9" opacity=".5"/>
+      <circle cx="1085" cy="330" r="1.1" opacity=".6"/><circle cx="1150" cy="450" r=".8" opacity=".45"/>
+      <circle cx="1010" cy="600" r="1" opacity=".55"/><circle cx="490" cy="595" r="1.1" opacity=".6"/>
+      <circle cx="245" cy="35" r=".8" opacity=".4"/><circle cx="415" cy="25" r="1" opacity=".55"/>
+      <circle cx="865" cy="30" r=".9" opacity=".5"/><circle cx="30" cy="450" r="1.1" opacity=".6"/>
+      <circle cx="1185" cy="580" r="1.2" opacity=".65"/><circle cx="555" cy="395" r=".8" opacity=".4"/>
+    </g>
+    <g fill="#ffffff">
+      <path d="M352 118 Q353.4 122.6 358 124 Q353.4 125.4 352 130 Q350.6 125.4 346 124 Q350.6 122.6 352 118" opacity=".9"/>
+      <path d="M1096 176 Q1097.2 180.8 1102 182 Q1097.2 183.2 1096 188 Q1094.8 183.2 1090 182 Q1094.8 180.8 1096 176" opacity=".85"/>
+      <path d="M742 542 Q743 546 747 547 Q743 548 742 552 Q741 548 737 547 Q741 546 742 542" opacity=".8"/>
+    </g>
+  </svg>
 
-    <h1>Agentic Site<br><span class="grad">Observatory</span></h1>
+  <div class="orbit"></div>
+  <div class="moon"></div>
 
-    <p class="tagline">Paste a URL — see <b>what an agentic website exposes</b>, its capabilities and their conditions, then try <b>one real cross-site call</b> behind explicit consent.</p>
-
-    <div class="cta">
-      <svg viewBox="0 0 16 16" fill="#bdeaf5"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-      github.com/koztechie/agentic-site-observatory
-    </div>
-  </div>
-
-  <div class="hero">
-    <div class="card">
-      <div class="head"><span>agent-manifest.json</span><span class="chip">PASS</span></div>
-      <div class="body">
-        <svg viewBox="0 0 300 297" xmlns="http://www.w3.org/2000/svg">
-          <g stroke="#35c2db" stroke-width="1.8" opacity=".52">
-            <path d="M40 60 L135 128" fill="none"/>
-            <path d="M135 128 L245 66" fill="none" stroke-dasharray="7 7"/>
-            <path d="M135 128 L82 232" fill="none"/>
-            <path d="M245 66 L252 190" fill="none" stroke-dasharray="7 7"/>
-            <path d="M82 232 L205 246" fill="none"/>
+  <div class="eclipse">
+    <div class="rays long"></div>
+    <div class="rays"></div>
+    <div class="disc">
+      <div class="inside">
+        <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="sg" x="-80%" y="-80%" width="260%" height="260%">
+              <feGaussianBlur stdDeviation="4" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <g stroke="#35c2db" stroke-width="1.4" opacity=".3">
+            <path d="M60 90 L150 150" fill="none"/>
+            <path d="M150 150 L238 96" fill="none" stroke-dasharray="6 7"/>
+            <path d="M150 150 L96 232" fill="none"/>
+            <path d="M238 96 L244 206" fill="none" stroke-dasharray="6 7"/>
+            <path d="M96 232 L212 244" fill="none"/>
+            <path d="M60 90 L96 232" fill="none" stroke-dasharray="6 7"/>
           </g>
           <g>
-            <circle cx="40" cy="60" r="9" fill="#0b1d30" stroke="#35c2db" stroke-width="2.4" opacity=".7"/>
-            <circle cx="245" cy="66" r="9" fill="#0b1d30" stroke="#35c2db" stroke-width="2.4" opacity=".7"/>
-            <circle cx="82" cy="232" r="9" fill="#0b1d30" stroke="#35c2db" stroke-width="2.4" opacity=".7"/>
-            <circle cx="252" cy="190" r="7" fill="#0b1d30" stroke="#f5a742" stroke-width="2.4" opacity=".85"/>
-            <circle cx="205" cy="246" r="8" fill="#0b1d30" stroke="#35c2db" stroke-width="2.4" opacity=".7"/>
-            <circle cx="135" cy="128" r="14" fill="#35c2db" opacity=".7"/>
+            <circle cx="60" cy="90" r="7" fill="none" stroke="#35c2db" stroke-width="2" opacity=".6"/>
+            <circle cx="238" cy="96" r="7" fill="none" stroke="#35c2db" stroke-width="2" opacity=".6"/>
+            <circle cx="96" cy="232" r="7" fill="none" stroke="#35c2db" stroke-width="2" opacity=".6"/>
+            <circle cx="244" cy="206" r="5.5" fill="none" stroke="#35c2db" stroke-width="2" opacity=".6"/>
+            <circle cx="212" cy="244" r="6" fill="none" stroke="#35c2db" stroke-width="2" opacity=".6"/>
+            <circle cx="150" cy="150" r="11" fill="#6fe0ef"/>
           </g>
         </svg>
       </div>
     </div>
+  </div>
 
-    <div class="float-tag">N10 · network.grounded <b>✓</b></div>
+  <div class="left">
+    <div class="eyebrow"><span class="mark"></span>Open Agentic Web Challenge · Entry<span class="rule"></span></div>
 
-    <div class="lenswrap">
-      <div class="handle"></div>
-      <div class="lens">
-        <div class="zoom">
-          <div class="card-inner">
-            <div class="head"><span>agent-manifest.json</span><span class="chip">PASS</span></div>
-            <div class="body">
-              <svg viewBox="0 0 300 297" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <filter id="g" x="-70%" y="-70%" width="240%" height="240%">
-                    <feGaussianBlur stdDeviation="5" result="b"/>
-                    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-                  </filter>
-                </defs>
-                <g stroke="#5fe3f5" stroke-width="2.4" filter="url(#g)">
-                  <path d="M40 60 L135 128" fill="none"/>
-                  <path d="M135 128 L245 66" fill="none" stroke-dasharray="7 7"/>
-                  <path d="M135 128 L82 232" fill="none"/>
-                  <path d="M245 66 L252 190" fill="none" stroke-dasharray="7 7"/>
-                  <path d="M82 232 L205 246" fill="none"/>
-                </g>
-                <g filter="url(#g)">
-                  <circle cx="40" cy="60" r="10" fill="#0b1d30" stroke="#67e8d4" stroke-width="3"/>
-                  <circle cx="245" cy="66" r="10" fill="#0b1d30" stroke="#67e8d4" stroke-width="3"/>
-                  <circle cx="82" cy="232" r="10" fill="#0b1d30" stroke="#67e8d4" stroke-width="3"/>
-                  <circle cx="252" cy="190" r="8" fill="#0b1d30" stroke="#f5a742" stroke-width="3"/>
-                  <circle cx="205" cy="246" r="9" fill="#0b1d30" stroke="#67e8d4" stroke-width="3"/>
-                  <circle cx="135" cy="128" r="16" fill="#67e8d4"/>
-                </g>
-              </svg>
-            </div>
-          </div>
-        </div>
-      </div>
+    <h1>
+      <span class="l1">Agentic Site</span>
+      <span class="l2">Observatory</span>
+    </h1>
+
+    <p class="tagline">Paste a URL — see <b>what an agentic website exposes</b>, under what conditions, and <b>what happens when you call it</b>.</p>
+
+    <div class="cta">
+      <svg viewBox="0 0 16 16" fill="#06121f"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      github.com/koztechie/agentic-site-observatory
     </div>
   </div>
 
