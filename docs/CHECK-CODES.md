@@ -62,3 +62,33 @@ node conformance/check_site.mjs --local-site http://localhost:8083/
 - Наші два агенти + internal call закривають INFO в N5 («один агент»), якого мають приклади.
 - P4 harbor WARN (приклад: попередження про згоду) — приклад того, що WARN не блокує, але ми цілимося в ✓ (consent card, етап 31).
 - Секція G чек-листа (`CONFORMANCE-CHECKLIST.md`) — коротка версія; цей файл — повна з реальними результатами.
+
+---
+
+## `check_partner.mjs` — як міряється сумісність двох мереж (етап 9, 2026-12-19)
+
+Реальні прогони в обидва напрями (обидва `OK`, exit 0): логи `docs/baseline/partner-{guesthouse-by-harbor,harbor-by-guesthouse}.txt`.
+
+```bash
+# обидва сайти мають бути запущені (serve_site.mjs, два порти):
+node skills/agentify-website/scripts/check_partner.mjs <URL-мережі-партнера> --origin <origin-викликача>
+```
+
+**Що він перевіряє (з логів — щоразу 7 файлів, кожен має відповісти 200 і бути CORS-читабельним з origin викликача):**
+1. `agent-manifest.json` партнера
+2. `<name>.network.json` — мережа парситься і проходить валідацію
+3. `links.json` (якщо є)
+4. `bridge/action-bridge.html` + 5. `runtime/action-bridge.js` — action-bridge вантажиться
+6. `bridge/agent-manifest.json` + 7. `bridge/bridge-actions.js` — що саме партнер публікує для інших сайтів
+
+**Що він видає (аналіз, а не лише PASS/FAIL):**
+- **Що може досягти мережа партнера** у браузері відвідувача викликача: які website-actions ділить bridge (умова: `callerOrigins` містить origin викликача або `"*"`, дія є в `actions.agentTools` і перелічена в `tools` агента), моделі й `max_steps` агентів, прив'язки `links.json`, партнери партнера (з позначкою «asks the visitor first»)
+- **Блок «Add to this site»** — готові інструкції підключення: `allowed_peers` (origin партнера), `tools` викликача (URL мережі), `link_labels`, ім'я тула для моделі
+- **Вердикт:** `OK: <мережа> can be called from <origin>` або перелік проблем
+
+**Ключові умови/обмеження (для етапів 30–33):**
+- Партнер має бути **живим** (публічні файли читаються в реальному часі) — наш фолбек: локальний другий порт або власна копія (R5)
+- **Origin-зв'язок двосторонній:** викликач має бути в `allowed_peers` партнера, а партнера — у `allowed_peers` викликача; bridge ділиться діями лише зі своїми `callerOrigins`
+- URL мережі = база сайту + назва мережі (без `.json` у кінці)
+- Локально http/loopback дозволений; у проді — https (N9/S2)
+- Дії читаються у hidden frame на **походженні партнера**; записуються через його вікно — це і є механіка майбутнього крос-сайт виклику (етап 30)
