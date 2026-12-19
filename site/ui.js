@@ -46,43 +46,11 @@ export function initUi() {
       const btn = e.target.closest("button[data-qa]");
       if (!btn) return;
 
-      // Stage 31: the page's own consent card — full payload, effect, key policy.
+      // Stage 31/32: the page's own consent card — full payload, effect, key policy.
       // Nothing leaves the browser until "Call partner" is pressed.
       if (btn.dataset.qa === "partner") {
         if (!lastReport) return;
-        if (!runtime || !runtime.engine) {
-          appendBubble("The assistant is still loading — try the partner call again in a moment.", true);
-          return;
-        }
-        const request = "What rooms and suites do you offer, and how does a visitor book one? Answer in two sentences.";
-        const decision = await showConsentCard({
-          recipient: `${PARTNER.url}  (origin ${PARTNER.origin})`,
-          capability: `${PARTNER.label} — cross-site network call, front agent "tidewhistle_assistant"`,
-          payload: request,
-          effect: "read — this call sends ONLY the request text; the partner's network runs locally in your browser. Nothing is booked, ordered or written on either site by this call.",
-          key: "Your LLM key is never sent to the partner. The peer runs on your browser's router (the deterministic mock without a key); a key, if set, goes only to your model provider.",
-        });
-        logConsent({ decision: decision === "call" ? "allowed" : "declined", peer: PARTNER.origin, payload: request });
-        if (decision !== "call") {
-          appendBubble("Cross-site call cancelled — nothing was sent.", true);
-          attachConsentToReport();
-          return;
-        }
-
-        btn.disabled = true;
-        try {
-          const res = await askPartner(runtime.engine, request);
-          if (res.ok) {
-            appendResultCard(res);
-            logConsent({ decision: "completed", peer: PARTNER.origin, answerChars: res.answer.length });
-          } else {
-            appendBubble(`Cross-site call did not complete: ${res.reason}`, true);
-            logConsent({ decision: "failed", peer: PARTNER.origin, reason: res.reason });
-          }
-        } finally {
-          btn.disabled = false;
-          attachConsentToReport();
-        }
+        await partnerFlow(PARTNER, "What rooms and suites do you offer, and how does a visitor book one? Answer in two sentences.", btn);
         return;
       }
 
@@ -94,6 +62,27 @@ export function initUi() {
     });
   }
   window.addEventListener("obs:check", (e) => onStreamCheck(e.detail));
+
+  // Stage 32: the chain starts from a capability card
+  const grid = document.getElementById("card-grid");
+  if (grid) {
+    grid.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-call-url]");
+      if (!b) return;
+      let origin = "";
+      // Normalize loopback: 127.0.0.1 and localhost are the same machine, but
+      // different origins — peer fetches hang on the 127.0.0.1 variant in this
+      // environment, so the call always uses localhost (documented, stage 32).
+      const raw = String(b.dataset.callUrl).replace("://127.0.0.1:", "://localhost:");
+      try { origin = new URL(raw).origin; } catch { origin = ""; }
+      if (!origin) return;
+      partnerFlow(
+        { url: raw, origin, label: b.dataset.callLabel || "Partner site" },
+        "What does your site offer? Reply in two sentences.",
+        b,
+      );
+    });
+  }
 
   setState("empty");
 }
@@ -253,6 +242,59 @@ function attachConsentToReport() {
   window.__lastReport = lastReport; // debug/probe handle
 }
 
+/** Where the visitor's key would go (stage 32) — stated dynamically, never guessed. */
+function keyRoutingText() {
+  let profile = null;
+  try { profile = getSelectedByokProfile(); } catch { profile = null; }
+  if (profile && profile.key && profile.key !== "demo") {
+    let host = "your model provider";
+    try { host = profile.router ? new URL(profile.router).hostname : (profile.model || host); } catch { /* keep default */ }
+    return `Key set — sent ONLY to ${host}. Never to the partner, never in a URL.`;
+  }
+  return "No key set — the deterministic mock runs everything locally; nothing is sent to any model provider.";
+}
+
+const CALL_EFFECT =
+  "read — this call sends ONLY the request text; the partner's network runs locally in your browser. Nothing is booked, ordered or written on either site by this call.";
+const SOFT_ERROR_HINT =
+  "The partner may be offline or refusing calls — you can still explore the capability cards and the report on this page.";
+
+/** The full consent → call → result chain (stages 31–32), shared by the quick
+ *  button and the "Call" button on partner capability cards. */
+async function partnerFlow(target, request, btn) {
+  if (!runtime || !runtime.engine) {
+    appendBubble("The assistant is still loading — try the partner call again in a moment.", true);
+    return;
+  }
+  const decision = await showConsentCard({
+    recipient: `${target.url}  (origin ${target.origin})`,
+    capability: `${target.label} — cross-site network call`,
+    payload: request,
+    effect: CALL_EFFECT,
+  });
+  logConsent({ decision: decision === "call" ? "allowed" : "declined", peer: target.origin, payload: request });
+  if (decision !== "call") {
+    appendBubble("Cross-site call cancelled — nothing was sent.", true);
+    attachConsentToReport();
+    return;
+  }
+
+  if (btn) btn.disabled = true;
+  try {
+    const res = await askPartner(runtime.engine, target, request);
+    if (res.ok) {
+      appendResultCard(res);
+      logConsent({ decision: "completed", peer: target.origin, answerChars: res.answer.length });
+    } else {
+      appendBubble(`Cross-site call did not complete: ${res.reason}\n\n${SOFT_ERROR_HINT}`, true);
+      logConsent({ decision: "failed", peer: target.origin, reason: res.reason });
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+    attachConsentToReport();
+  }
+}
+
 /** Show the page's own consent card; resolves "call" | "cancel". Nothing is sent before "Call". */
 function showConsentCard(data) {
   return new Promise((resolve) => {
@@ -262,7 +304,7 @@ function showConsentCard(data) {
     document.getElementById("cc-capability").textContent = data.capability;
     document.getElementById("cc-payload").textContent = data.payload;
     document.getElementById("cc-effect").textContent = data.effect;
-    document.getElementById("cc-key").textContent = data.key;
+    document.getElementById("cc-key").textContent = keyRoutingText();
     card.hidden = false;
     card.scrollIntoView({ block: "nearest" });
 
@@ -289,10 +331,14 @@ function appendResultCard(res) {
   const head = document.createElement("div");
   head.className = "qr-head";
   head.textContent = `Cross-site result · ${res.peer} · ${res.answer.length} chars (raw)`;
+  const keyLine = document.createElement("div");
+  keyLine.className = "qr-key";
+  keyLine.textContent = `Key routing: ${keyRoutingText()}`;
   const pre = document.createElement("pre");
   pre.className = "qr-raw";
   pre.textContent = res.answer;
   wrap.appendChild(head);
+  wrap.appendChild(keyLine);
   wrap.appendChild(pre);
   els.qaLog.appendChild(wrap);
 }
@@ -426,6 +472,18 @@ export function renderCards(caps) {
       `<div class="cap-desc">${escapeHtml(c.description || "")}</div>` +
       `<div class="cap-args">${escapeHtml(c.argsSummary || "arguments not described in the published files")}</div>` +
       (c.conditions ? `<div class="cap-cond">${escapeHtml(c.conditions)}</div>` : "");
+    if (c.kind === "partner network" && /^https?:\/\//.test(c.tool)) {
+      const act = document.createElement("div");
+      act.className = "cap-actions";
+      const callBtn = document.createElement("button");
+      callBtn.type = "button";
+      callBtn.className = "btn-mini";
+      callBtn.dataset.callUrl = c.tool;
+      callBtn.dataset.callLabel = String(c.description || "Partner site").split("—")[0].trim().slice(0, 60);
+      callBtn.textContent = "Call this partner";
+      act.appendChild(callBtn);
+      card.appendChild(act);
+    }
     grid.appendChild(card);
   }
 }

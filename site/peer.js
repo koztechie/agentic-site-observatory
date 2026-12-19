@@ -14,11 +14,13 @@ export const PARTNER = {
 };
 
 /**
- * Ask the partner site. Every step is logged (console + onStep) so the chain
+ * Ask a partner site. Every step is logged (console + onStep) so the chain
  * request → response → result is inspectable, and every refusal is explained.
  * Never throws: returns {ok:false, reason} on any failure.
+ * `target` = {url, origin, label}; consent is the page's card (shown before this runs).
  */
-export async function askPartner(engine, request, onStep = () => {}) {
+export async function askPartner(engine, target, request, onStep = () => {}) {
+  const part = target && target.url ? target : PARTNER;
   const step = (name, data) => {
     try { onStep(name, data); } catch { /* UI errors never break the call */ }
     console.log("PARTNER-STEP", name, JSON.stringify(data ?? {}).slice(0, 400));
@@ -26,7 +28,7 @@ export async function askPartner(engine, request, onStep = () => {}) {
 
   if (!engine) return { ok: false, reason: "runtime engine not ready yet" };
   const text = String(request || "What rooms and suites do you offer? Answer briefly.");
-  step("start", { url: PARTNER.url, request: text });
+  step("start", { url: part.url, request: text });
 
   try {
     // Consent is owned by the page's consent card (stage 31): this function is
@@ -37,7 +39,7 @@ export async function askPartner(engine, request, onStep = () => {}) {
     // 1) The runtime's peer machinery: allowed_peers gate, exact network name,
     //    fetch of the peer's manifest/network, compile, remote action bridge.
     step("resolveRemote", { callerPolicy: "allowed_peers checked by the runtime" });
-    const session = await engine.resolveRemote(PARTNER.url, [], null, engine.top.manifest, engine.top.base);
+    const session = await engine.resolveRemote(part.url, [], null, engine.top.manifest, engine.top.base);
     step("peer-loaded", {
       network: session.network && session.network.name,
       brand: session.brand,
@@ -55,7 +57,7 @@ export async function askPartner(engine, request, onStep = () => {}) {
       ? result.text
       : String(result ?? "");
     step("answer", { chars: answer.length });
-    return { ok: true, peer: PARTNER.origin, answer };
+    return { ok: true, peer: part.origin, answer };
   } catch (err) {
     const message = String((err && err.message) || err);
     // Common refusals, named for the log:
