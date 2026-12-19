@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agentic Site Observatory</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #0a1b2d; color: #eef5fa; }
+    header { padding: 28px 24px 8px; max-width: 900px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -.5px; }
+    header p { margin: 0; color: #93aec4; }
+    #app { max-width: 900px; margin: 0 auto; padding: 16px 24px 48px; }
+    #app:empty::after { content: "Loading agent…"; color: #5f819c; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Agentic Site Observatory</h1>
+    <p>Paste a URL — see what an agentic website exposes, under what conditions, and what happens when you call it.</p>
+  </header>
+  <main id="app"></main>
+  <script type="module">
+    import { boot } from "./runtime/index.js";
+    boot("#app", {
+      sandboxWorkerUrl: new URL("./runtime/sandbox-worker.js", location.href).href,
+    }).catch((err) => {
+      console.error("boot failed", err);
+      document.getElementById("app").textContent = "Boot failed: " + err.message;
+    });
+  </script>
+</body>
+</html>

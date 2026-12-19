@@ -1,0 +1,18 @@
+{
+  "protocol": "observatory-link/v1",
+  "exports": [
+    {
+      "network": "observatory",
+      "front_man": "coordinator",
+      "aliases": [
+        "observatory",
+        "coordinator"
+      ],
+      "url": "observatory"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

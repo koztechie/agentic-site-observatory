@@ -1,0 +1,62 @@
+{
+  "brand": "Agentic Site Observatory",
+  "networks": [
+    {
+      "name": "observatory",
+      "front_man": "coordinator",
+      "hocon": "./observatory.network.json",
+      "description": "Paste a URL and get a report of what an agentic website exposes, its capabilities and their conditions, then try one capability with consent.",
+      "tags": ["agentified-website"],
+      "sample_queries": [
+        "What does this site expose?",
+        "Which capabilities are available to call?",
+        "Explain check code M2.",
+        "What happens if I call an irreversible action?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "observatory-agent-mcp/v1",
+    "network": "observatory",
+    "front_man": "coordinator",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#2d9eb2"
+  },
+  "linking": {
+    "protocol": "observatory-link/v1",
+    "exports": [
+      {
+        "network": "observatory",
+        "front_man": "coordinator",
+        "aliases": ["observatory", "coordinator"],
+        "url": "observatory"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  }
+}

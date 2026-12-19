@@ -1,0 +1,7 @@
+{
+  "protocol": "observatory-agent-mcp/v1",
+  "network": "observatory",
+  "front_man": "coordinator",
+  "available": false,
+  "reason": "This is a static bundle; a public MCP facade requires an application host."
+}
