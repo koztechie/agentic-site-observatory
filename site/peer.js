@@ -1,10 +1,11 @@
-// Stage 30: the first real cross-site call.
+// Stage 30/31: the real cross-site call.
 //
 // Uses the runtime's OWN peer machinery — the same code path the agent tool
-// dispatch takes: engine.requestConsent (visitor card) → engine.resolveRemote
-// (policy gate + exact-network resolution + compile + remote actions) →
-// Session.invoke (the partner's front agent runs in THIS browser, on THIS
-// router). No direct fetch to the partner, no simulated answer.
+// dispatch takes: engine.resolveRemote (policy gate + exact-network resolution +
+// compile + remote actions) → Session.invoke (the partner's front agent runs in
+// THIS browser, on THIS router). Consent is the page's own card (stage 31),
+// shown BEFORE this function is ever called. No direct fetch to the partner,
+// no simulated answer.
 
 export const PARTNER = {
   url: "http://localhost:8080/tidewhistle_guesthouse",
@@ -28,21 +29,12 @@ export async function askPartner(engine, request, onStep = () => {}) {
   step("start", { url: PARTNER.url, request: text });
 
   try {
-    // 1) Consent BEFORE any contact (spec §3.2) — same hook the agent dispatch uses.
-    step("consent", { peerOrigin: PARTNER.origin, peerLabel: PARTNER.label });
-    const decision = await engine.requestConsent({
-      kind: "network",
-      peerLabel: PARTNER.label,
-      peerOrigin: PARTNER.origin,
-      requestText: text,
-      est: { totalTokens: Math.round((text.length + 300) / 4) * 2, costText: "$0.00 (mock model)" },
-    });
-    step("consent-decision", { decision });
-    if (decision !== "allow") {
-      return { ok: false, declined: true, reason: `the visitor declined contact with ${PARTNER.origin}` };
-    }
+    // Consent is owned by the page's consent card (stage 31): this function is
+    // only called AFTER the visitor pressed "Call partner" — nothing above sends
+    // anything. The runtime's own consent hook remains in place for agent-mediated
+    // partner calls (the chat path with a real model).
 
-    // 2) The runtime's peer machinery: allowed_peers gate, exact network name,
+    // 1) The runtime's peer machinery: allowed_peers gate, exact network name,
     //    fetch of the peer's manifest/network, compile, remote action bridge.
     step("resolveRemote", { callerPolicy: "allowed_peers checked by the runtime" });
     const session = await engine.resolveRemote(PARTNER.url, [], null, engine.top.manifest, engine.top.base);

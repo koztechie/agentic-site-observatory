@@ -75,6 +75,23 @@
             <button type="button" class="btn-secondary" data-qa="call">What can I call?</button>
             <button type="button" class="btn-secondary btn-peer" data-qa="partner">Ask the partner site</button>
           </div>
+
+          <!-- consent card (stage 31): nothing is sent before "Call partner" -->
+          <div class="consent-card" id="consent-card" hidden role="alertdialog" aria-labelledby="cc-title">
+            <div class="cc-head" id="cc-title">⚠ Consent required — cross-site call</div>
+            <dl class="cc-rows">
+              <div class="cc-row"><dt>Recipient</dt><dd id="cc-recipient"></dd></div>
+              <div class="cc-row"><dt>Capability</dt><dd id="cc-capability"></dd></div>
+              <div class="cc-row"><dt>Exact payload</dt><dd><pre id="cc-payload"></pre></dd></div>
+              <div class="cc-row"><dt>Effect</dt><dd id="cc-effect"></dd></div>
+              <div class="cc-row"><dt>Your key</dt><dd id="cc-key"></dd></div>
+            </dl>
+            <div class="cc-btns">
+              <button type="button" class="btn-ghost" id="cc-cancel">Cancel</button>
+              <button type="button" class="btn-call" id="cc-call">Call partner</button>
+            </div>
+          </div>
+
           <div id="qa-log" class="qa-log" aria-live="polite"></div>
         </div>
       </section>

@@ -46,8 +46,8 @@ export function initUi() {
       const btn = e.target.closest("button[data-qa]");
       if (!btn) return;
 
-      // Stage 30: the real cross-site call — consent card, then the runtime's
-      // peer machinery. Not a canned answer: the bubble shows the peer's reply.
+      // Stage 31: the page's own consent card — full payload, effect, key policy.
+      // Nothing leaves the browser until "Call partner" is pressed.
       if (btn.dataset.qa === "partner") {
         if (!lastReport) return;
         if (!runtime || !runtime.engine) {
@@ -55,13 +55,33 @@ export function initUi() {
           return;
         }
         const request = "What rooms and suites do you offer, and how does a visitor book one? Answer in two sentences.";
-        appendBubble(`Ask ${PARTNER.label}: ${request}`);
+        const decision = await showConsentCard({
+          recipient: `${PARTNER.url}  (origin ${PARTNER.origin})`,
+          capability: `${PARTNER.label} — cross-site network call, front agent "tidewhistle_assistant"`,
+          payload: request,
+          effect: "read — this call sends ONLY the request text; the partner's network runs locally in your browser. Nothing is booked, ordered or written on either site by this call.",
+          key: "Your LLM key is never sent to the partner. The peer runs on your browser's router (the deterministic mock without a key); a key, if set, goes only to your model provider.",
+        });
+        logConsent({ decision: decision === "call" ? "allowed" : "declined", peer: PARTNER.origin, payload: request });
+        if (decision !== "call") {
+          appendBubble("Cross-site call cancelled — nothing was sent.", true);
+          attachConsentToReport();
+          return;
+        }
+
         btn.disabled = true;
         try {
-          const res = await askPartner(runtime && runtime.engine, request);
-          appendBubble(res.ok ? res.answer : `Cross-site call did not complete: ${res.reason}`, true);
+          const res = await askPartner(runtime.engine, request);
+          if (res.ok) {
+            appendResultCard(res);
+            logConsent({ decision: "completed", peer: PARTNER.origin, answerChars: res.answer.length });
+          } else {
+            appendBubble(`Cross-site call did not complete: ${res.reason}`, true);
+            logConsent({ decision: "failed", peer: PARTNER.origin, reason: res.reason });
+          }
         } finally {
           btn.disabled = false;
+          attachConsentToReport();
         }
         return;
       }
@@ -220,6 +240,62 @@ function onStreamCheck(c) {
 }
 
 /* ---------- main flow ---------- */
+
+export const consentLog = []; // stage 31: every consent decision, attached to the report
+
+function logConsent(entry) {
+  consentLog.push({ ts: new Date().toISOString(), ...entry });
+}
+
+function attachConsentToReport() {
+  if (!lastReport || !lastReport.meta) return;
+  lastReport.meta.consentLog = consentLog.map((e) => ({ ...e }));
+  window.__lastReport = lastReport; // debug/probe handle
+}
+
+/** Show the page's own consent card; resolves "call" | "cancel". Nothing is sent before "Call". */
+function showConsentCard(data) {
+  return new Promise((resolve) => {
+    const card = document.getElementById("consent-card");
+    if (!card) { resolve("cancel"); return; }
+    document.getElementById("cc-recipient").textContent = data.recipient;
+    document.getElementById("cc-capability").textContent = data.capability;
+    document.getElementById("cc-payload").textContent = data.payload;
+    document.getElementById("cc-effect").textContent = data.effect;
+    document.getElementById("cc-key").textContent = data.key;
+    card.hidden = false;
+    card.scrollIntoView({ block: "nearest" });
+
+    const finish = (decision) => {
+      card.hidden = true;
+      callBtn.removeEventListener("click", onCall);
+      cancelBtn.removeEventListener("click", onCancel);
+      resolve(decision);
+    };
+    const onCall = () => finish("call");
+    const onCancel = () => finish("cancel");
+    const callBtn = document.getElementById("cc-call");
+    const cancelBtn = document.getElementById("cc-cancel");
+    callBtn.addEventListener("click", onCall, { once: true });
+    cancelBtn.addEventListener("click", onCancel, { once: true });
+  });
+}
+
+/** Result card after the call: the peer's raw response, verbatim. */
+function appendResultCard(res) {
+  if (!els.qaLog) return;
+  const wrap = document.createElement("div");
+  wrap.className = "qa-a qa-result";
+  const head = document.createElement("div");
+  head.className = "qr-head";
+  head.textContent = `Cross-site result · ${res.peer} · ${res.answer.length} chars (raw)`;
+  const pre = document.createElement("pre");
+  pre.className = "qr-raw";
+  pre.textContent = res.answer;
+  wrap.appendChild(head);
+  wrap.appendChild(pre);
+  els.qaLog.appendChild(wrap);
+}
 
 function appendBubble(text, isAnswer = false) {
   if (!els.qaLog) return;
