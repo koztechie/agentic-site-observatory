@@ -1,0 +1,16 @@
+{
+  "brand": "TODO Fixture",
+  "networks": [
+    {
+      "name": "todo_net",
+      "front_man": "worker",
+      "hocon": "./todo.network.json",
+      "description": "TODO: replace this placeholder description before publishing."
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  }
+}

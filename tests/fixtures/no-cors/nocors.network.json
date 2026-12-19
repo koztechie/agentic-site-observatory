@@ -1,0 +1,15 @@
+{
+  "metadata": {
+    "description": "Clean network served without CORS headers."
+  },
+  "tools": [
+    {
+      "name": "helper",
+      "function": {
+        "description": "Answers questions from the page state."
+      },
+      "instructions": "Answer only from tool results.",
+      "tools": ["website_get_state"]
+    }
+  ]
+}

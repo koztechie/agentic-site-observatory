@@ -1,0 +1,16 @@
+{
+  "brand": "No-Cors Fixture",
+  "networks": [
+    {
+      "name": "nocors_net",
+      "front_man": "helper",
+      "hocon": "./nocors.network.json",
+      "description": "Valid files, but the server below sends no CORS headers."
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  }
+}

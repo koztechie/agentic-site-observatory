@@ -1,0 +1,16 @@
+{
+  "brand": "Valid Fixture",
+  "networks": [
+    {
+      "name": "valid_net",
+      "front_man": "helper",
+      "hocon": "./valid.network.json",
+      "description": "A clean fixture that should pass every file-level check."
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  }
+}

@@ -3,7 +3,7 @@
 // Statuses: pass | fail | warn | unverified — unverified is never promoted to pass.
 // No trust claims anywhere: consequences state effects on a CALLER, never safety verdicts.
 
-import { inspectSite, fetchFile } from "./fetcher.js";
+import { inspectSite, fetchFile, fetchExists } from "./fetcher.js";
 
 // Mirrors components/report-format/SCHEMA.md §4 — keep in sync.
 const CONSEQUENCE = {
@@ -168,7 +168,7 @@ export async function runChecks(rawUrl, { onCheck } = {}) {
     if (actions) {
       const bridgePath = actions.bridge || "./bridge/action-bridge.html";
       const bridgeUrl = new URL(bridgePath, site.manifest.url).href;
-      const b = await fetchFile(bridgeUrl);
+      const b = await fetchExists(bridgeUrl);
       if (b.kind === "ok") push(mk("B1", "pass", bridgeUrl, b.ms));
       else if (b.kind === "cors-or-network" || b.kind === "timeout") push(mk("B1", "unverified", `${b.kind} at ${bridgeUrl}`, b.ms));
       else push(mk("B1", "fail", `${b.kind} at ${bridgeUrl}`, b.ms));
@@ -185,7 +185,7 @@ export async function runChecks(rawUrl, { onCheck } = {}) {
   // R1 — browser runtime present (independent of the manifest)
   {
     const rtUrl = `${target.origin}/runtime/index.js`;
-    const r = await fetchFile(rtUrl);
+    const r = await fetchExists(rtUrl);
     if (r.kind === "ok") push(mk("R1", "pass", rtUrl, r.ms));
     else if (r.kind === "cors-or-network" || r.kind === "timeout") push(mk("R1", "unverified", `${r.kind} at ${rtUrl}`, r.ms));
     else push(mk("R1", "fail", `${r.kind} at ${rtUrl}`, r.ms));

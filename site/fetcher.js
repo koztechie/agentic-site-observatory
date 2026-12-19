@@ -56,6 +56,31 @@ export async function fetchFile(url, { timeoutMs = TIMEOUT_MS } = {}) {
   }
 }
 
+/** Existence check for non-JSON assets (runtime, bridge): status only, no parse. */
+export async function fetchExists(url, { timeoutMs = TIMEOUT_MS } = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const started = performance.now();
+  try {
+    const res = await fetch(url, {
+      signal: controller.signal,
+      redirect: "follow",
+      mode: "cors",
+      credentials: "omit",
+    });
+    const ms = Math.round(performance.now() - started);
+    if (res.status === 404) return { kind: "not-found", url, status: 404, ms };
+    if (!res.ok) return { kind: "http-error", url, status: res.status, ms };
+    return { kind: "ok", url, status: res.status, ms };
+  } catch (err) {
+    const ms = Math.round(performance.now() - started);
+    if (err && err.name === "AbortError") return { kind: "timeout", url, ms };
+    return { kind: "cors-or-network", url, ms };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Typical locations of the manifest, most specific first. */
 export function candidateUrls(target) {
   const base = target.href.endsWith("/") ? target.href : `${target.href}/`;

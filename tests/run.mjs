@@ -1,0 +1,146 @@
+// Self-check for the file-level check engine — no test framework, no deps.
+//
+//   node tests/run.mjs          → run all fixtures, exit 0 when every expected
+//                                 status matches, exit 1 otherwise
+//   node tests/run.mjs --break  → deliberately corrupt a fixture, prove the suite
+//                                 catches it (exits 1), then restore the fixture
+//
+// The engine is browser code (fetch + location), so this runner provides:
+//   1. a `location` polyfill (the engine compares manifest origin vs page origin);
+//   2. a browser-like CORS policy shim: a cross-origin response WITHOUT
+//      Access-Control-Allow-Origin is turned into a TypeError, exactly as a
+//      browser would — that is how fixture "no-cors" is testable in Node.
+// Fixture servers are started inline (not spawned) so ports and CORS flags
+// stay under the test's control.
+
+import { createServer } from "node:http";
+import { readFile, writeFile } from "node:fs/promises";
+import { join, extname, normalize } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = fileURLToPath(new URL("../tests/fixtures/", import.meta.url));
+const RUNNER_ORIGIN = "http://runner.test";
+const BREAK = process.argv.includes("--break");
+
+// --- browser environment polyfills -----------------------------------------
+globalThis.location = { origin: RUNNER_ORIGIN, href: `${RUNNER_ORIGIN}/` };
+
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (input, init) => {
+  const res = await realFetch(input, init);
+  const crossOrigin = new URL(String(input)).origin !== RUNNER_ORIGIN;
+  if (crossOrigin && !res.headers.get("access-control-allow-origin")) {
+    throw new TypeError("Failed to fetch"); // what a browser does without ACAO
+  }
+  return res;
+};
+
+// --- tiny fixture servers ---------------------------------------------------
+const TYPES = { ".json": "application/json", ".js": "text/javascript", ".html": "text/html; charset=utf-8" };
+
+function serve(dir, port, { cors }) {
+  const server = createServer(async (req, res) => {
+    if (cors) res.setHeader("Access-Control-Allow-Origin", "*");
+    if (req.method === "OPTIONS") { res.writeHead(cors ? 204 : 405); res.end(); return; }
+    const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname));
+    const file = join(ROOT, dir, path === "/" ? "index.html" : path);
+    try {
+      const body = await readFile(file);
+      res.writeHead(200, { "Content-Type": TYPES[extname(file)] || "application/octet-stream" });
+      res.end(body);
+    } catch {
+      res.writeHead(404, { "Content-Type": "text/plain" });
+      res.end("not found");
+    }
+  });
+  return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve(server)));
+}
+
+// --- expected status maps (all 12 registry codes per fixture) ---------------
+const ALL = ["B1", "F1", "M1", "M2", "M3", "N1", "N2", "N3", "N4", "N5", "R1", "S1"];
+const u = (over = {}) => Object.fromEntries(ALL.map((c) => [c, over[c] ?? "unverified"]));
+
+const FIXTURES = [
+  {
+    name: "valid — everything passes (S1=warn: loopback http)",
+    dir: "valid", port: 18101, cors: true,
+    expect: { ...u({ S1: "warn", M1: "pass", M2: "pass", M3: "pass", N1: "pass", N2: "pass", N3: "pass", N4: "pass", N5: "pass", B1: "pass", F1: "pass", R1: "pass" }) },
+  },
+  {
+    name: "no-manifest — M1 and R1 fail, rest unverified",
+    dir: "non-agent", port: 18102, cors: true,
+    expect: { ...u({ S1: "warn", M1: "fail", R1: "fail" }) },
+  },
+  {
+    name: "bad-json — unreadable manifest counts as M1 fail, R1 fail",
+    dir: "bad-json", port: 18103, cors: true,
+    expect: { ...u({ S1: "warn", M1: "fail", R1: "fail" }) },
+  },
+  {
+    name: "no-cors — browser refuses everything: only S1=warn survives",
+    dir: "no-cors", port: 18104, cors: false,
+    expect: { ...u({ S1: "warn" }) },
+  },
+  {
+    name: "todo — clean except N2=warn",
+    dir: "todo", port: 18105, cors: true,
+    expect: { ...u({ S1: "warn", M1: "pass", M2: "pass", M3: "pass", N1: "pass", N2: "warn", N3: "pass", N4: "pass", N5: "pass", B1: "pass", F1: "pass", R1: "pass" }) },
+  },
+];
+
+// --- breakage self-test -----------------------------------------------------
+const VALID_MANIFEST = join(ROOT, "valid", "agent-manifest.json");
+const validOriginal = await readFile(VALID_MANIFEST, "utf8");
+if (BREAK) {
+  await writeFile(VALID_MANIFEST, validOriginal.replace('"Valid Fixture"', '"Valid Fixture TODO"'));
+  console.log("breakage injected into valid/agent-manifest.json (N2 should flip to warn)");
+}
+
+// --- run --------------------------------------------------------------------
+const { runChecks } = await import("../site/checks.js");
+const servers = [];
+let failed = 0;
+
+try {
+  for (const f of FIXTURES) {
+    servers.push(await serve(f.dir, f.port, { cors: f.cors }));
+    const url = `http://127.0.0.1:${f.port}/`;
+    const result = await runChecks(url);
+    const actual = Object.fromEntries(result.checks.map((c) => [c.code, c.status]));
+
+    const diffs = [];
+    for (const code of ALL) {
+      if (!(code in f.expect)) diffs.push(`${code}: unexpected code appeared (${actual[code]})`);
+      else if (actual[code] !== f.expect[code]) diffs.push(`${code}: expected ${f.expect[code]}, got ${actual[code]}`);
+    }
+    for (const code of Object.keys(actual)) {
+      if (!(code in f.expect)) diffs.push(`${code}: missing from expectations (got ${actual[code]})`);
+    }
+
+    if (diffs.length) {
+      failed += 1;
+      console.log(`FAIL  ${f.name}`);
+      for (const d of diffs) console.log(`      ${d}`);
+    } else {
+      console.log(`ok    ${f.name}`);
+    }
+  }
+} finally {
+  for (const s of servers) s.close();
+  if (BREAK) {
+    await writeFile(VALID_MANIFEST, validOriginal);
+    console.log("breakage restored");
+  }
+}
+
+if (failed) {
+  if (BREAK) console.log("\nOK: breakage detected — suite exits 1 as required");
+  else console.log(`\n${failed} fixture(s) failed`);
+  process.exit(1);
+}
+if (BREAK) {
+  console.log("\nERROR: breakage NOT detected — the suite is blind");
+  process.exit(1);
+}
+console.log(`\nall ${FIXTURES.length} fixtures match their expected status maps`);
+process.exit(0);

@@ -1,0 +1,15 @@
+{
+  "metadata": {
+    "description": "Network whose only defect lives in the manifest description."
+  },
+  "tools": [
+    {
+      "name": "worker",
+      "function": {
+        "description": "Does one job."
+      },
+      "instructions": "Answer only from tool results.",
+      "tools": ["website_read_page"]
+    }
+  ]
+}
