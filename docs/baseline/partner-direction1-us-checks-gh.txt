@@ -19,8 +19,6 @@ It runs on the visitor's model, or else this site's front-agent model, within th
       website action quote_stay, if the partner's bridge shares it with this site
       website action fill_booking_form, if the partner's bridge shares it with this site
       website action look_up_booking, if the partner's bridge shares it with this site
-      partner network http://localhost:8081/marrow_point_harbor_tours (asks the visitor first)
-      partner network http://[::1]:8083/little_oven_pizza (asks the visitor first)
   - tidewhistle_bookings: model alibaba/qwen3.8-flash, max_steps 12
       website action get_guesthouse_state, if the partner's bridge shares it with this site
       website action get_house_policies, if the partner's bridge shares it with this site
