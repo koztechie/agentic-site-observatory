@@ -1,0 +1,40 @@
+Partner network: http://localhost:8081/marrow_point_harbor_tours
+Caller origin: http://localhost:8080
+Read: http://localhost:8081/agent-manifest.json (200)
+Read: http://localhost:8081/marrow_point_harbor_tours.network.json (200)
+Read: http://localhost:8081/links.json (200)
+Read: http://localhost:8081/bridge/action-bridge.html (200)
+Read: http://localhost:8081/runtime/action-bridge.js (200)
+Read: http://localhost:8081/bridge/agent-manifest.json (200)
+Read: http://localhost:8081/bridge/bridge-actions.js (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge loads http://localhost:8081/bridge/bridge-actions.js. The partner's agents get the reads in it that list this site's origin or "*" in callerOrigins, are in the partner's actions.agentTools, and that each agent lists in its tools. Each runs in a hidden frame on the partner's origin.
+Its front agent's instructions start: "You are the assistant on the Marrow Point Harbor Tours website. You help visitors find, reserve and cancel seal-watching cruises, a lighthouse loop, an evening sail and a sea wall walk."
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - harbor_tours_assistant (front agent): model alibaba/qwen3.8-flash, max_steps 12
+      website action get_tours_state, if the partner's bridge shares it with this site
+      website action get_good_to_know, if the partner's bridge shares it with this site
+      website action find_departures, if the partner's bridge shares it with this site
+      website action look_up_reservation, if the partner's bridge shares it with this site
+      website action book_departure, if the partner's bridge shares it with this site
+      website action cancel_tour_booking, if the partner's bridge shares it with this site
+      partner network http://127.0.0.1:8080/tidewhistle_guesthouse (asks the visitor first)
+      partner network http://[::1]:8083/little_oven_pizza (asks the visitor first)
+  - tours_basket: model alibaba/qwen3.8-flash, max_steps 12
+      website action get_tours_state, if the partner's bridge shares it with this site
+      website action find_departures, if the partner's bridge shares it with this site
+      website action add_trip_to_basket, if the partner's bridge shares it with this site
+      website action remove_trip_from_basket, if the partner's bridge shares it with this site
+      website action reserve_basket, if the partner's bridge shares it with this site
+  - tours_reservations: model alibaba/qwen3.8-flash, max_steps 12
+      website action cancel_reservation, if the partner's bridge shares it with this site
+  links.json: none
+
+Add to this site:
+  allowed_peers in agent-manifest.json: "http://localhost:8081"
+  tools of the calling agent: "http://localhost:8081/marrow_point_harbor_tours"
+  link_labels in the .hocon: "http://localhost:8081/marrow_point_harbor_tours": "Marrow Point Harbor Tours Assistant" (suggested; write your own)
+  Tool name the model sees: marrow_point_harbor_tours
+
+OK: http://localhost:8081/marrow_point_harbor_tours can be called from http://localhost:8080.

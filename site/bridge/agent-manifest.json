@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "observatory"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

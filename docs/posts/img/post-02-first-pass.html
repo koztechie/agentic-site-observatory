@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>First PASS — announcement card 1200×630</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+
+  body {
+    position: relative;
+    background:
+      radial-gradient(850px 650px at 74% 46%, rgba(52,211,153,.09), transparent 62%),
+      radial-gradient(700px 520px at 10% 100%, rgba(53,194,219,.08), transparent 65%),
+      linear-gradient(158deg, #04090f 0%, #071424 56%, #050d18 100%);
+    font-family: "IBM Plex Sans", "DejaVu Sans", sans-serif;
+    color: #eef5fa;
+    padding: 56px 64px 0;
+    display: flex;
+    gap: 44px;
+  }
+  body::after {
+    content: ""; position: absolute; inset: 0; opacity: .5; mix-blend-mode: overlay; pointer-events: none; z-index: 6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='170' height='170' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .accent {
+    position: absolute; top: 0; left: 0; right: 0; height: 3px; z-index: 5;
+    background: linear-gradient(90deg, #34d399 0%, #35c2db 45%, rgba(53,194,219,0) 100%);
+  }
+
+  /* ============ LEFT ============ */
+  .left { position: relative; z-index: 2; width: 470px; flex: none; padding-top: 4px; }
+
+  .eyebrow {
+    display: flex; align-items: center; gap: 13px;
+    font-family: "IBM Plex Mono", monospace; font-size: 12.5px; font-weight: 500;
+    letter-spacing: .28em; text-transform: uppercase; color: #6ee7b7;
+  }
+  .eyebrow .mark { width: 9px; height: 9px; background: #34d399; box-shadow: 0 0 12px rgba(52,211,153,.9); }
+
+  h1 { margin-top: 40px; }
+  h1 .l1 {
+    display: block; font-size: 86px; line-height: .98; font-weight: 700; letter-spacing: -3px; color: #f4f9fd;
+  }
+  h1 .l2 {
+    display: block; font-family: "IBM Plex Serif", serif; font-style: italic; font-weight: 600;
+    font-size: 96px; line-height: 1.05; letter-spacing: -1.5px; margin-left: -2px;
+    background: linear-gradient(92deg, #6ee7b7 0%, #34d399 55%, #2dd4bf 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 30px rgba(52,211,153,.25));
+  }
+
+  .tagline { margin-top: 28px; font-size: 20px; line-height: 1.6; color: #97b0c6; max-width: 430px; }
+  .tagline b { color: #eef5fa; font-weight: 600; white-space: nowrap; }
+
+  .meta {
+    margin-top: 30px; font-family: "IBM Plex Mono", monospace; font-size: 13.5px;
+    color: #6d8fa9; line-height: 2; letter-spacing: .03em;
+  }
+  .meta .g { color: #6ee7b7; }
+
+  /* ============ RIGHT: terminal ============ */
+  .termwrap { position: relative; z-index: 2; flex: 1; min-width: 0; padding-top: 18px; }
+  .termwrap::before {
+    content: ""; position: absolute; inset: -40px -60px -60px -40px; z-index: -1;
+    background: radial-gradient(closest-side, rgba(52,211,153,.16), transparent 72%);
+    filter: blur(10px);
+  }
+
+  .term {
+    background: linear-gradient(180deg, rgba(9,20,33,.97), rgba(6,14,25,.98));
+    border: 1px solid rgba(148,197,224,.22);
+    border-radius: 16px;
+    box-shadow: 0 44px 90px -30px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.07);
+    overflow: hidden;
+  }
+  .term .bar {
+    display: flex; align-items: center; gap: 8px; padding: 14px 18px;
+    background: rgba(255,255,255,.04); border-bottom: 1px solid rgba(148,197,224,.16);
+  }
+  .term .bar .d { width: 11px; height: 11px; border-radius: 50%; }
+  .term .bar .d.r { background: #e06c60; } .term .bar .d.y { background: #f0a848; } .term .bar .d.g { background: #4fbf8a; }
+  .term .bar .cmd {
+    margin-left: 10px; font-family: "IBM Plex Mono", monospace; font-size: 13px; color: #7fa8c4;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .term .bar .cmd .p { color: #4fbf8a; }
+
+  .rows { padding: 16px 18px 6px; font-family: "IBM Plex Mono", monospace; font-size: 14.5px; }
+  .row { display: flex; align-items: center; padding: 7.5px 0; }
+  .row .code { color: #35c2db; font-weight: 600; width: 46px; }
+  .row .id { color: #b9d2e4; flex: 1; }
+  .row .st { font-weight: 600; letter-spacing: .1em; font-size: 13px; }
+  .st.ok { color: #34d399; }
+  .st.warn { color: #f0a848; }
+  .st.info { color: #5f819c; }
+  .row .note { color: #5f819c; font-size: 12.5px; margin-left: 12px; width: 170px; }
+
+  .divider { height: 1px; background: rgba(148,197,224,.16); margin: 10px 0 0; }
+
+  .result {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px 18px; margin-top: 10px;
+    background: linear-gradient(180deg, rgba(52,211,153,.10), rgba(52,211,153,.04));
+    border-top: 1px solid rgba(52,211,153,.3);
+    font-family: "IBM Plex Mono", monospace;
+  }
+  .result .verdict { font-size: 24px; font-weight: 700; color: #6ee7b7; letter-spacing: .02em; }
+  .result .verdict span { color: #f4f9fd; }
+  .result .count { font-size: 13px; color: #7fa8c4; letter-spacing: .06em; }
+
+  /* ============ rail ============ */
+  .rail {
+    position: absolute; left: 64px; right: 64px; bottom: 28px; z-index: 3;
+    border-top: 1px solid rgba(150,200,225,.18);
+    padding-top: 15px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: "IBM Plex Mono", monospace; font-size: 12.5px; letter-spacing: .14em;
+    text-transform: uppercase; color: #5f819c;
+  }
+  .rail .r { color: #9db8cc; }
+  .rail .r b { color: #f4f9fd; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="accent"></div>
+
+  <div class="left">
+    <div class="eyebrow"><span class="mark"></span>Stage 1 · Conformance</div>
+
+    <h1>
+      <span class="l1">First</span>
+      <span class="l2">PASS.</span>
+    </h1>
+
+    <p class="tagline">The official checker ran on my hackathon site — <b>25 checks, one honest WARN</b>, no key set.</p>
+
+    <div class="meta">
+      check_site.mjs · MVP Profile 0.3<br>
+      two-agent network · <span class="g">coordinator → auditor</span><br>
+      fixed N10 + P3 with one read-only site action
+    </div>
+  </div>
+
+  <div class="termwrap">
+    <div class="term">
+      <div class="bar">
+        <span class="d r"></span><span class="d y"></span><span class="d g"></span>
+        <span class="cmd"><span class="p">$</span> node check_site.mjs --local-site localhost:8090/</span>
+      </div>
+      <div class="rows">
+        <div class="row"><span class="code">S2</span><span class="id">site.https</span><span class="st warn">WARN</span><span class="note">loopback http, expected</span></div>
+        <div class="row"><span class="code">M2</span><span class="id">manifest.cors</span><span class="st ok">PASS</span></div>
+        <div class="row"><span class="code">N10</span><span class="id">network.grounded</span><span class="st ok">PASS</span></div>
+        <div class="row"><span class="code">P1</span><span class="id">page.runs</span><span class="st ok">PASS</span></div>
+        <div class="row"><span class="code">P2</span><span class="id">page.model</span><span class="st info">INFO</span><span class="note">no key, request skipped</span></div>
+        <div class="row"><span class="code">P3</span><span class="id">page.grounded</span><span class="st ok">PASS</span></div>
+        <div class="row"><span class="code">P4</span><span class="id">page.asks</span><span class="st ok">PASS</span></div>
+        <div class="row"><span class="code">P6</span><span class="id">page.key</span><span class="st ok">PASS</span></div>
+        <div class="divider"></div>
+      </div>
+      <div class="result">
+        <span class="verdict">Result: <span>PASS</span></span>
+        <span class="count">25 × PASS · 1 WARN · 1 INFO</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="rail">
+    <div class="l">github.com/koztechie/agentic-site-observatory</div>
+    <div class="r">Open Agentic Web Challenge · <b>work in progress</b></div>
+  </div>
+
+</body>
+</html>

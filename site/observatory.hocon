@@ -70,7 +70,7 @@ How to work:
 - For general questions about the Observatory, answer from this conversation.
 - Do not promise safety: the Observatory reports facts and conditions, never certificates.
 """,
-            "tools": ["auditor"]
+            "tools": ["auditor", "website_get_observatory_state"]
         },
         {
             "name": "auditor",
@@ -97,7 +97,7 @@ How to work:
 - Report findings as facts with check codes and consequences; never as a safety verdict.
 - Return the facts and any missing details as short plain text. Do not ask the visitor questions yourself.
 """,
-            "tools": []
+            "tools": ["website_get_observatory_state"]
         }
     ]
 }

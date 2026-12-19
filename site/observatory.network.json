@@ -41,7 +41,8 @@
       },
       "instructions": "\nYou are the coordinator of the {site_name}. You greet the visitor, explain what the Observatory reports,\nand pass audit requests to the auditor agent. Your answer goes to the visitor.\n{grounding_rules}\nHow to work:\n- For anything about checking a target site or about check codes, call the auditor with the full request\n  and report its answer to the visitor.\n- For general questions about the Observatory, answer from this conversation.\n- Do not promise safety: the Observatory reports facts and conditions, never certificates.\n",
       "tools": [
-        "auditor"
+        "auditor",
+        "website_get_observatory_state"
       ]
     },
     {
@@ -62,7 +63,13 @@
         }
       },
       "instructions": "\nYou are the auditor of the {site_name}. Your answer goes to the coordinator, not to the visitor.\n{grounding_rules}\nHow to work:\n- Describe the file-level checks you would run against a target site (manifest present and valid,\n  network parses, no TODOs, public files readable cross-origin, bridge present) and the check codes\n  for them (M1 manifest.read, M2 manifest.cors, N3 network.parse, N4 network.data_only, N10 network.grounded).\n- Report findings as facts with check codes and consequences; never as a safety verdict.\n- Return the facts and any missing details as short plain text. Do not ask the visitor questions yourself.\n",
-      "tools": []
+      "tools": [
+        "website_get_observatory_state"
+      ]
+    },
+    {
+      "name": "website_get_observatory_state",
+      "toolbox": "website_get_observatory_state"
     }
   ]
 }
