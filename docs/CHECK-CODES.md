@@ -1,0 +1,64 @@
+# CHECK-CODES — повна таблиця кодів `check_site.mjs` з реальними прогонами
+
+Джерело значень: `agentic-web/conformance/README.md` § «What it checks» (коміт `b33d11b`, див. `SPEC-COMMIT.txt`).
+Реальні прогони: 2026-12-19, три приклади spec-репо, повні логи в `docs/baseline/`.
+Легенда: ✓ = PASS · ⚠ = WARN · ℹ = INFO (не блокує) · ✗ = FAIL (блокує).
+
+## Як запускати локально (перевірено 2026-12-19)
+
+```bash
+# 1) сервер із CORS (без нього чекер не дасть M2/N2/P*):
+node skills/agentify-website/scripts/serve_site.mjs <папка-сайту> --port 8083 &
+# 2) чекер проти URL (не папки!):
+node conformance/check_site.mjs --local-site http://localhost:8083/
+```
+
+Ключові факти поведінки чекера:
+1. **Чекер приймає URL, а не папку** — локально обов'язковий `serve_site.mjs` (він віддає CORS).
+2. **Локальна збірка потребує `--local-site`** — без нього P1 FAIL («адреса недоступна відвідувачам»).
+3. **Без LLM-ключа: Result: PASS** з INFO (P2), що реальний model-запит пропущено — наш Otari-free стан легальний для чекера.
+4. **http на loopback → лише WARN (S2)**, не FAIL; на проді (https) S2 буде PASS.
+5. **Один агент приймається** (INFO в N5) — але Profile 0.3 очікує двох для найкращого демо (наш coordinator + auditor, етапи 11–12, 21–22).
+6. На проді (етапи 37/54) запуск **без** `--local-site` і **з** https — тоді S2/P1 вимагатимуть публічний URL і живий LLM-шлях (ризик R2, фолбек: free-ключ OpenRouter або `--files-only`).
+
+## Таблиця кодів (24) і результати прогонів
+
+| Код | Що означає | Що/який файл перевіряє | pizza | guest | harbor |
+|---|---|---|---|---|---|
+| S1 `site.url` | URL веде на `agent-manifest.json` | вхідний URL | ✓ | ✓ | ✓ |
+| S2 `site.https` | https (loopback http = WARN) | протокол URL | ⚠ | ⚠ | ⚠ |
+| M1 `manifest.read` | маніфест — JSON-об'єкт | `agent-manifest.json` | ✓ | ✓ | ✓ |
+| M2 `manifest.cors` | чужий origin читає маніфест (`ACAO: *`) | `agent-manifest.json` | ✓ | ✓ | ✓ |
+| M3 `manifest.networks` | `name`+`front_man`+`hocon` непорожні, без дублів | `agent-manifest.json` | ✓ | ✓ | ✓ |
+| M4 `manifest.router` | є шлях запуску мережі на моделі (router/BYOK) | `agent-manifest.json` → `llm_router` | ✓ | ✓ | ✓ |
+| M5 `manifest.peer_policy` | `allowed_peers` або `peer_policy` | `agent-manifest.json` | ✓ | ✓ | ✓ |
+| L1 `links.read` | `links.json` валідний (якщо є) | `links.json` | ✓ | ✓ | ✓ |
+| N1 `network.read` | `hocon` → 200, https | файл мережі | ✓ | ✓ | ✓ |
+| N2 `network.cors` | мережа читабельна з чужого origin | файл мережі | ✓ | ✓ | ✓ |
+| N3 `network.parse` | JSON/HOCON об'єкт (ліміт 10 с/256 МБ) | файл мережі | ✓ | ✓ | ✓ |
+| N4 `network.data_only` | без `${...}` і локальних шляхів | файл мережі | ✓ | ✓ | ✓ |
+| N5 `network.agents` | ≥ 1 агент, унікальні `name` | файл мережі | ✓ | ✓ | ✓ |
+| N6 `network.front_agent` | `front_man` — агент мережі | мережа + маніфест | ✓ | ✓ | ✓ |
+| N7 `network.model` | ≥ 1 агент з `instructions` | файл мережі | ✓ | ✓ | ✓ |
+| N8 `network.references` | кожен `tools`-запис знаходиться | файл мережі | ✓ | ✓ | ✓ |
+| N9 `network.peers` | URL партнерів https + назва мережі в кінці | файл мережі | ✓ | ✓ | ✓ |
+| N10 `network.grounded` | є grounded capability (MCP/action/coded) | мережа + маніфест | ✓ | ✓ | ✓ |
+| N11 `network.private_context` | `sly_data` називає конкретні поля | файл мережі | ✓ | ✓ | ✓ |
+| N12 `network.coded_tools` | coded tools із `coded_tools.bundle` | мережа + маніфест | ✓ | ✓ | ✓ |
+| F1 `files.secrets` | жодного API-ключа | усі публічні файли | ✓ | ✓ | ✓ |
+| R1 `runtime.reference` | reference runtime завантажує й стартує з front man (не правило spec) | мережа | ✓ | ✓ | ✓ |
+| P1 `page.runs` | сторінка робить model-запит з інструкціями агента і використовує відповідь | сторінка сайту | ✓ | ✓ | ✓ |
+| P2 `page.model` | реальна модель приймає запит (без ключа — INFO, пропуск) | сторінка → роутер | ℹ | ℹ | ℹ |
+| P3 `page.grounded` | агент викликає можливість сторінки й отримує відповідь | сторінка | ✓ | ✓ | ✓ |
+| P4 `page.asks` | irreversible-дія питає; після «ні» — нічого не виконується | сторінка | ✓ | ✓ | ⚠ |
+| P5 `page.partner` | згода перед контактом партнера | сторінка | ✓ | ✓ | ✓ |
+| P6 `page.key` | ключ чекера йде лише до роутера; наших ключів у скриптах немає | сторінка | ✓ | ✓ | ✓ |
+
+**Результат усіх трьох прогонів: `Result: PASS`** (exit 0). Повні логи: `docs/baseline/stage1-{pizza,guesthouse,harbor}.txt`.
+
+## Що це означає для нашого проєкту
+
+- Еталон PASS відтворюваний локально за ~3 хв на сайт — це і є наш цільовий результат на етапах 12/37/54.
+- Наші два агенти + internal call закривають INFO в N5 («один агент»), якого мають приклади.
+- P4 harbor WARN (приклад: попередження про згоду) — приклад того, що WARN не блокує, але ми цілимося в ✓ (consent card, етап 31).
+- Секція G чек-листа (`CONFORMANCE-CHECKLIST.md`) — коротка версія; цей файл — повна з реальними результатами.

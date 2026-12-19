@@ -101,7 +101,7 @@
 | P5 `page.partner` | згода перед контактом партнера | WARN |
 | P6 `page.key` | фейковий ключ чекера йде лише до роутера; ключі з наших скриптів — FAIL | FAIL |
 
-Повний опис кодів: `agentic-web/conformance/README.md` § «What it checks» (рядки 411+).
+Повний опис кодів: `agentic-web/conformance/README.md` § «What it checks» (рядки 411+). **Реальні прогони всіх 24 кодів на трьох прикладах — `docs/CHECK-CODES.md` + логи в `docs/baseline/` (усі PASS, 2026-12-19).**
 
 ## H. Три тези безпеки (обов'язково в продукті й тексті)
 
