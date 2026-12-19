@@ -6,127 +6,221 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: 1200px; height: 630px; overflow: hidden; }
+
   body {
-    background: #0f2438;
-    font-family: "Ubuntu", "DejaVu Sans", system-ui, sans-serif;
-    color: #e8f1f8;
     position: relative;
+    background:
+      radial-gradient(900px 520px at 12% -10%, rgba(56,189,248,.16), transparent 60%),
+      radial-gradient(700px 500px at 88% 110%, rgba(245,167,66,.10), transparent 62%),
+      radial-gradient(1000px 700px at 75% 20%, rgba(45,158,178,.10), transparent 65%),
+      linear-gradient(160deg, #0a1a2b 0%, #0b2136 55%, #0a1c2e 100%);
+    font-family: "IBM Plex Sans", "DejaVu Sans", sans-serif;
+    color: #e9f2f9;
     display: flex;
     align-items: center;
-    padding: 56px 64px;
-    gap: 48px;
+    padding: 54px 58px 50px;
+    gap: 46px;
   }
-  /* subtle dot grid */
+  /* fine engineering grid */
   body::before {
-    content: "";
-    position: absolute; inset: 0;
-    background-image: radial-gradient(rgba(45,158,178,.14) 1.5px, transparent 1.5px);
-    background-size: 34px 34px;
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(148,197,224,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148,197,224,.05) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(1200px 700px at 30% 40%, #000 30%, transparent 90%);
+  }
+  /* grain */
+  body::after {
+    content: ""; position: absolute; inset: 0; opacity: .5; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  /* top accent */
+  .accent-line {
+    position: absolute; top: 0; left: 0; right: 0; height: 3px; z-index: 5;
+    background: linear-gradient(90deg, #38bdf8 0%, #2dd4bf 34%, #f5a742 72%, rgba(245,167,66,0) 100%);
   }
 
-  /* ---------- left: browser mock ---------- */
-  .visual { position: relative; width: 470px; flex: none; z-index: 1; }
-  .browser {
-    background: #16324a;
-    border: 2px solid rgba(45,158,178,.45);
+  /* ============ LEFT: audit scene ============ */
+  .visual { position: relative; width: 484px; flex: none; z-index: 2; height: 466px; }
+
+  .constellation { position: absolute; inset: -60px -70px auto -60px; height: 340px; opacity: .9; }
+
+  .console {
+    position: absolute; left: 4px; top: 64px; width: 452px;
+    background: linear-gradient(180deg, rgba(13,36,57,.92), rgba(10,28,45,.96));
+    border: 1px solid rgba(120,205,235,.28);
     border-radius: 16px;
+    box-shadow:
+      0 40px 80px -24px rgba(0,0,0,.65),
+      inset 0 1px 0 rgba(255,255,255,.08),
+      0 0 0 1px rgba(4,12,20,.5);
+    transform: perspective(1400px) rotateY(-6deg) rotateX(1.5deg);
     overflow: hidden;
-    box-shadow: 0 24px 60px rgba(0,0,0,.45);
   }
-  .bar {
-    display: flex; align-items: center; gap: 8px;
-    padding: 12px 16px;
-    background: #1b3c58;
-    border-bottom: 2px solid rgba(45,158,178,.35);
+  .console .titlebar {
+    display: flex; align-items: center; gap: 9px;
+    padding: 13px 18px;
+    background: rgba(255,255,255,.035);
+    border-bottom: 1px solid rgba(120,205,235,.18);
   }
-  .dot { width: 11px; height: 11px; border-radius: 50%; }
-  .dot.r { background: #e06c60; } .dot.y { background: #f0a848; } .dot.g { background: #4fbf8a; }
-  .url {
-    margin-left: 10px; flex: 1;
-    background: #0f2438; border-radius: 999px;
-    padding: 6px 16px; font-size: 14px; color: #7fb3c9;
-    white-space: nowrap; overflow: hidden;
+  .console .titlebar .d { width: 10px; height: 10px; border-radius: 50%; background: rgba(148,197,224,.28); }
+  .console .titlebar .name {
+    margin-left: 8px; font-family: "IBM Plex Mono", monospace; font-size: 12.5px;
+    color: #7fa8c4; letter-spacing: .06em;
   }
-  .screen { position: relative; height: 300px; }
-  .screen svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .console .titlebar .badge {
+    margin-left: auto; font-family: "IBM Plex Mono", monospace; font-size: 11px;
+    color: #34d399; background: rgba(52,211,153,.12); border: 1px solid rgba(52,211,153,.35);
+    padding: 3px 10px; border-radius: 999px; letter-spacing: .12em;
+  }
+  .rows { padding: 15px 16px 17px; display: flex; flex-direction: column; gap: 9px; }
+  .row {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(148,197,224,.055);
+    border: 1px solid rgba(148,197,224,.12);
+    border-radius: 9px; padding: 11px 14px;
+    font-family: "IBM Plex Mono", monospace; font-size: 13.5px;
+  }
+  .row .code { color: #38bdf8; font-weight: 600; width: 34px; }
+  .row .id { color: #b9d2e4; flex: 1; }
+  .row .id small { display: block; color: #5f819c; font-size: 11px; letter-spacing: .04em; margin-top: 2px; }
+  .pill {
+    font-size: 11px; font-weight: 600; letter-spacing: .1em; padding: 4px 11px; border-radius: 999px;
+  }
+  .pill.ok { color: #34d399; background: rgba(52,211,153,.12); border: 1px solid rgba(52,211,153,.4); }
+  .pill.warn { color: #f5a742; background: rgba(245,167,66,.12); border: 1px solid rgba(245,167,66,.42); }
 
-  /* ---------- right: text ---------- */
-  .text { position: relative; z-index: 1; flex: 1; }
-  .eyebrow {
-    font-size: 16px; letter-spacing: .28em; text-transform: uppercase;
-    color: #2d9eb2; font-weight: 700; margin-bottom: 22px;
-    display: flex; align-items: center; gap: 14px;
+  .consent {
+    position: absolute; left: 22px; right: 2px; bottom: 0; z-index: 3;
+    background: linear-gradient(180deg, rgba(17,40,62,.97), rgba(12,30,48,.98));
+    border: 1px solid rgba(245,167,66,.45);
+    border-radius: 14px; padding: 15px 18px 16px;
+    box-shadow: 0 30px 60px -18px rgba(0,0,0,.7), 0 0 42px -8px rgba(245,167,66,.28);
   }
-  .eyebrow::after { content: ""; height: 2px; flex: 1; background: linear-gradient(90deg, #2d9eb2, transparent); }
-  h1 { font-size: 60px; line-height: 1.08; font-weight: 700; letter-spacing: -.5px; }
-  h1 .accent { color: #f0a848; }
-  .tagline {
-    margin-top: 24px; font-size: 23px; line-height: 1.5; color: #9db8cc; max-width: 560px;
+  .consent .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+  .consent .head {
+    display: flex; align-items: center; gap: 9px;
+    font-family: "IBM Plex Mono", monospace; font-size: 11.5px; letter-spacing: .16em;
+    color: #f5a742; text-transform: uppercase;
   }
-  .tagline b { color: #e8f1f8; font-weight: 600; }
-  .chip {
-    margin-top: 34px; display: inline-flex; align-items: center; gap: 12px;
-    background: rgba(45,158,178,.16); border: 1.5px solid rgba(45,158,178,.55);
-    color: #7fd4e4; border-radius: 999px; padding: 13px 26px;
-    font-size: 19px; font-weight: 600;
+  .consent .head .dot { width: 8px; height: 8px; border-radius: 50%; background: #f5a742; box-shadow: 0 0 10px #f5a742; }
+  .consent .what { font-size: 14.5px; line-height: 1.5; color: #dce9f4; }
+  .consent .what b { font-family: "IBM Plex Mono", monospace; font-size: 13px; color: #8fd8ea; font-weight: 500; }
+  .consent .what .meta { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: #6d8fa9; }
+  .btns { display: flex; gap: 9px; }
+  .btn { font-size: 12.5px; font-weight: 600; padding: 8px 16px; border-radius: 8px; white-space: nowrap; }
+  .btn.ghost { color: #a9c2d6; border: 1px solid rgba(148,197,224,.3); }
+  .btn.solid { color: #0a1a2b; background: linear-gradient(180deg, #f7b45c, #f09a2e); box-shadow: 0 6px 18px -6px rgba(245,167,66,.6); }
+
+  /* ============ RIGHT: text ============ */
+  .text { position: relative; z-index: 2; flex: 1; padding-top: 4px; }
+  .status {
+    display: flex; align-items: center; gap: 11px;
+    font-family: "IBM Plex Mono", monospace; font-size: 13px; font-weight: 500;
+    letter-spacing: .26em; text-transform: uppercase; color: #5ec8dd; margin-bottom: 26px;
   }
-  .chip .gh { width: 20px; height: 20px; }
-  .deadline { margin-top: 18px; font-size: 15.5px; color: #5f7f96; letter-spacing: .04em; }
+  .status .live { width: 9px; height: 9px; border-radius: 50%; background: #34d399; box-shadow: 0 0 12px #34d399; }
+  h1 {
+    font-size: 63px; line-height: 1.02; font-weight: 700; letter-spacing: -1.8px;
+  }
+  h1 .grad {
+    background: linear-gradient(95deg, #4cc9e8 0%, #2dd4bf 55%, #5eead4 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 26px rgba(45,212,191,.25));
+  }
+  .tagline { margin-top: 24px; font-size: 21.5px; line-height: 1.55; color: #a9c2d6; max-width: 555px; }
+  .tagline b { color: #f2f8fc; font-weight: 600; white-space: nowrap; }
+  .tags { display: flex; gap: 10px; margin-top: 26px; }
+  .tag {
+    font-family: "IBM Plex Mono", monospace; font-size: 12.5px; letter-spacing: .05em;
+    color: #8fb6d1; border: 1px solid rgba(148,197,224,.28); border-radius: 999px;
+    padding: 7px 15px; background: rgba(148,197,224,.06);
+  }
+  .cta {
+    margin-top: 26px; display: inline-flex; align-items: center; gap: 13px;
+    background: rgba(56,189,248,.10); border: 1.5px solid rgba(56,189,248,.5);
+    box-shadow: 0 0 34px -10px rgba(56,189,248,.55), inset 0 1px 0 rgba(255,255,255,.07);
+    color: #a5e3f7; border-radius: 12px; padding: 15px 24px;
+    font-family: "IBM Plex Mono", monospace; font-size: 17px; font-weight: 500; letter-spacing: .01em;
+  }
+  .cta svg { width: 22px; height: 22px; }
+  .deadline {
+    margin-top: 17px; font-family: "IBM Plex Mono", monospace; font-size: 13px;
+    color: #5f819c; letter-spacing: .07em;
+  }
+  .deadline b { color: #f5a742; font-weight: 500; }
 </style>
 </head>
 <body>
+  <div class="accent-line"></div>
 
   <div class="visual">
-    <div class="browser">
-      <div class="bar">
-        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-        <span class="url">https://some-agentic-site.example/</span>
+    <svg class="constellation" viewBox="0 0 620 340" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="6" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <linearGradient id="link" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#2dd4bf"/>
+        </linearGradient>
+      </defs>
+      <g stroke="url(#link)" stroke-width="2" opacity=".55" filter="url(#glow)">
+        <path d="M70 60 L210 130" fill="none"/>
+        <path d="M210 130 L390 55" fill="none" stroke-dasharray="8 8"/>
+        <path d="M210 130 L160 265" fill="none"/>
+        <path d="M390 55 L545 135" fill="none" stroke-dasharray="8 8"/>
+        <path d="M160 265 L430 250" fill="none"/>
+      </g>
+      <g filter="url(#glow)">
+        <circle cx="70" cy="60" r="10" fill="#0d2439" stroke="#34d399" stroke-width="2.5"/>
+        <circle cx="390" cy="55" r="10" fill="#0d2439" stroke="#34d399" stroke-width="2.5"/>
+        <circle cx="160" cy="265" r="10" fill="#0d2439" stroke="#34d399" stroke-width="2.5"/>
+        <circle cx="545" cy="135" r="8" fill="#0d2439" stroke="#f5a742" stroke-width="2.5"/>
+        <circle cx="430" cy="250" r="9" fill="#0d2439" stroke="#38bdf8" stroke-width="2.5"/>
+        <circle cx="210" cy="130" r="16" fill="#2dd4bf" opacity=".95"/>
+        <circle cx="210" cy="130" r="26" fill="none" stroke="#2dd4bf" stroke-width="1.5" opacity=".5"/>
+      </g>
+    </svg>
+
+    <div class="console">
+      <div class="titlebar">
+        <span class="d"></span><span class="d"></span><span class="d"></span>
+        <span class="name">check_site.mjs — stage 1</span>
+        <span class="badge">PASS</span>
       </div>
-      <div class="screen">
-        <svg viewBox="0 0 466 300" xmlns="http://www.w3.org/2000/svg">
-          <!-- links -->
-          <g stroke="#2d9eb2" stroke-width="2.5" opacity=".8">
-            <line x1="90" y1="80" x2="200" y2="140"/>
-            <line x1="200" y1="140" x2="330" y2="70"/>
-            <line x1="200" y1="140" x2="150" y2="235"/>
-            <line x1="200" y1="140" x2="335" y2="215"/>
-            <line x1="330" y1="70" x2="400" y2="150" stroke-dasharray="7 7"/>
-            <line x1="150" y1="235" x2="335" y2="215" stroke-dasharray="7 7"/>
-          </g>
-          <!-- nodes -->
-          <g>
-            <circle cx="90" cy="80" r="17" fill="#16324a" stroke="#4fbf8a" stroke-width="3"/>
-            <circle cx="330" cy="70" r="17" fill="#16324a" stroke="#4fbf8a" stroke-width="3"/>
-            <circle cx="150" cy="235" r="17" fill="#16324a" stroke="#4fbf8a" stroke-width="3"/>
-            <circle cx="335" cy="215" r="17" fill="#16324a" stroke="#4fbf8a" stroke-width="3"/>
-            <circle cx="400" cy="150" r="13" fill="#0f2438" stroke="#f0a848" stroke-width="3"/>
-            <circle cx="200" cy="140" r="26" fill="#2d9eb2"/>
-            <circle cx="200" cy="140" r="10" fill="#0f2438"/>
-          </g>
-          <!-- magnifier -->
-          <g transform="translate(255,165)">
-            <circle cx="0" cy="0" r="58" fill="rgba(15,36,56,.35)" stroke="#f0a848" stroke-width="7"/>
-            <line x1="42" y1="42" x2="92" y2="92" stroke="#f0a848" stroke-width="14" stroke-linecap="round"/>
-            <circle cx="0" cy="0" r="42" fill="none" stroke="rgba(240,168,72,.35)" stroke-width="2"/>
-            <!-- check inside lens -->
-            <path d="M -18 2 L -5 16 L 22 -14" fill="none" stroke="#4fbf8a" stroke-width="8"
-                  stroke-linecap="round" stroke-linejoin="round"/>
-          </g>
-        </svg>
+      <div class="rows">
+        <div class="row"><span class="code">M2</span><span class="id">manifest.cors<small>readable from any origin</small></span><span class="pill ok">PASS</span></div>
+        <div class="row"><span class="code">N10</span><span class="id">network.grounded<small>a real grounded capability</small></span><span class="pill ok">PASS</span></div>
+        <div class="row"><span class="code">P4</span><span class="id">page.asks<small>irreversible asks first</small></span><span class="pill ok">PASS</span></div>
       </div>
+    </div>
+
+    <div class="consent">
+      <div class="top">
+        <div class="head"><span class="dot"></span>Consent required</div>
+        <div class="btns"><span class="btn ghost">Cancel</span><span class="btn solid">Allow once</span></div>
+      </div>
+      <div class="what">Call <b>partner.example</b> → <b>place_demo_order</b><br>
+        <span class="meta">effect: irreversible · payload preview shown</span></div>
     </div>
   </div>
 
   <div class="text">
-    <div class="eyebrow">Open Agentic Web Challenge</div>
-    <h1>Agentic Site<br><span class="accent">Observatory</span></h1>
-    <p class="tagline">Paste a URL — see <b>what an agentic website exposes</b>, its capabilities and their conditions, then try <b>one real cross-site call</b> with consent.</p>
-    <div class="chip">
-      <svg class="gh" viewBox="0 0 16 16" fill="#7fd4e4"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+    <div class="status"><span class="live"></span>Entry · Open Agentic Web Challenge</div>
+    <h1>Agentic Site<br><span class="grad">Observatory</span></h1>
+    <p class="tagline">Paste a URL — see <b>what an agentic website exposes</b>, its capabilities and their conditions, then try <b>one real cross-site call</b> behind explicit consent.</p>
+    <div class="tags">
+      <span class="tag">MIT · open source</span>
+      <span class="tag">MVP Profile 0.3</span>
+      <span class="tag">two-agent network</span>
+    </div>
+    <div class="cta">
+      <svg viewBox="0 0 16 16" fill="#a5e3f7"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
       github.com/koztechie/agentic-site-observatory
     </div>
-    <div class="deadline">Entry for the Open Agentic Web Challenge · Deadline: January 11, 2027</div>
+    <div class="deadline">DEADLINE <b>Jan 11, 2027 · 18:00 Kyiv</b> · winners announced at Davos</div>
   </div>
-
 </body>
 </html>
