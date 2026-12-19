@@ -1,7 +1,12 @@
-// Dashboard state machine + live check stream.
-// Flow: empty → loading → stream (each check rendered the moment it completes)
-//      → final summary; fetch failures show an error state that keeps the
-//        partial stream visible, because "unverified" rows are information too.
+// Dashboard: empty → loading → live stream → report, with export/import.
+//
+// Stage 21 flow: the Analyze button asks the COORDINATOR agent (via the spec
+// runtime's engine.run) to audit the URL; the coordinator delegates to the
+// auditor agent, which calls the website_analyze_site action — a real runtime
+// tool dispatch, not a direct page call. The action streams each check as an
+// "obs:check" event and hands the finished result back as "obs:done".
+// If the engine path fails for any reason, the direct engine-free runChecks()
+// path keeps the product working (documented fallback).
 
 import { runChecks } from "./checks.js";
 import { buildReport, serializeReport, parseReport } from "./report.js";
@@ -9,6 +14,9 @@ import { buildReport, serializeReport, parseReport } from "./report.js";
 const els = {};
 const lastRuns = new Map(); // url → { statuses: {code: status} }
 let lastReport = null;
+let runtime = null;         // {engine, trace, actions} from boot()
+let traceAttached = false;
+let pending = null;         // streaming context of the run in progress
 
 export function initUi() {
   els.form = document.getElementById("analyze-form");
@@ -28,7 +36,28 @@ export function initUi() {
   els.form.addEventListener("submit", onSubmit);
   els.download.addEventListener("click", onDownload);
   els.import.addEventListener("change", onImport);
+  window.addEventListener("obs:check", (e) => onStreamCheck(e.detail));
+
   setState("empty");
+}
+
+/** Called by index.html once boot() resolves; wires the trace used as proof
+ *  that the auditor (not the page) performed the actions. */
+export function attachRuntime(ret) {
+  runtime = ret;
+  window.__runtime = ret; // debug/probe handle
+  if (ret && ret.trace && !traceAttached) {
+    traceAttached = true;
+    const auditLog = (window.__auditLog = []);
+    ret.trace.addEventListener("event", (e) => {
+      const ev = e.detail || {};
+      const text = JSON.stringify(ev);
+      if (text.includes("auditor") || text.includes("analyze_site")) {
+        auditLog.push({ kind: ev.kind || null, text: text.slice(0, 400) });
+        console.log("AUDIT-TRACE", text.slice(0, 400));
+      }
+    });
+  }
 }
 
 /** Pure delta logic — exported so tests can verify re-run comparison. */
@@ -107,27 +136,84 @@ function summaryText(counts, total, durationMs) {
   return `${total} checks · ${counts.pass} passed · ${counts.fail} failed · ${counts.warn} warned · ${counts.unverified} unverified${tail}`;
 }
 
+/* ---------- live stream (events from the analyze_site action) ---------- */
+
+function beginRun(urlKey) {
+  const prevRun = lastRuns.get(urlKey);
+  pending = {
+    started: false,
+    counts: { pass: 0, fail: 0, warn: 0, unverified: 0 },
+    prev: prevRun ? prevRun.statuses : null,
+  };
+}
+
+function onStreamCheck(c) {
+  if (!pending) return;
+  if (!pending.started) {
+    pending.started = true;
+    els.rows.innerHTML = "";
+    setState("stream", { message: "Streaming checks…" });
+  }
+  pending.counts[c.status] = (pending.counts[c.status] || 0) + 1;
+  renderRow(c, pending.prev ? pending.prev[c.code] : undefined);
+  const total = Object.values(pending.counts).reduce((a, b) => a + b, 0);
+  els.summary.textContent = summaryText(pending.counts, total);
+}
+
+/* ---------- main flow ---------- */
+
 async function runAnalysis(raw) {
   const urlKey = String(raw).trim();
-  const prevRun = lastRuns.get(urlKey);
-  const counts = { pass: 0, fail: 0, warn: 0, unverified: 0 };
-  let streamStarted = false;
-
-  setState("loading", { message: "Fetching agent-manifest.json …" });
-
-  const result = await runChecks(raw, {
-    onCheck: (c) => {
-      if (!streamStarted) {
-        streamStarted = true;
-        els.rows.innerHTML = "";
-        setState("stream", { message: "Streaming checks…" });
-      }
-      counts[c.status] = (counts[c.status] || 0) + 1;
-      const prev = prevRun && prevRun.statuses[c.code];
-      renderRow(c, prev);
-      els.summary.textContent = summaryText(counts, Object.values(counts).reduce((a, b) => a + b, 0));
-    },
+  beginRun(urlKey);
+  els.download.hidden = true;
+  setState("loading", {
+    message: runtime && runtime.engine
+      ? "Asking the coordinator to run the audit…"
+      : "Fetching agent-manifest.json …",
   });
+
+  let result = null;
+
+  // Path A (stage 21): through the runtime — coordinator → auditor → action.
+  if (runtime && runtime.engine) {
+    window.__usedRuntime = false;
+    result = await runThroughRuntime(raw);
+    if (result) window.__usedRuntime = true;
+  }
+
+  // Path B (documented fallback): direct engine-free checks.
+  if (!result) {
+    window.__usedFallback = true;
+    result = await runChecks(raw, { onCheck: onStreamCheck });
+  }
+
+  completeRun(result, urlKey);
+}
+
+function runThroughRuntime(raw) {
+  return new Promise((resolve) => {
+    let done = null;
+    const onDone = (e) => { done = e.detail; };
+    window.addEventListener("obs:done", onDone);
+
+    const settle = () => {
+      window.removeEventListener("obs:done", onDone);
+      resolve(done);
+    };
+    const guard = setTimeout(settle, 20000);
+
+    runtime.engine
+      .run(`Audit this site and report its checks: ${raw}`)
+      .catch(() => { /* engine error → caller falls back */ })
+      .then(() => {
+        // give the obs:done event a moment to arrive after the answer
+        setTimeout(() => { clearTimeout(guard); settle(); }, 400);
+      });
+  });
+}
+
+function completeRun(result, urlKey) {
+  pending = null;
 
   if (result.state === "invalid") {
     els.stream.hidden = true;
@@ -140,11 +226,11 @@ async function runAnalysis(raw) {
     return;
   }
 
-  // Final summary always from the engine's own numbers.
-  if (streamStarted) els.summary.textContent = summaryText(result.summary, result.checks.length, result.durationMs);
+  const streamed = !els.rows.hidden && els.rows.childElementCount > 0;
+  if (streamed) els.summary.textContent = summaryText(result.summary, result.checks.length, result.durationMs);
 
   if (result.state !== "found") {
-    setState("error", { ...errorFor(result), keepStream: streamStarted });
+    setState("error", { ...errorFor(result), keepStream: streamed });
     return;
   }
 
@@ -152,11 +238,45 @@ async function runAnalysis(raw) {
     statuses: Object.fromEntries(result.checks.map((c) => [c.code, c.status])),
   });
 
-  // Stage 20: deterministic report + export
   lastReport = buildReport(result, result.target);
   els.download.hidden = false;
   setState("found", { message: `Manifest found. ${summaryText(result.summary, result.checks.length, result.durationMs)}` });
 }
+
+function errorFor(result) {
+  const site = result.site || {};
+  const last = site.attempt || site.last || {};
+  switch (result.state) {
+    case "no-files":
+      return {
+        title: "No agent files published",
+        reason: `${result.target} — every known location answered 404`,
+        hint: "This site does not publish agent-manifest.json, so no conforming caller can discover its agents.",
+      };
+    case "unreadable":
+      return {
+        title: "Files not readable from the browser",
+        reason: `cross-origin read blocked or host unreachable (${last.url || result.target})`,
+        hint: "Reported as UNVERIFIED, not as a failure: the files may exist — this browser is simply not allowed to read them. No proxy is used by design.",
+      };
+    case "timeout":
+      return {
+        title: "Timed out",
+        reason: `no response within 8 s (${last.url || result.target})`,
+        hint: "The host accepted the connection but never answered, or answers too slowly.",
+      };
+    case "not-agent":
+      return {
+        title: "Not an agent site",
+        reason: `${last.url || result.target} returned HTML/invalid JSON instead of a manifest`,
+        hint: `Preview: ${(last.preview || "").slice(0, 100)}`,
+      };
+    default:
+      return { title: "Unknown state", reason: String(result.state) };
+  }
+}
+
+/* ---------- report export / import (stage 20) ---------- */
 
 function onDownload() {
   if (!lastReport) return;
@@ -194,6 +314,7 @@ async function onImport(event) {
 
 /** Render a full report (fresh run or imported) into the stream area. */
 function renderReport(report) {
+  pending = null;
   els.stream.hidden = false;
   els.empty.hidden = true;
   els.loading.hidden = true;
@@ -206,37 +327,4 @@ function renderReport(report) {
   }
   els.summary.textContent = summaryText(counts, report.checks.length, report.meta && report.meta.durationMs);
   setStatus(`Loaded report for ${report.url} (generated ${report.timestamp}).`, "ok");
-}
-
-function errorFor(result) {
-  const site = result.site || {};
-  const last = (site.attempt || site.last || {});
-  switch (result.state) {
-    case "no-files":
-      return {
-        title: "No agent files published",
-        reason: `${result.target} — every known location answered 404`,
-        hint: "This site does not publish agent-manifest.json, so no conforming caller can discover its agents.",
-      };
-    case "unreadable":
-      return {
-        title: "Files not readable from the browser",
-        reason: `cross-origin read blocked or host unreachable (${last.url || result.target})`,
-        hint: "Reported as UNVERIFIED, not as a failure: the files may exist — this browser is simply not allowed to read them. No proxy is used by design.",
-      };
-    case "timeout":
-      return {
-        title: "Timed out",
-        reason: `no response within 8 s (${last.url || result.target})`,
-        hint: "The host accepted the connection but never answered, or answers too slowly.",
-      };
-    case "not-agent":
-      return {
-        title: "Not an agent site",
-        reason: `${last.url || result.target} returned HTML/invalid JSON instead of a manifest`,
-        hint: `Preview: ${(last.preview || "").slice(0, 100)}`,
-      };
-    default:
-      return { title: "Unknown state", reason: String(result.state) };
-  }
 }

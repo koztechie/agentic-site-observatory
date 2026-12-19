@@ -16,8 +16,8 @@
     }
   ],
   "llm_router": {
-    "base_url": "https://api.otari.ai/api/v1",
-    "mock": false,
+    "base_url": "browser://mock",
+    "mock": true,
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [],
@@ -63,6 +63,6 @@
     "version": 1,
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
-    "agentTools": ["get_observatory_state"]
+    "agentTools": ["get_observatory_state", "analyze_site"]
   }
 }

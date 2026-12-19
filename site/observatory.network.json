@@ -62,14 +62,19 @@
           ]
         }
       },
-      "instructions": "\nYou are the auditor of the {site_name}. Your answer goes to the coordinator, not to the visitor.\n{grounding_rules}\nHow to work:\n- Describe the file-level checks you would run against a target site (manifest present and valid,\n  network parses, no TODOs, public files readable cross-origin, bridge present) and the check codes\n  for them (M1 manifest.read, M2 manifest.cors, N3 network.parse, N4 network.data_only, N10 network.grounded).\n- Report findings as facts with check codes and consequences; never as a safety verdict.\n- Return the facts and any missing details as short plain text. Do not ask the visitor questions yourself.\n",
+      "instructions": "\nYou are the auditor of the {site_name}. Your answer goes to the coordinator, not to the visitor.\n{grounding_rules}\nHow to work:\n- For every audit request: call website_analyze_site with the url argument set to the full target\n  URL (https://…) found in the request. It runs the file-level checks and returns check codes,\n  statuses, consequences and timings.\n- Report exactly what the tool returned: the summary counts, each failing check with its code and\n  consequence, and anything marked unverified. Never add a safety verdict of your own.\n- If the tool says no URL was found, ask the coordinator for a full URL instead of guessing.\n",
       "tools": [
+        "website_analyze_site",
         "website_get_observatory_state"
       ]
     },
     {
       "name": "website_get_observatory_state",
       "toolbox": "website_get_observatory_state"
+    },
+    {
+      "name": "website_analyze_site",
+      "toolbox": "website_analyze_site"
     }
   ]
 }

@@ -86,12 +86,15 @@
   </div>
 
   <script type="module">
-    import { initUi } from "./ui.js";
+    import { initUi, attachRuntime } from "./ui.js";
     initUi();
 
     import("./runtime/index.js").then(({ boot }) =>
       boot("#app", { sandboxWorkerUrl: new URL("./runtime/sandbox-worker.js", location.href).href })
-    ).catch((err) => {
+    ).then((ret) => {
+      // engine + trace are what stage 21 drives the auditor with
+      attachRuntime(ret);
+    }).catch((err) => {
       console.error("boot failed", err);
       document.getElementById("app").textContent = "Assistant unavailable: " + err.message;
     });
