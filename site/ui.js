@@ -205,6 +205,7 @@ function onStreamCheck(c) {
 /* ---------- main flow ---------- */
 
 async function runAnalysis(raw) {
+  if (pending) return; // ignore re-submission while a run is in progress
   const urlKey = String(raw).trim();
   beginRun(urlKey);
   els.download.hidden = true;
