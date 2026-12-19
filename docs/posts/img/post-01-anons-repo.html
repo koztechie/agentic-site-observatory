@@ -10,217 +10,237 @@
   body {
     position: relative;
     background:
-      radial-gradient(900px 520px at 12% -10%, rgba(56,189,248,.16), transparent 60%),
-      radial-gradient(700px 500px at 88% 110%, rgba(245,167,66,.10), transparent 62%),
-      radial-gradient(1000px 700px at 75% 20%, rgba(45,158,178,.10), transparent 65%),
-      linear-gradient(160deg, #0a1a2b 0%, #0b2136 55%, #0a1c2e 100%);
+      radial-gradient(1100px 750px at 78% 30%, rgba(53,194,219,.13), transparent 62%),
+      radial-gradient(750px 550px at 8% 105%, rgba(53,194,219,.07), transparent 65%),
+      linear-gradient(155deg, #06121f 0%, #0a1b2d 58%, #071525 100%);
     font-family: "IBM Plex Sans", "DejaVu Sans", sans-serif;
-    color: #e9f2f9;
+    color: #eef5fa;
+    padding: 58px 64px 0;
     display: flex;
-    align-items: center;
-    padding: 54px 58px 50px;
-    gap: 46px;
+    gap: 40px;
   }
-  /* fine engineering grid */
+  /* engineering grid, masked to the left */
   body::before {
     content: ""; position: absolute; inset: 0;
     background-image:
-      linear-gradient(rgba(148,197,224,.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(148,197,224,.05) 1px, transparent 1px);
-    background-size: 44px 44px;
-    mask-image: radial-gradient(1200px 700px at 30% 40%, #000 30%, transparent 90%);
+      linear-gradient(rgba(148,197,224,.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148,197,224,.045) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: linear-gradient(105deg, #000 30%, transparent 75%);
   }
   /* grain */
   body::after {
-    content: ""; position: absolute; inset: 0; opacity: .5; mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-  /* top accent */
-  .accent-line {
-    position: absolute; top: 0; left: 0; right: 0; height: 3px; z-index: 5;
-    background: linear-gradient(90deg, #38bdf8 0%, #2dd4bf 34%, #f5a742 72%, rgba(245,167,66,0) 100%);
+    content: ""; position: absolute; inset: 0; opacity: .55; mix-blend-mode: overlay; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='170' height='170' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
-  /* ============ LEFT: audit scene ============ */
-  .visual { position: relative; width: 484px; flex: none; z-index: 2; height: 466px; }
+  /* ================= LEFT — editorial type ================= */
+  .left { position: relative; z-index: 2; width: 636px; flex: none; display: flex; flex-direction: column; }
 
-  .constellation { position: absolute; inset: -60px -70px auto -60px; height: 340px; opacity: .9; }
-
-  .console {
-    position: absolute; left: 4px; top: 64px; width: 452px;
-    background: linear-gradient(180deg, rgba(13,36,57,.92), rgba(10,28,45,.96));
-    border: 1px solid rgba(120,205,235,.28);
-    border-radius: 16px;
-    box-shadow:
-      0 40px 80px -24px rgba(0,0,0,.65),
-      inset 0 1px 0 rgba(255,255,255,.08),
-      0 0 0 1px rgba(4,12,20,.5);
-    transform: perspective(1400px) rotateY(-6deg) rotateX(1.5deg);
-    overflow: hidden;
-  }
-  .console .titlebar {
-    display: flex; align-items: center; gap: 9px;
-    padding: 13px 18px;
-    background: rgba(255,255,255,.035);
-    border-bottom: 1px solid rgba(120,205,235,.18);
-  }
-  .console .titlebar .d { width: 10px; height: 10px; border-radius: 50%; background: rgba(148,197,224,.28); }
-  .console .titlebar .name {
-    margin-left: 8px; font-family: "IBM Plex Mono", monospace; font-size: 12.5px;
-    color: #7fa8c4; letter-spacing: .06em;
-  }
-  .console .titlebar .badge {
-    margin-left: auto; font-family: "IBM Plex Mono", monospace; font-size: 11px;
-    color: #34d399; background: rgba(52,211,153,.12); border: 1px solid rgba(52,211,153,.35);
-    padding: 3px 10px; border-radius: 999px; letter-spacing: .12em;
-  }
-  .rows { padding: 15px 16px 17px; display: flex; flex-direction: column; gap: 9px; }
-  .row {
-    display: flex; align-items: center; gap: 12px;
-    background: rgba(148,197,224,.055);
-    border: 1px solid rgba(148,197,224,.12);
-    border-radius: 9px; padding: 11px 14px;
-    font-family: "IBM Plex Mono", monospace; font-size: 13.5px;
-  }
-  .row .code { color: #38bdf8; font-weight: 600; width: 34px; }
-  .row .id { color: #b9d2e4; flex: 1; }
-  .row .id small { display: block; color: #5f819c; font-size: 11px; letter-spacing: .04em; margin-top: 2px; }
-  .pill {
-    font-size: 11px; font-weight: 600; letter-spacing: .1em; padding: 4px 11px; border-radius: 999px;
-  }
-  .pill.ok { color: #34d399; background: rgba(52,211,153,.12); border: 1px solid rgba(52,211,153,.4); }
-  .pill.warn { color: #f5a742; background: rgba(245,167,66,.12); border: 1px solid rgba(245,167,66,.42); }
-
-  .consent {
-    position: absolute; left: 22px; right: 2px; bottom: 0; z-index: 3;
-    background: linear-gradient(180deg, rgba(17,40,62,.97), rgba(12,30,48,.98));
-    border: 1px solid rgba(245,167,66,.45);
-    border-radius: 14px; padding: 15px 18px 16px;
-    box-shadow: 0 30px 60px -18px rgba(0,0,0,.7), 0 0 42px -8px rgba(245,167,66,.28);
-  }
-  .consent .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
-  .consent .head {
-    display: flex; align-items: center; gap: 9px;
-    font-family: "IBM Plex Mono", monospace; font-size: 11.5px; letter-spacing: .16em;
-    color: #f5a742; text-transform: uppercase;
-  }
-  .consent .head .dot { width: 8px; height: 8px; border-radius: 50%; background: #f5a742; box-shadow: 0 0 10px #f5a742; }
-  .consent .what { font-size: 14.5px; line-height: 1.5; color: #dce9f4; }
-  .consent .what b { font-family: "IBM Plex Mono", monospace; font-size: 13px; color: #8fd8ea; font-weight: 500; }
-  .consent .what .meta { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: #6d8fa9; }
-  .btns { display: flex; gap: 9px; }
-  .btn { font-size: 12.5px; font-weight: 600; padding: 8px 16px; border-radius: 8px; white-space: nowrap; }
-  .btn.ghost { color: #a9c2d6; border: 1px solid rgba(148,197,224,.3); }
-  .btn.solid { color: #0a1a2b; background: linear-gradient(180deg, #f7b45c, #f09a2e); box-shadow: 0 6px 18px -6px rgba(245,167,66,.6); }
-
-  /* ============ RIGHT: text ============ */
-  .text { position: relative; z-index: 2; flex: 1; padding-top: 4px; }
-  .status {
-    display: flex; align-items: center; gap: 11px;
+  .eyebrow {
+    display: flex; align-items: center; gap: 14px;
     font-family: "IBM Plex Mono", monospace; font-size: 13px; font-weight: 500;
-    letter-spacing: .26em; text-transform: uppercase; color: #5ec8dd; margin-bottom: 26px;
+    letter-spacing: .3em; text-transform: uppercase; color: #5ec8dd;
   }
-  .status .live { width: 9px; height: 9px; border-radius: 50%; background: #34d399; box-shadow: 0 0 12px #34d399; }
+  .eyebrow .mark { width: 10px; height: 10px; background: #35c2db; box-shadow: 0 0 14px #35c2db; }
+  .eyebrow .rule { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(53,194,219,.55), transparent); }
+
   h1 {
-    font-size: 63px; line-height: 1.02; font-weight: 700; letter-spacing: -1.8px;
+    margin-top: 44px;
+    font-size: 94px; line-height: .97; font-weight: 700; letter-spacing: -3.5px;
+    text-wrap: balance;
   }
   h1 .grad {
-    background: linear-gradient(95deg, #4cc9e8 0%, #2dd4bf 55%, #5eead4 100%);
+    background: linear-gradient(92deg, #4ccbe6 0%, #35c2db 45%, #67e8d4 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 0 26px rgba(45,212,191,.25));
+    filter: drop-shadow(0 0 34px rgba(53,194,219,.28));
   }
-  .tagline { margin-top: 24px; font-size: 21.5px; line-height: 1.55; color: #a9c2d6; max-width: 555px; }
-  .tagline b { color: #f2f8fc; font-weight: 600; white-space: nowrap; }
-  .tags { display: flex; gap: 10px; margin-top: 26px; }
-  .tag {
-    font-family: "IBM Plex Mono", monospace; font-size: 12.5px; letter-spacing: .05em;
-    color: #8fb6d1; border: 1px solid rgba(148,197,224,.28); border-radius: 999px;
-    padding: 7px 15px; background: rgba(148,197,224,.06);
+
+  .tagline {
+    margin-top: 34px; font-size: 22px; line-height: 1.6; color: #93aec4; max-width: 575px;
   }
+  .tagline b { color: #eef5fa; font-weight: 600; white-space: nowrap; }
+
   .cta {
-    margin-top: 26px; display: inline-flex; align-items: center; gap: 13px;
-    background: rgba(56,189,248,.10); border: 1.5px solid rgba(56,189,248,.5);
-    box-shadow: 0 0 34px -10px rgba(56,189,248,.55), inset 0 1px 0 rgba(255,255,255,.07);
-    color: #a5e3f7; border-radius: 12px; padding: 15px 24px;
-    font-family: "IBM Plex Mono", monospace; font-size: 17px; font-weight: 500; letter-spacing: .01em;
+    margin-top: 42px; display: inline-flex; align-items: center; gap: 14px; align-self: flex-start;
+    background: linear-gradient(180deg, rgba(53,194,219,.14), rgba(53,194,219,.07));
+    border: 1.5px solid rgba(53,194,219,.55);
+    box-shadow: 0 0 44px -12px rgba(53,194,219,.6), inset 0 1px 0 rgba(255,255,255,.1);
+    color: #bdeaf5; border-radius: 13px; padding: 17px 28px;
+    font-family: "IBM Plex Mono", monospace; font-size: 17px; font-weight: 500;
   }
-  .cta svg { width: 22px; height: 22px; }
-  .deadline {
-    margin-top: 17px; font-family: "IBM Plex Mono", monospace; font-size: 13px;
-    color: #5f819c; letter-spacing: .07em;
+  .cta svg { width: 23px; height: 23px; }
+
+  /* ================= RIGHT — hero lens scene ================= */
+  .hero { position: relative; z-index: 2; flex: 1; }
+
+  .card {
+    position: absolute; left: 6px; top: 26px; width: 300px; height: 348px;
+    background: linear-gradient(180deg, #0e2338, #0b1d30);
+    border: 1px solid rgba(148,197,224,.22);
+    border-radius: 18px;
+    box-shadow: 0 40px 80px -30px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.07);
+    transform: rotate(-4deg);
+    overflow: hidden;
   }
-  .deadline b { color: #f5a742; font-weight: 500; }
+  .card .head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 18px; border-bottom: 1px solid rgba(148,197,224,.16);
+    font-family: "IBM Plex Mono", monospace; font-size: 12.5px; color: #7fa8c4; letter-spacing: .04em;
+  }
+  .card .chip {
+    font-size: 10.5px; font-weight: 600; letter-spacing: .14em; color: #34d399;
+    background: rgba(52,211,153,.1); border: 1px solid rgba(52,211,153,.4);
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .card .body { position: relative; height: calc(100% - 51px); }
+  .card .body svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* lens wrapper (not clipped) */
+  .lenswrap { position: absolute; left: 122px; top: 132px; width: 236px; height: 236px; z-index: 4; }
+  .handle {
+    position: absolute; width: 23px; height: 128px; right: -58px; bottom: -70px;
+    transform: rotate(-45deg); border-radius: 12px; z-index: -1;
+    background: linear-gradient(90deg, #a3651a, #f5a742 38%, #ffe0ad 50%, #f5a742 62%, #a3651a);
+    box-shadow: 10px 14px 30px rgba(0,0,0,.55);
+  }
+  .lens {
+    position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
+    box-shadow:
+      0 0 0 4px #f5a742,
+      0 0 0 5.5px rgba(255,255,255,.22),
+      0 36px 70px -14px rgba(0,0,0,.7),
+      0 0 90px -18px rgba(245,167,66,.45),
+      inset 0 0 46px rgba(53,194,219,.2),
+      inset 0 14px 34px rgba(255,255,255,.12);
+  }
+  /* magnified copy of the card content, centred on the teal node under the lens */
+  .zoom {
+    position: absolute; left: -23px; top: -87px; width: 300px; height: 348px;
+    transform: scale(1.45); transform-origin: 141px 205px;
+    filter: brightness(1.4) saturate(1.2);
+  }
+  .zoom .card-inner {
+    position: absolute; inset: 0; background: linear-gradient(180deg, #0e2338, #0b1d30);
+    border: 1px solid rgba(148,197,244,.3); border-radius: 18px; overflow: hidden;
+  }
+  /* glass sheen + specular */
+  .lens::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    background:
+      radial-gradient(130px 85px at 28% 20%, rgba(255,255,255,.4), transparent 72%),
+      radial-gradient(300px 300px at 80% 88%, rgba(53,194,219,.16), transparent 60%);
+  }
+
+  .float-tag {
+    position: absolute; left: 6px; top: 398px; z-index: 5; white-space: nowrap;
+    font-family: "IBM Plex Mono", monospace; font-size: 12.5px; letter-spacing: .06em;
+    color: #8fe0ef; background: rgba(9,26,42,.88);
+    border: 1px solid rgba(53,194,219,.45); border-radius: 999px; padding: 8px 15px;
+    box-shadow: 0 16px 34px -12px rgba(0,0,0,.7), 0 0 30px -10px rgba(53,194,219,.5);
+  }
+  .float-tag b { color: #f5a742; font-weight: 600; }
+
+  /* ================= BOTTOM rail ================= */
+  .rail {
+    position: absolute; left: 64px; right: 64px; bottom: 34px; z-index: 3;
+    border-top: 1px solid rgba(148,197,224,.2);
+    padding-top: 16px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: "IBM Plex Mono", monospace; font-size: 13px; letter-spacing: .14em;
+    text-transform: uppercase; color: #5f819c;
+  }
+  .rail .l { display: flex; gap: 34px; }
+  .rail .r { color: #7fa8c4; }
+  .rail .r b { color: #f5a742; font-weight: 500; }
 </style>
 </head>
 <body>
-  <div class="accent-line"></div>
 
-  <div class="visual">
-    <svg class="constellation" viewBox="0 0 620 340" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
-          <feGaussianBlur stdDeviation="6" result="b"/>
-          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
-        <linearGradient id="link" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#2dd4bf"/>
-        </linearGradient>
-      </defs>
-      <g stroke="url(#link)" stroke-width="2" opacity=".55" filter="url(#glow)">
-        <path d="M70 60 L210 130" fill="none"/>
-        <path d="M210 130 L390 55" fill="none" stroke-dasharray="8 8"/>
-        <path d="M210 130 L160 265" fill="none"/>
-        <path d="M390 55 L545 135" fill="none" stroke-dasharray="8 8"/>
-        <path d="M160 265 L430 250" fill="none"/>
-      </g>
-      <g filter="url(#glow)">
-        <circle cx="70" cy="60" r="10" fill="#0d2439" stroke="#34d399" stroke-width="2.5"/>
-        <circle cx="390" cy="55" r="10" fill="#0d2439" stroke="#34d399" stroke-width="2.5"/>
-        <circle cx="160" cy="265" r="10" fill="#0d2439" stroke="#34d399" stroke-width="2.5"/>
-        <circle cx="545" cy="135" r="8" fill="#0d2439" stroke="#f5a742" stroke-width="2.5"/>
-        <circle cx="430" cy="250" r="9" fill="#0d2439" stroke="#38bdf8" stroke-width="2.5"/>
-        <circle cx="210" cy="130" r="16" fill="#2dd4bf" opacity=".95"/>
-        <circle cx="210" cy="130" r="26" fill="none" stroke="#2dd4bf" stroke-width="1.5" opacity=".5"/>
-      </g>
-    </svg>
+  <div class="left">
+    <div class="eyebrow"><span class="mark"></span>Entry · Open Agentic Web Challenge<span class="rule"></span></div>
 
-    <div class="console">
-      <div class="titlebar">
-        <span class="d"></span><span class="d"></span><span class="d"></span>
-        <span class="name">check_site.mjs — stage 1</span>
-        <span class="badge">PASS</span>
-      </div>
-      <div class="rows">
-        <div class="row"><span class="code">M2</span><span class="id">manifest.cors<small>readable from any origin</small></span><span class="pill ok">PASS</span></div>
-        <div class="row"><span class="code">N10</span><span class="id">network.grounded<small>a real grounded capability</small></span><span class="pill ok">PASS</span></div>
-        <div class="row"><span class="code">P4</span><span class="id">page.asks<small>irreversible asks first</small></span><span class="pill ok">PASS</span></div>
-      </div>
-    </div>
-
-    <div class="consent">
-      <div class="top">
-        <div class="head"><span class="dot"></span>Consent required</div>
-        <div class="btns"><span class="btn ghost">Cancel</span><span class="btn solid">Allow once</span></div>
-      </div>
-      <div class="what">Call <b>partner.example</b> → <b>place_demo_order</b><br>
-        <span class="meta">effect: irreversible · payload preview shown</span></div>
-    </div>
-  </div>
-
-  <div class="text">
-    <div class="status"><span class="live"></span>Entry · Open Agentic Web Challenge</div>
     <h1>Agentic Site<br><span class="grad">Observatory</span></h1>
+
     <p class="tagline">Paste a URL — see <b>what an agentic website exposes</b>, its capabilities and their conditions, then try <b>one real cross-site call</b> behind explicit consent.</p>
-    <div class="tags">
-      <span class="tag">MIT · open source</span>
-      <span class="tag">MVP Profile 0.3</span>
-      <span class="tag">two-agent network</span>
-    </div>
+
     <div class="cta">
-      <svg viewBox="0 0 16 16" fill="#a5e3f7"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      <svg viewBox="0 0 16 16" fill="#bdeaf5"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
       github.com/koztechie/agentic-site-observatory
     </div>
-    <div class="deadline">DEADLINE <b>Jan 11, 2027 · 18:00 Kyiv</b> · winners announced at Davos</div>
   </div>
+
+  <div class="hero">
+    <div class="card">
+      <div class="head"><span>agent-manifest.json</span><span class="chip">PASS</span></div>
+      <div class="body">
+        <svg viewBox="0 0 300 297" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#35c2db" stroke-width="1.8" opacity=".52">
+            <path d="M40 60 L135 128" fill="none"/>
+            <path d="M135 128 L245 66" fill="none" stroke-dasharray="7 7"/>
+            <path d="M135 128 L82 232" fill="none"/>
+            <path d="M245 66 L252 190" fill="none" stroke-dasharray="7 7"/>
+            <path d="M82 232 L205 246" fill="none"/>
+          </g>
+          <g>
+            <circle cx="40" cy="60" r="9" fill="#0b1d30" stroke="#35c2db" stroke-width="2.4" opacity=".7"/>
+            <circle cx="245" cy="66" r="9" fill="#0b1d30" stroke="#35c2db" stroke-width="2.4" opacity=".7"/>
+            <circle cx="82" cy="232" r="9" fill="#0b1d30" stroke="#35c2db" stroke-width="2.4" opacity=".7"/>
+            <circle cx="252" cy="190" r="7" fill="#0b1d30" stroke="#f5a742" stroke-width="2.4" opacity=".85"/>
+            <circle cx="205" cy="246" r="8" fill="#0b1d30" stroke="#35c2db" stroke-width="2.4" opacity=".7"/>
+            <circle cx="135" cy="128" r="14" fill="#35c2db" opacity=".7"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="float-tag">N10 · network.grounded <b>✓</b></div>
+
+    <div class="lenswrap">
+      <div class="handle"></div>
+      <div class="lens">
+        <div class="zoom">
+          <div class="card-inner">
+            <div class="head"><span>agent-manifest.json</span><span class="chip">PASS</span></div>
+            <div class="body">
+              <svg viewBox="0 0 300 297" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <filter id="g" x="-70%" y="-70%" width="240%" height="240%">
+                    <feGaussianBlur stdDeviation="5" result="b"/>
+                    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                </defs>
+                <g stroke="#5fe3f5" stroke-width="2.4" filter="url(#g)">
+                  <path d="M40 60 L135 128" fill="none"/>
+                  <path d="M135 128 L245 66" fill="none" stroke-dasharray="7 7"/>
+                  <path d="M135 128 L82 232" fill="none"/>
+                  <path d="M245 66 L252 190" fill="none" stroke-dasharray="7 7"/>
+                  <path d="M82 232 L205 246" fill="none"/>
+                </g>
+                <g filter="url(#g)">
+                  <circle cx="40" cy="60" r="10" fill="#0b1d30" stroke="#67e8d4" stroke-width="3"/>
+                  <circle cx="245" cy="66" r="10" fill="#0b1d30" stroke="#67e8d4" stroke-width="3"/>
+                  <circle cx="82" cy="232" r="10" fill="#0b1d30" stroke="#67e8d4" stroke-width="3"/>
+                  <circle cx="252" cy="190" r="8" fill="#0b1d30" stroke="#f5a742" stroke-width="3"/>
+                  <circle cx="205" cy="246" r="9" fill="#0b1d30" stroke="#67e8d4" stroke-width="3"/>
+                  <circle cx="135" cy="128" r="16" fill="#67e8d4"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rail">
+    <div class="l">
+      <span>MIT · open source</span>
+      <span>MVP Profile 0.3</span>
+      <span>two-agent network</span>
+    </div>
+    <div class="r">Deadline <b>Jan 11, 2027 · 18:00 Kyiv</b></div>
+  </div>
+
 </body>
 </html>
