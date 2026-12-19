@@ -1,0 +1,20 @@
+Cross-site call — stage 30 evidence (2026-12-19)
+Caller: http://localhost:8099 (Agentic Site Observatory)
+Partner: http://localhost:8080/tidewhistle_guesthouse (guesthouse_agentified, spec-repo example)
+Path: UI button → engine.requestConsent (visitor card) → engine.resolveRemote (policy+fetch+compile) → Session.invoke
+==========================================================================
+PARTNER-STEP start {"url":"http://localhost:8080/tidewhistle_guesthouse","request":"What rooms and suites do you offer, and how does a visitor book one? Answer in two sentences."}
+PARTNER-STEP consent {"peerOrigin":"http://localhost:8080","peerLabel":"Tidewhistle Guesthouse"}
+PARTNER-STEP consent-decision {"decision":"allow"}
+PARTNER-STEP peer-loaded {"network":"tidewhistle_guesthouse","brand":"Tidewhistle Guesthouse Assistant","base":"http://localhost:8080"}
+PARTNER-STEP invoke {"via":"Session.invoke (front agent of the peer)"}
+PARTNER-STEP answer {"chars":388}
+--------------------------------------------------------------------------
+consent cards clicked: 1
+
+PARTNER'S ANSWER (388 chars, verbatim):
+(mock summary) Based on the tools I consulted: {"cruse":1,"text":"(mock summary) Based on the tools I consulted: Error from tool 'render_cruse': Invalid presentation component.","presentation":null,"source":{"origin":"localhost:8080","network":"tidewhistle_guesthouse","agent":"tidewhistle_bookings","invocation":"cruse-4"}} Error from tool 'render_cruse': Invalid presentation component.
+
+==========================================================================
+Trace (remote spans): remote_fetch tidewhistle ok → remote_call running → remote_call ok
+Consent cards clicked: 1 (shallow partner after removing its transitive partners)

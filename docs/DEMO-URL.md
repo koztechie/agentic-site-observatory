@@ -21,6 +21,11 @@
 cd /mnt/data/05_Хакатони/agentic-web
 node skills/agentify-website/scripts/serve_site.mjs examples/marrow_point_pizza_agentified --port 8083
 
+# 1b) ПАРТНЕР для крос-сайт виклику (етапи 30–34) — окремий термінал
+cd /mnt/data/05_Хакатони/agentic-web
+node skills/agentify-website/scripts/serve_site.mjs examples/guesthouse_agentified --port 8080
+# (локальна копія: partner плоскіший — без власних партнерів; див. RISKS, етап 30)
+
 # 2) неагентний сайт (для URL 3)
 cd /mnt/data/05_Хакатони/Open Agentic Web Challenge
 node tests/serve-fixture.mjs tests/fixtures/non-agent 8096

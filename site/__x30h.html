@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agentic Site Observatory</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Agentic Site Observatory</h1>
+      <p class="tagline">Paste a URL — see what an agentic website exposes, under what conditions, and what happens when you call it.</p>
+    </header>
+
+    <main>
+      <section class="analyzer" aria-label="Analyze a site">
+        <form id="analyze-form" novalidate>
+          <label for="url">Site URL</label>
+          <input id="url" name="url" type="text" inputmode="url" autocomplete="url"
+                 placeholder="https://example.com/" aria-describedby="status">
+          <button type="submit">Analyze</button>
+        </form>
+        <!-- status tray: announcements for screen readers, visible one-liner -->
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <!-- EMPTY STATE -->
+      <section id="empty-state" class="state" aria-label="Empty state">
+        Paste a URL of an agentic website and press <strong>Analyze</strong> to get a live report of its
+        public agent files, capabilities and conditions.
+        Examples live in <code>docs/agentic_websites.md</code> of the
+        <code>cognizant-ai-labs/agentic-web</code> spec repository.
+      </section>
+
+      <!-- LOADING STATE -->
+      <section id="loading-state" class="state" aria-label="Loading" hidden>
+        <div class="bars" aria-hidden="true">
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+        </div>
+      </section>
+
+      <!-- ERROR STATE -->
+      <section id="error-state" class="state" role="alert" aria-label="Error" hidden>
+        <div class="err-title"></div>
+        <div class="err-reason"></div>
+        <div class="err-hint"></div>
+      </section>
+
+      <!-- CHECK STREAM (filled by stage 17) -->
+      <section id="stream" aria-label="Check results" aria-live="polite" hidden>
+        <!-- honesty banner: shown with every report (stage 18) -->
+        <div class="report-banner" role="note">
+          <p><strong>Scope:</strong> this report mirrors the <strong>file-level</strong> logic of the Stage-1 checker.
+             The authoritative run is <code>check_site.mjs</code> (Node + Chrome/Chromium) — we do not execute it in the browser.</p>
+          <p class="banner-warn"><strong>Conformance is not trust; consent is not safety.</strong>
+             Facts and conditions only — never a safety verdict.</p>
+        </div>
+        <div class="report-actions">
+          <button type="button" id="download-report" class="btn-secondary" hidden>Download report (JSON)</button>
+          <label class="btn-secondary btn-file" for="import-report">Load report (JSON)</label>
+          <input type="file" id="import-report" accept="application/json,.json" hidden>
+        </div>
+        <div id="stream-summary" class="stream-summary"></div>
+        <h2>Checks</h2>
+        <div id="stream-rows"></div>
+
+        <!-- quick grounded answers over the report (stage 26) -->
+        <div class="qa-block" id="qa-block" hidden>
+          <div class="qa-buttons" role="group" aria-label="Quick answers from this report">
+            <button type="button" class="btn-secondary" data-qa="summary">What does this report say?</button>
+            <button type="button" class="btn-secondary" data-qa="failures">Show failures</button>
+            <button type="button" class="btn-secondary" data-qa="call">What can I call?</button>
+            <button type="button" class="btn-secondary btn-peer" data-qa="partner">Ask the partner site</button>
+          </div>
+          <div id="qa-log" class="qa-log" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- CAPABILITY CARDS (filled by stage 24) -->
+      <section id="cards" aria-label="Capabilities" hidden>
+        <h2>Capabilities</h2>
+        <div class="card-grid" id="card-grid"></div>
+      </section>
+
+      <!-- REVERSE ACCESS (stage 25): who can call this site, if described -->
+      <section id="reverse" aria-label="Who can call this site" hidden>
+        <h2>Who can call this site</h2>
+        <ul id="reverse-list" class="reverse-list"></ul>
+      </section>
+    </main>
+
+    <!-- key state + spec tenet (stage 23) -->
+    <section class="keys-note" aria-label="About keys">
+      <span id="key-state" class="key-chip" data-state="none">no key · deterministic mock model</span>
+      <p><strong>No key needed to explore.</strong> The URL analysis, checks and reports run without any
+         LLM key. If you add one in <strong>⚙ AI model settings</strong> below, it is stored only in this
+         browser (localStorage) and sent only to the provider you choose —
+         <em>the site never pays for you</em>.</p>
+    </section>
+
+    <!-- agent chat (runtime from stage 11) -->
+    <section id="app" aria-label="Assistant"></section>
+
+    <!-- permanent honesty footer (stage 18) -->
+    <footer class="site-footer" role="contentinfo">
+      File-level mirror of the Stage-1 checker · authoritative run: <code>check_site.mjs</code> (Node + Chrome) ·
+      <strong>conformance is not trust; consent is not safety</strong>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { initUi, attachRuntime } from "./ui.js";
+    initUi();
+
+    import("./runtime/index.js").then(({ boot }) =>
+      boot("#app", { sandboxWorkerUrl: new URL("./runtime/sandbox-worker.js", location.href).href })
+    ).then((ret) => {
+      // engine + trace are what stage 21 drives the auditor with
+      attachRuntime(ret);
+    }).catch((err) => {
+      console.error("boot failed", err);
+      document.getElementById("app").textContent = "Assistant unavailable: " + err.message;
+    });
+  </script>
+<script>
+window.addEventListener("load", async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const log = [];
+  try {
+    for (let i = 0; i < 200 && !window.__runtime; i++) await wait(100);
+    document.getElementById("url").value = "http://localhost:8099/";
+    document.getElementById("analyze-form").requestSubmit();
+    for (let i = 0; i < 250; i++) { await wait(100); const s = document.getElementById("stream-summary"); if (/\d+ ms/.test(s.textContent)) break; }
+    document.querySelector('button[data-qa="partner"]').click();
+    let consent = 0, answer = "";
+    for (let i = 0; i < 500; i++) {
+      await wait(150);
+      const c = document.querySelector('.ns-consent button[data-d="allow"]');
+      if (c) { c.click(); consent++; }
+      const as = [...document.querySelectorAll("#qa-log .qa-a")];
+      const last = as[as.length - 1];
+      if (last && (last.textContent.startsWith("Cross-site") || last.textContent.length > 60)) { answer = last.textContent; break; }
+    }
+    log.push("consent=" + consent);
+    log.push("answer=" + JSON.stringify(answer.slice(0, 600)));
+    const evs = (window.__runtime.trace.events || []).filter((e) => e.kind === "remote_call" || e.kind === "remote_fetch")
+      .map((e) => e.kind + ":" + (e.network || "?") + ":" + (e.status || ""));
+    log.push("trace=" + JSON.stringify(evs));
+    log.push("X30H DONE");
+  } catch (e) { log.push("X30H ERR " + String(e)); }
+  console.log("X30H " + log.join(" || "));
+});
+</script></body>
+</html>

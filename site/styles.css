@@ -129,6 +129,9 @@ header .tagline { margin: 0; color: var(--muted); max-width: 640px; }
 }
 .btn-secondary:hover { background: rgba(53,194,219,.12); }
 .btn-file { position: relative; overflow: hidden; }
+.btn-peer { border-color: rgba(245,167,66,.6); color: var(--amber); }
+.btn-peer:hover { background: rgba(245,167,66,.12); }
+.btn-peer:disabled { opacity: .5; cursor: progress; }
 
 .check-row {
   display: grid;

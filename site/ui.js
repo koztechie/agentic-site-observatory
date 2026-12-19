@@ -11,6 +11,7 @@
 import { runChecks } from "./checks.js";
 import { buildReport, serializeReport, parseReport } from "./report.js";
 import { extractReverse } from "./capabilities.js";
+import { askPartner, PARTNER } from "./peer.js";
 import { getSelectedByokProfile } from "./runtime/byok.js";
 
 const els = {};
@@ -41,19 +42,35 @@ export function initUi() {
   els.qaBlock = document.getElementById("qa-block");
   els.qaLog = document.getElementById("qa-log");
   if (els.qaBlock) {
-    els.qaBlock.addEventListener("click", (e) => {
+    els.qaBlock.addEventListener("click", async (e) => {
       const btn = e.target.closest("button[data-qa]");
-      if (!btn || !lastReport) return;
+      if (!btn) return;
+
+      // Stage 30: the real cross-site call — consent card, then the runtime's
+      // peer machinery. Not a canned answer: the bubble shows the peer's reply.
+      if (btn.dataset.qa === "partner") {
+        if (!lastReport) return;
+        if (!runtime || !runtime.engine) {
+          appendBubble("The assistant is still loading — try the partner call again in a moment.", true);
+          return;
+        }
+        const request = "What rooms and suites do you offer, and how does a visitor book one? Answer in two sentences.";
+        appendBubble(`Ask ${PARTNER.label}: ${request}`);
+        btn.disabled = true;
+        try {
+          const res = await askPartner(runtime && runtime.engine, request);
+          appendBubble(res.ok ? res.answer : `Cross-site call did not complete: ${res.reason}`, true);
+        } finally {
+          btn.disabled = false;
+        }
+        return;
+      }
+
+      if (!lastReport) return;
       const answer = buildAnswer(lastReport, btn.dataset.qa);
       if (!answer) return;
-      const q = document.createElement("div");
-      q.className = "qa-q";
-      q.textContent = btn.textContent;
-      const a = document.createElement("div");
-      a.className = "qa-a";
-      a.textContent = answer;
-      els.qaLog.appendChild(q);
-      els.qaLog.appendChild(a);
+      appendBubble(btn.textContent);
+      appendBubble(answer);
     });
   }
   window.addEventListener("obs:check", (e) => onStreamCheck(e.detail));
@@ -203,6 +220,14 @@ function onStreamCheck(c) {
 }
 
 /* ---------- main flow ---------- */
+
+function appendBubble(text, isAnswer = false) {
+  if (!els.qaLog) return;
+  const div = document.createElement("div");
+  div.className = isAnswer ? "qa-a" : "qa-q";
+  div.textContent = text;
+  els.qaLog.appendChild(div);
+}
 
 async function runAnalysis(raw) {
   if (pending) return; // ignore re-submission while a run is in progress
