@@ -6,7 +6,9 @@
       "front_man": "coordinator",
       "hocon": "./observatory.network.json",
       "description": "Paste a URL and get a report of what an agentic website exposes, its capabilities and their conditions, then try one capability with consent.",
-      "tags": ["agentified-website"],
+      "tags": [
+        "agentified-website"
+      ],
       "sample_queries": [
         "What does this site expose?",
         "Which capabilities are available to call?",
@@ -20,7 +22,9 @@
     "mock": true,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "http://localhost:8080"
+  ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
@@ -42,7 +46,10 @@
       {
         "network": "observatory",
         "front_man": "coordinator",
-        "aliases": ["observatory", "coordinator"],
+        "aliases": [
+          "observatory",
+          "coordinator"
+        ],
         "url": "observatory"
       }
     ],
@@ -63,9 +70,15 @@
     "version": 1,
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
-    "agentTools": ["get_observatory_state", "analyze_site"],
+    "agentTools": [
+      "get_observatory_state",
+      "analyze_site"
+    ],
     "effects": {
-      "read": ["get_observatory_state", "analyze_site"]
+      "read": [
+        "get_observatory_state",
+        "analyze_site"
+      ]
     }
   }
 }
