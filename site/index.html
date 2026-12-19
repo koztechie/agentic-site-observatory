@@ -58,6 +58,11 @@
           <p class="banner-warn"><strong>Conformance is not trust; consent is not safety.</strong>
              Facts and conditions only — never a safety verdict.</p>
         </div>
+        <div class="report-actions">
+          <button type="button" id="download-report" class="btn-secondary" hidden>Download report (JSON)</button>
+          <label class="btn-secondary btn-file" for="import-report">Load report (JSON)</label>
+          <input type="file" id="import-report" accept="application/json,.json" hidden>
+        </div>
         <div id="stream-summary" class="stream-summary"></div>
         <h2>Checks</h2>
         <div id="stream-rows"></div>

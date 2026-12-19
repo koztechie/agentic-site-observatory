@@ -4,9 +4,11 @@
 //        partial stream visible, because "unverified" rows are information too.
 
 import { runChecks } from "./checks.js";
+import { buildReport, serializeReport, parseReport } from "./report.js";
 
 const els = {};
 const lastRuns = new Map(); // url → { statuses: {code: status} }
+let lastReport = null;
 
 export function initUi() {
   els.form = document.getElementById("analyze-form");
@@ -20,8 +22,12 @@ export function initUi() {
   els.cards = document.getElementById("cards");
   els.rows = document.getElementById("stream-rows");
   els.summary = document.getElementById("stream-summary");
+  els.download = document.getElementById("download-report");
+  els.import = document.getElementById("import-report");
 
   els.form.addEventListener("submit", onSubmit);
+  els.download.addEventListener("click", onDownload);
+  els.import.addEventListener("change", onImport);
   setState("empty");
 }
 
@@ -145,7 +151,61 @@ async function runAnalysis(raw) {
   lastRuns.set(urlKey, {
     statuses: Object.fromEntries(result.checks.map((c) => [c.code, c.status])),
   });
+
+  // Stage 20: deterministic report + export
+  lastReport = buildReport(result, result.target);
+  els.download.hidden = false;
   setState("found", { message: `Manifest found. ${summaryText(result.summary, result.checks.length, result.durationMs)}` });
+}
+
+function onDownload() {
+  if (!lastReport) return;
+  const blob = new Blob([serializeReport(lastReport)], { type: "application/json" });
+  const a = document.createElement("a");
+  const host = (() => { try { return new URL(lastReport.url).hostname.replace(/[^a-z0-9.-]/gi, "_"); } catch { return "report"; } })();
+  a.href = URL.createObjectURL(blob);
+  a.download = `observatory-report-${host}-${lastReport.timestamp.slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(a.href);
+  setStatus(`Report saved: ${a.download}`, "ok");
+}
+
+async function onImport(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  try {
+    const report = parseReport(await file.text());
+    renderReport(report);
+    lastReport = report;
+    els.download.hidden = false;
+  } catch (err) {
+    setState("error", {
+      title: "Cannot load this report",
+      reason: err.message,
+      hint: "Expected a JSON file exported by this page (schemaVersion, checks[], meta.notice).",
+      keepStream: true,
+    });
+  } finally {
+    event.target.value = "";
+  }
+}
+
+/** Render a full report (fresh run or imported) into the stream area. */
+function renderReport(report) {
+  els.stream.hidden = false;
+  els.empty.hidden = true;
+  els.loading.hidden = true;
+  els.error.hidden = true;
+  els.rows.innerHTML = "";
+  const counts = { pass: 0, fail: 0, warn: 0, unverified: 0 };
+  for (const c of report.checks) {
+    counts[c.status] = (counts[c.status] || 0) + 1;
+    renderRow(c);
+  }
+  els.summary.textContent = summaryText(counts, report.checks.length, report.meta && report.meta.durationMs);
+  setStatus(`Loaded report for ${report.url} (generated ${report.timestamp}).`, "ok");
 }
 
 function errorFor(result) {

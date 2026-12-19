@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lists go stale — dev.to cover 1000×420</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1000px; height: 420px; overflow: hidden; }
+
+  body {
+    position: relative;
+    background:
+      radial-gradient(640px 460px at 78% 44%, rgba(53,194,219,.10), transparent 64%),
+      radial-gradient(520px 400px at 4% 100%, rgba(52,211,153,.07), transparent 66%),
+      linear-gradient(158deg, #04090f 0%, #071424 58%, #050d18 100%);
+    font-family: "IBM Plex Sans", "DejaVu Sans", sans-serif;
+    color: #eef5fa;
+    padding: 38px 44px 0;
+    display: flex;
+    gap: 34px;
+  }
+  body::after {
+    content: ""; position: absolute; inset: 0; opacity: .5; mix-blend-mode: overlay; pointer-events: none; z-index: 6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='170' height='170' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .accent {
+    position: absolute; top: 0; left: 0; right: 0; height: 3px; z-index: 5;
+    background: linear-gradient(90deg, #35c2db 0%, #34d399 55%, rgba(52,211,153,0) 100%);
+  }
+
+  /* ===== LEFT ===== */
+  .left { position: relative; z-index: 2; width: 384px; flex: none; padding-top: 8px; }
+
+  .eyebrow {
+    display: flex; align-items: center; gap: 10px;
+    font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 500;
+    letter-spacing: .26em; text-transform: uppercase; color: #6ee7b7;
+  }
+  .eyebrow .mark { width: 8px; height: 8px; background: #34d399; box-shadow: 0 0 10px rgba(52,211,153,.9); }
+
+  h1 { margin-top: 26px; }
+  h1 .l1 {
+    display: block; font-size: 54px; line-height: 1.02; font-weight: 700;
+    letter-spacing: -1.8px; color: #f4f9fd;
+  }
+  h1 .l2 {
+    display: block; font-family: "IBM Plex Serif", serif; font-style: italic; font-weight: 600;
+    font-size: 58px; line-height: 1.08; letter-spacing: -1px;
+    background: linear-gradient(92deg, #7ee3f2 0%, #35c2db 55%, #6fe8d4 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+
+  .tagline { margin-top: 16px; font-size: 16px; line-height: 1.55; color: #97b0c6; }
+  .tagline b { color: #eef5fa; font-weight: 600; }
+
+  .meta {
+    margin-top: 18px; font-family: "IBM Plex Mono", monospace; font-size: 11.5px;
+    color: #6d8fa9; line-height: 1.9;
+  }
+  .meta .g { color: #6ee7b7; }
+
+  /* ===== RIGHT: JSON card ===== */
+  .jsonwrap { position: relative; z-index: 2; flex: 1; min-width: 0; padding-top: 6px; }
+  .jsonwrap::before {
+    content: ""; position: absolute; inset: -26px -34px -34px -26px; z-index: -1;
+    background: radial-gradient(closest-side, rgba(53,194,219,.14), transparent 72%);
+    filter: blur(8px);
+  }
+
+  .jsoncard {
+    background: linear-gradient(180deg, rgba(9,20,33,.97), rgba(6,14,25,.98));
+    border: 1px solid rgba(148,197,224,.22);
+    border-radius: 14px;
+    box-shadow: 0 34px 70px -28px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.07);
+    overflow: hidden;
+  }
+  .jsoncard .bar {
+    display: flex; align-items: center; gap: 8px; padding: 11px 15px;
+    background: rgba(255,255,255,.04); border-bottom: 1px solid rgba(148,197,224,.16);
+    font-family: "IBM Plex Mono", monospace; font-size: 12px; color: #7fa8c4;
+  }
+  .jsoncard .bar .d { width: 9px; height: 9px; border-radius: 50%; background: #4fbf8a; }
+  .jsoncard .bar .fname { margin-left: 6px; }
+
+  pre {
+    margin: 0; padding: 14px 16px 16px;
+    font-family: "IBM Plex Mono", monospace; font-size: 12.5px; line-height: 1.65;
+    color: #b9d2e4; white-space: pre; overflow: hidden;
+  }
+  .k { color: #35c2db; }          /* keys */
+  .s { color: #9fb8cc; }          /* strings */
+  .ok { color: #34d399; font-weight: 600; }
+  .bad { color: #f07a72; font-weight: 600; }
+  .wrn { color: #f0a848; font-weight: 600; }
+  .dim { color: #5f819c; }
+  .pun { color: #6d8fa9; }
+</style>
+</head>
+<body>
+  <div class="accent"></div>
+
+  <div class="left">
+    <div class="eyebrow"><span class="mark"></span>Report format · v1.0</div>
+
+    <h1>
+      <span class="l1">Lists go stale.</span>
+      <span class="l2">Ask the site.</span>
+    </h1>
+
+    <p class="tagline">A directory row cannot tell you <b>what a site exposes</b>. The site itself can — as deterministic, machine-readable JSON.</p>
+
+    <div class="meta">
+      SCHEMA.md · 12 stable codes · caller-facing <span class="g">consequences</span><br>
+      github.com/koztechie/agentic-site-observatory
+    </div>
+  </div>
+
+  <div class="jsonwrap">
+    <div class="jsoncard">
+      <div class="bar"><span class="d"></span><span class="fname">observatory-report.json</span></div>
+<pre><span class="pun">{</span>
+  <span class="k">"schemaVersion"</span><span class="pun">:</span> <span class="s">"1.0"</span><span class="pun">,</span>
+  <span class="k">"specCommit"</span><span class="pun">:</span> <span class="s">"b33d11b…"</span><span class="pun">,</span>
+  <span class="k">"checks"</span><span class="pun">: [</span>
+    <span class="pun">{</span> <span class="k">"code"</span><span class="pun">:</span> <span class="s">"M2"</span><span class="pun">,</span> <span class="k">"status"</span><span class="pun">:</span> <span class="ok">"pass"</span> <span class="pun">},</span>
+    <span class="pun">{</span> <span class="k">"code"</span><span class="pun">:</span> <span class="s">"N4"</span><span class="pun">,</span> <span class="k">"status"</span><span class="pun">:</span> <span class="bad">"fail"</span><span class="pun">,</span>
+      <span class="k">"consequence"</span><span class="pun">:</span> <span class="s">"agents can talk but cannot</span>
+<span class="s">      do or read anything"</span> <span class="pun">},</span>
+    <span class="pun">{</span> <span class="k">"code"</span><span class="pun">:</span> <span class="s">"S1"</span><span class="pun">,</span> <span class="k">"status"</span><span class="pun">:</span> <span class="wrn">"warn"</span> <span class="pun">}</span>
+  <span class="pun">],</span>
+  <span class="k">"meta"</span><span class="pun">: {</span> <span class="k">"notice"</span><span class="pun">:</span> <span class="dim">"file-level mirror;</span>
+<span class="dim">   authoritative run is check_site.mjs"</span> <span class="pun">}</span>
+<span class="pun">}</span></pre>
+    </div>
+  </div>
+
+</body>
+</html>

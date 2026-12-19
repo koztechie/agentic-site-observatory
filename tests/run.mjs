@@ -98,6 +98,7 @@ if (BREAK) {
 
 // --- run --------------------------------------------------------------------
 const { runChecks } = await import("../site/checks.js");
+const { buildReport, serializeReport, reportForCompare } = await import("../site/report.js");
 const servers = [];
 let failed = 0;
 
@@ -124,6 +125,21 @@ try {
     } else {
       console.log(`ok    ${f.name}`);
     }
+  }
+
+  // --- reproducibility (stage 20): same URL twice → equal structure -----------
+  const reproUrl = `http://127.0.0.1:${FIXTURES[0].port}/`;
+  const runA = buildReport(await runChecks(reproUrl), reproUrl);
+  const runB = buildReport(await runChecks(reproUrl), reproUrl);
+  const twoRunsEqual = JSON.stringify(reportForCompare(runA)) === JSON.stringify(reportForCompare(runB));
+  const roundTrip = JSON.parse(serializeReport(runA));
+  const roundTripEqual = JSON.stringify(reportForCompare(roundTrip)) === JSON.stringify(reportForCompare(runA));
+  if (twoRunsEqual && roundTripEqual) {
+    console.log("ok    reproducibility — two runs identical (timings as separate metadata), export→import exact");
+  } else {
+    failed += 1;
+    if (!twoRunsEqual) console.log("FAIL  reproducibility — two runs differ structurally");
+    if (!roundTripEqual) console.log("FAIL  reproducibility — export→import lost data");
   }
 } finally {
   for (const s of servers) s.close();
