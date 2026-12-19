@@ -51,6 +51,13 @@
 
       <!-- CHECK STREAM (filled by stage 17) -->
       <section id="stream" aria-label="Check results" aria-live="polite" hidden>
+        <!-- honesty banner: shown with every report (stage 18) -->
+        <div class="report-banner" role="note">
+          <p><strong>Scope:</strong> this report mirrors the <strong>file-level</strong> logic of the Stage-1 checker.
+             The authoritative run is <code>check_site.mjs</code> (Node + Chrome/Chromium) — we do not execute it in the browser.</p>
+          <p class="banner-warn"><strong>Conformance is not trust; consent is not safety.</strong>
+             Facts and conditions only — never a safety verdict.</p>
+        </div>
         <div id="stream-summary" class="stream-summary"></div>
         <h2>Checks</h2>
         <div id="stream-rows"></div>
@@ -65,6 +72,12 @@
 
     <!-- agent chat (runtime from stage 11) -->
     <section id="app" aria-label="Assistant"></section>
+
+    <!-- permanent honesty footer (stage 18) -->
+    <footer class="site-footer" role="contentinfo">
+      File-level mirror of the Stage-1 checker · authoritative run: <code>check_site.mjs</code> (Node + Chrome) ·
+      <strong>conformance is not trust; consent is not safety</strong>
+    </footer>
   </div>
 
   <script type="module">

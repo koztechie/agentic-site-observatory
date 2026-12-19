@@ -165,6 +165,26 @@ header .tagline { margin: 0; color: var(--muted); max-width: 640px; }
 .cap-card .cap-tool { font-family: ui-monospace, monospace; color: var(--teal); font-size: 14px; }
 .cap-card .cap-desc { color: var(--muted); font-size: 14.5px; margin-top: 6px; }
 
+/* ---------- honesty banner + footer (stage 18) ---------- */
+.report-banner {
+  border: 1px solid rgba(53,194,219,.45);
+  background: linear-gradient(180deg, rgba(53,194,219,.10), rgba(53,194,219,.04));
+  border-radius: 12px; padding: 14px 16px; margin-bottom: 14px;
+}
+.report-banner p { margin: 0; font-size: 14.5px; color: var(--muted); line-height: 1.5; }
+.report-banner p + p { margin-top: 7px; }
+.report-banner strong { color: var(--text); }
+.report-banner code { font-family: ui-monospace, monospace; font-size: .95em; color: var(--teal); }
+.banner-warn { color: var(--amber) !important; }
+
+.site-footer {
+  margin-top: 40px; padding-top: 16px;
+  border-top: 1px solid var(--border);
+  color: var(--faint); font-size: 13.5px; line-height: 1.6; text-align: center;
+}
+.site-footer code { font-family: ui-monospace, monospace; color: var(--teal); font-size: .95em; }
+.site-footer strong { color: var(--amber); font-weight: 600; }
+
 /* ---------- runtime chat ---------- */
 #app { margin-top: 28px; }
 #app:empty::after { content: "Loading agent…"; color: var(--faint); }
