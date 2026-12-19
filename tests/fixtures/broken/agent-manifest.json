@@ -1,0 +1,16 @@
+{
+  "brand": "Broken Fixture",
+  "networks": [
+    {
+      "name": "broken_net",
+      "front_man": "solo",
+      "hocon": "./broken.network.json",
+      "description": "TODO: describe this fixture properly"
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  }
+}

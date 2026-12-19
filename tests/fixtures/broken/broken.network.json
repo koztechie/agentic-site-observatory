@@ -1,0 +1,17 @@
+{
+  "metadata": {
+    "description": "Fixture with deliberate defects. FIXME: remove before publishing."
+  },
+  "llm_config": {
+    "model_name": "${MODEL}"
+  },
+  "tools": [
+    {
+      "name": "solo",
+      "function": {
+        "description": "An agent with no tools at all."
+      },
+      "instructions": "You answer from thin air. Publisher notes live at /home/publisher/notes.txt"
+    }
+  ]
+}

@@ -42,7 +42,7 @@ export async function fetchFile(url, { timeoutMs = TIMEOUT_MS } = {}) {
       return { kind: "not-json", url, ms, preview: text.trim().slice(0, 120) };
     }
     try {
-      return { kind: "ok", url, ms, data: JSON.parse(text) };
+      return { kind: "ok", url, ms, data: JSON.parse(text), text };
     } catch {
       return { kind: "not-json", url, ms, preview: text.trim().slice(0, 120) };
     }
