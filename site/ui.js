@@ -1,10 +1,12 @@
-// Dashboard state machine: empty → loading → error/stream, plus placeholders for
-// the check stream and capability cards that stages 16–17 and 24 fill.
-// The real fetch layer lives in fetcher.js (native fetch, no backend).
+// Dashboard state machine + live check stream.
+// Flow: empty → loading → stream (each check rendered the moment it completes)
+//      → final summary; fetch failures show an error state that keeps the
+//        partial stream visible, because "unverified" rows are information too.
 
-import { inspectSite } from "./fetcher.js";
+import { runChecks } from "./checks.js";
 
 const els = {};
+const lastRuns = new Map(); // url → { statuses: {code: status} }
 
 export function initUi() {
   els.form = document.getElementById("analyze-form");
@@ -16,19 +18,35 @@ export function initUi() {
   els.loading = document.getElementById("loading-state");
   els.stream = document.getElementById("stream");
   els.cards = document.getElementById("cards");
+  els.rows = document.getElementById("stream-rows");
+  els.summary = document.getElementById("stream-summary");
 
   els.form.addEventListener("submit", onSubmit);
   setState("empty");
 }
 
-/** Switch the visible state: "empty" | "loading" | "error" | "found". */
+/** Pure delta logic — exported so tests can verify re-run comparison. */
+export function computeDeltas(prevStatuses, checks) {
+  const deltas = {};
+  for (const c of checks || []) {
+    const prev = prevStatuses && prevStatuses[c.code];
+    if (prev && prev !== c.status) deltas[c.code] = { from: prev, to: c.status };
+  }
+  return deltas;
+}
+
+/** Switch the visible state: "empty" | "loading" | "error" | "stream" | "found". */
 export function setState(name, detail = {}) {
   const show = (el, on) => { if (el) el.hidden = !on; };
+  const keepStream = name === "error" && detail.keepStream;
+
   show(els.empty, name === "empty");
   show(els.loading, name === "loading");
   show(els.error, name === "error");
-  show(els.stream, name === "found" || name === "stream");
-  show(els.cards, name === "stream");
+  if (!keepStream) {
+    show(els.stream, name === "found" || name === "stream");
+    show(els.cards, name === "stream" && !!detail.cards);
+  }
 
   els.button.disabled = name === "loading";
 
@@ -40,7 +58,7 @@ export function setState(name, detail = {}) {
     els.error.querySelector(".err-reason").textContent = detail.reason || "Unknown error";
     els.error.querySelector(".err-hint").textContent = detail.hint || "";
   }
-  if (name === "found" || name === "stream") setStatus(detail.message || "Manifest found.", "ok");
+  if (name === "found" || name === "stream") setStatus(detail.message || "Streaming checks…", "ok");
 }
 
 function setStatus(text, tone) {
@@ -54,56 +72,111 @@ function onSubmit(event) {
   runAnalysis(els.input.value);
 }
 
-async function runAnalysis(raw) {
-  setState("loading", { message: "Fetching agent-manifest.json …" });
-  const result = await inspectSite(raw);
-  setStateFor(result);
+const BADGE = { pass: "PASS", fail: "FAIL", warn: "WARN", unverified: "UNVERIFIED" };
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (ch) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 }
 
-function setStateFor(result) {
+function renderRow(check, prevStatus) {
+  const row = document.createElement("div");
+  row.className = "check-row";
+  row.dataset.status = check.status;
+  const delta = prevStatus && prevStatus !== check.status
+    ? `<span class="c-delta" title="previous run: ${prevStatus}">${prevStatus} → ${check.status}</span>`
+    : "";
+  row.innerHTML =
+    `<span class="c-code">${escapeHtml(check.code)}</span>` +
+    `<span class="c-badge">${BADGE[check.status] || check.status}</span>` +
+    delta +
+    `<span class="c-ms">${check.ms ?? 0} ms</span>` +
+    `<span class="c-cons">${escapeHtml(check.consequence)}</span>` +
+    (check.detail ? `<span class="c-detail">${escapeHtml(check.detail)}</span>` : "");
+  els.rows.appendChild(row);
+}
+
+function summaryText(counts, total, durationMs) {
+  const tail = typeof durationMs === "number" ? ` · ${durationMs} ms` : "";
+  return `${total} checks · ${counts.pass} passed · ${counts.fail} failed · ${counts.warn} warned · ${counts.unverified} unverified${tail}`;
+}
+
+async function runAnalysis(raw) {
+  const urlKey = String(raw).trim();
+  const prevRun = lastRuns.get(urlKey);
+  const counts = { pass: 0, fail: 0, warn: 0, unverified: 0 };
+  let streamStarted = false;
+
+  setState("loading", { message: "Fetching agent-manifest.json …" });
+
+  const result = await runChecks(raw, {
+    onCheck: (c) => {
+      if (!streamStarted) {
+        streamStarted = true;
+        els.rows.innerHTML = "";
+        setState("stream", { message: "Streaming checks…" });
+      }
+      counts[c.status] = (counts[c.status] || 0) + 1;
+      const prev = prevRun && prevRun.statuses[c.code];
+      renderRow(c, prev);
+      els.summary.textContent = summaryText(counts, Object.values(counts).reduce((a, b) => a + b, 0));
+    },
+  });
+
+  if (result.state === "invalid") {
+    els.stream.hidden = true;
+    setState("error", {
+      title: "Not a valid URL",
+      reason: result.reason,
+      hint: "Enter a full address, for example: https://example.com/",
+    });
+    els.input.focus();
+    return;
+  }
+
+  // Final summary always from the engine's own numbers.
+  if (streamStarted) els.summary.textContent = summaryText(result.summary, result.checks.length, result.durationMs);
+
+  if (result.state !== "found") {
+    setState("error", { ...errorFor(result), keepStream: streamStarted });
+    return;
+  }
+
+  lastRuns.set(urlKey, {
+    statuses: Object.fromEntries(result.checks.map((c) => [c.code, c.status])),
+  });
+  setState("found", { message: `Manifest found. ${summaryText(result.summary, result.checks.length, result.durationMs)}` });
+}
+
+function errorFor(result) {
+  const site = result.site || {};
+  const last = (site.attempt || site.last || {});
   switch (result.state) {
-    case "invalid":
-      setState("error", {
-        title: "Not a valid URL",
-        reason: result.reason,
-        hint: "Enter a full address, for example: https://example.com/",
-      });
-      break;
-    case "found": {
-      const manifestUrl = result.manifest.url;
-      const net = result.network && result.network.kind === "ok" ? ` · network parsed` : "";
-      setState("found", { message: `Manifest found at ${manifestUrl}${net}. Checks arrive with the next build.` });
-      break;
-    }
     case "no-files":
-      setState("error", {
+      return {
         title: "No agent files published",
         reason: `${result.target} — every known location answered 404`,
         hint: "This site does not publish agent-manifest.json, so no conforming caller can discover its agents.",
-      });
-      break;
+      };
     case "unreadable":
-      setState("error", {
+      return {
         title: "Files not readable from the browser",
-        reason: `cross-origin read blocked or host unreachable (${result.last && result.last.url})`,
+        reason: `cross-origin read blocked or host unreachable (${last.url || result.target})`,
         hint: "Reported as UNVERIFIED, not as a failure: the files may exist — this browser is simply not allowed to read them. No proxy is used by design.",
-      });
-      break;
+      };
     case "timeout":
-      setState("error", {
+      return {
         title: "Timed out",
-        reason: `no response within 8 s (${result.last && result.last.url})`,
+        reason: `no response within 8 s (${last.url || result.target})`,
         hint: "The host accepted the connection but never answered, or answers too slowly.",
-      });
-      break;
+      };
     case "not-agent":
-      setState("error", {
+      return {
         title: "Not an agent site",
-        reason: `${result.attempt.url} returned HTML/invalid JSON instead of a manifest`,
-        hint: `Preview: ${(result.attempt.preview || "").slice(0, 100)}`,
-      });
-      break;
+        reason: `${last.url || result.target} returned HTML/invalid JSON instead of a manifest`,
+        hint: `Preview: ${(last.preview || "").slice(0, 100)}`,
+      };
     default:
-      setState("error", { title: "Unknown state", reason: String(result.state) });
+      return { title: "Unknown state", reason: String(result.state) };
   }
 }

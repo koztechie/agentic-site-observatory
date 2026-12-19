@@ -112,6 +112,51 @@ header .tagline { margin: 0; color: var(--muted); max-width: 640px; }
 /* ---------- stream + cards (filled by later stages) ---------- */
 #stream, #cards { margin-top: 20px; }
 #stream h2, #cards h2 { font-size: 17px; letter-spacing: .04em; text-transform: uppercase; color: var(--faint); margin: 0 0 10px; }
+
+.stream-summary {
+  font-family: ui-monospace, monospace; font-size: 14.5px; color: var(--muted);
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  padding: 11px 15px; margin-bottom: 12px;
+}
+
+.check-row {
+  display: grid;
+  grid-template-columns: 46px auto 1fr auto;
+  grid-template-areas: "code badge delta ms" "cons cons cons cons" "detail detail detail detail";
+  gap: 2px 12px;
+  align-items: center;
+  background: var(--panel); border: 1px solid var(--border); border-left-width: 4px;
+  border-radius: 10px; padding: 11px 14px; margin-bottom: 9px;
+  animation: row-in .25s ease-out;
+}
+@keyframes row-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .check-row { animation: none; } }
+
+.check-row[data-status="pass"] { border-left-color: var(--green); }
+.check-row[data-status="fail"] { border-left-color: var(--red); }
+.check-row[data-status="warn"] { border-left-color: var(--amber); }
+.check-row[data-status="unverified"] { border-left-color: var(--faint); }
+
+.c-code { grid-area: code; font-family: ui-monospace, monospace; font-weight: 700; color: var(--teal); }
+.c-badge {
+  grid-area: badge; justify-self: start;
+  font-family: ui-monospace, monospace; font-size: 11.5px; font-weight: 700; letter-spacing: .1em;
+  padding: 2px 9px; border-radius: 999px; border: 1px solid;
+}
+[data-status="pass"] .c-badge { color: var(--green); border-color: rgba(52,211,153,.5); background: rgba(52,211,153,.1); }
+[data-status="fail"] .c-badge { color: var(--red); border-color: rgba(240,122,114,.5); background: rgba(240,122,114,.1); }
+[data-status="warn"] .c-badge { color: var(--amber); border-color: rgba(240,168,72,.5); background: rgba(240,168,72,.1); }
+[data-status="unverified"] .c-badge { color: var(--faint); border-color: rgba(109,143,169,.5); background: rgba(109,143,169,.1); }
+
+.c-delta {
+  grid-area: delta; justify-self: start;
+  font-family: ui-monospace, monospace; font-size: 11.5px; color: var(--amber);
+  border: 1px dashed rgba(240,168,72,.55); border-radius: 6px; padding: 1px 7px;
+}
+.c-ms { grid-area: ms; justify-self: end; font-family: ui-monospace, monospace; font-size: 12.5px; color: var(--faint); }
+.c-cons { grid-area: cons; color: var(--muted); font-size: 14.5px; line-height: 1.45; }
+.c-detail { grid-area: detail; font-family: ui-monospace, monospace; font-size: 12.5px; color: var(--faint); word-break: break-word; }
+
 .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .cap-card {
   background: var(--panel); border: 1px solid var(--border);
