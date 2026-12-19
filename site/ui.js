@@ -81,7 +81,7 @@ export function setState(name, detail = {}) {
   show(els.error, name === "error");
   if (!keepStream) {
     show(els.stream, name === "found" || name === "stream");
-    show(els.cards, name === "stream" && !!detail.cards);
+    show(els.cards, (name === "stream" || name === "found") && !!detail.cards);
   }
 
   els.button.disabled = name === "loading";
@@ -260,7 +260,32 @@ function completeRun(result, urlKey) {
 
   lastReport = buildReport(result, result.target);
   els.download.hidden = false;
-  setState("found", { message: `Manifest found. ${summaryText(result.summary, result.checks.length, result.durationMs)}` });
+  const caps = lastReport.capabilities || [];
+  renderCards(caps);
+  setState("found", {
+    message: `Manifest found. ${summaryText(result.summary, result.checks.length, result.durationMs)}`,
+    cards: caps.length > 0,
+  });
+}
+
+/** Stage 24: render capability cards (SCHEMA §3) under the report. */
+export function renderCards(caps) {
+  const grid = document.getElementById("card-grid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  for (const c of caps) {
+    const card = document.createElement("article");
+    card.className = "cap-card";
+    const eff = c.effect || { text: "effect not declared", cls: "eff-unknown" };
+    card.innerHTML =
+      `<div class="cap-head"><span class="cap-tool">${escapeHtml(c.tool)}</span>` +
+      `<span class="cap-eff ${eff.cls}">${escapeHtml(eff.text)}</span></div>` +
+      `<div class="cap-kind">${escapeHtml(c.kind || "")} · owner: <strong>${escapeHtml(c.agent)}</strong></div>` +
+      `<div class="cap-desc">${escapeHtml(c.description || "")}</div>` +
+      `<div class="cap-args">${escapeHtml(c.argsSummary || "arguments not described in the published files")}</div>` +
+      (c.conditions ? `<div class="cap-cond">${escapeHtml(c.conditions)}</div>` : "");
+    grid.appendChild(card);
+  }
 }
 
 function errorFor(result) {
@@ -346,5 +371,8 @@ function renderReport(report) {
     renderRow(c);
   }
   els.summary.textContent = summaryText(counts, report.checks.length, report.meta && report.meta.durationMs);
+  const caps = report.capabilities || [];
+  renderCards(caps);
+  els.cards.hidden = caps.length === 0;
   setStatus(`Loaded report for ${report.url} (generated ${report.timestamp}).`, "ok");
 }

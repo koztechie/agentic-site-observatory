@@ -99,6 +99,7 @@ if (BREAK) {
 // --- run --------------------------------------------------------------------
 const { runChecks } = await import("../site/checks.js");
 const { buildReport, serializeReport, reportForCompare } = await import("../site/report.js");
+const { extractCapabilities, collectEffects } = await import("../site/capabilities.js");
 const servers = [];
 let failed = 0;
 
@@ -140,6 +141,48 @@ try {
     failed += 1;
     if (!twoRunsEqual) console.log("FAIL  reproducibility — two runs differ structurally");
     if (!roundTripEqual) console.log("FAIL  reproducibility — export→import lost data");
+  }
+
+  // --- capability cards (stage 24): real spec-repo example + our own files -----
+  const exampleDir = fileURLToPath(new URL("../../agentic-web/examples/marrow_point_pizza_agentified/", import.meta.url));
+  const pizzaMan = JSON.parse(await readFile(join(exampleDir, "agent-manifest.json"), "utf8"));
+  const pizzaNet = JSON.parse(await readFile(join(exampleDir, "little_oven_pizza.network.json"), "utf8"));
+  const pizzaCaps = extractCapabilities({ manifest: { data: pizzaMan }, network: { data: pizzaNet } });
+
+  const ourDir = fileURLToPath(new URL("../site/", import.meta.url));
+  const ourMan = JSON.parse(await readFile(join(ourDir, "agent-manifest.json"), "utf8"));
+  const ourNet = JSON.parse(await readFile(join(ourDir, "observatory.network.json"), "utf8"));
+  const ourCaps = extractCapabilities({ manifest: { data: ourMan }, network: { data: ourNet } });
+
+  const capProblems = [];
+  const pizzaActions = pizzaCaps.filter((c) => c.kind === "site action");
+  if (!pizzaCaps.some((c) => c.argsSummary && c.argsSummary.includes("request: string (required)"))) {
+    capProblems.push("pizza: agent argument schema (request, required) not shown");
+  }
+  if (!pizzaCaps.some((c) => c.agent === "little_oven_assistant")) capProblems.push("pizza: owning agent missing");
+  if (pizzaActions.length < 5) capProblems.push(`pizza: expected >=5 site-action cards, got ${pizzaActions.length}`);
+  if (!pizzaActions.every((c) => c.effect && c.effect.text === "effect not declared")) {
+    capProblems.push("pizza: an effect was invented — its manifest declares none");
+  }
+  if (!pizzaCaps.every((c) => typeof c.description === "string" && c.description.length > 10)) {
+    capProblems.push("pizza: a card has no description");
+  }
+  const readCards = ourCaps.filter((c) => c.effect && c.effect.text === "read");
+  if (readCards.length < 2) capProblems.push(`our site: expected >=2 cards with declared read effect, got ${readCards.length}`);
+  const eff = collectEffects({
+    effects: { irreversible: ["cancel_it"] },
+    list: [{ name: "do_write", effect: "write" }, { name: "legacy", irreversible: true }],
+  });
+  if (eff.cancel_it !== "irreversible" || eff.do_write !== "write" || eff.legacy !== "irreversible") {
+    capProblems.push("collectEffects: grouped/object/irreversible forms mis-parsed: " + JSON.stringify(eff));
+  }
+
+  if (capProblems.length) {
+    failed += 1;
+    console.log("FAIL  capability cards");
+    for (const p of capProblems) console.log(`      ${p}`);
+  } else {
+    console.log(`ok    capability cards — pizza ${pizzaCaps.length} cards (args + owners + no invented effects), ours ${ourCaps.length} cards (${readCards.length} declared read), 3 effect forms parsed`);
   }
 } finally {
   for (const s of servers) s.close();

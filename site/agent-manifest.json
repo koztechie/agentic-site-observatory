@@ -63,6 +63,9 @@
     "version": 1,
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
-    "agentTools": ["get_observatory_state", "analyze_site"]
+    "agentTools": ["get_observatory_state", "analyze_site"],
+    "effects": {
+      "read": ["get_observatory_state", "analyze_site"]
+    }
   }
 }

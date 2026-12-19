@@ -2,6 +2,8 @@
 // Same URL + same specCommit ⇒ byte-identical report except timing metadata
 // (timestamp, per-check ms, durationMs), which reportForCompare() isolates.
 
+import { extractCapabilities } from "./capabilities.js";
+
 export const SCHEMA_VERSION = "1.0";
 // Keep in sync with docs/SPEC-COMMIT.txt
 export const SPEC_COMMIT = "b33d11b22326668f030ab7496083980b0b6fc5db";
@@ -25,7 +27,7 @@ export function buildReport(result, targetUrl) {
       detail: c.detail,
       ms: c.ms,
     })),
-    capabilities: [], // filled by stage 24
+    capabilities: extractCapabilities(result.site), // SCHEMA §3, stage 24
     meta: {
       checker: CHECKER.id,
       checkerVersion: CHECKER.version,
