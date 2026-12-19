@@ -10,6 +10,7 @@
 
 import { runChecks } from "./checks.js";
 import { buildReport, serializeReport, parseReport } from "./report.js";
+import { getSelectedByokProfile } from "./runtime/byok.js";
 
 const els = {};
 const lastRuns = new Map(); // url → { statuses: {code: status} }
@@ -94,6 +95,25 @@ export function setState(name, detail = {}) {
     els.error.querySelector(".err-hint").textContent = detail.hint || "";
   }
   if (name === "found" || name === "stream") setStatus(detail.message || "Streaming checks…", "ok");
+  updateKeyChip();
+}
+
+/** Stage 23: reflect the BYOK state in our own chip (reads the visitor's localStorage only). */
+function updateKeyChip() {
+  const chip = document.getElementById("key-state");
+  if (!chip) return;
+  let profile = null;
+  try { profile = getSelectedByokProfile(); } catch { profile = null; }
+  const hasKey = !!(profile && profile.key && profile.key !== "demo");
+  if (hasKey) {
+    chip.dataset.state = "set";
+    let host = "";
+    try { host = profile.router ? new URL(profile.router).hostname : (profile.model || "custom"); } catch { host = profile.model || "custom"; }
+    chip.textContent = `key set · ${host} — real model chat`;
+  } else {
+    chip.dataset.state = "none";
+    chip.textContent = "no key · deterministic mock model";
+  }
 }
 
 function setStatus(text, tone) {
