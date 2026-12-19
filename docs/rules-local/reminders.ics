@@ -1,0 +1,55 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//agentic-site-observatory//hackathon reminders//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Open Agentic Web Challenge — нагадування
+BEGIN:VEVENT
+UID:observatory-final-run-20270109@koztechie.fyi
+DTSTAMP:20261218T120000Z
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+SUMMARY:Хакатон: фінальний прогін з чистої машини (QA)
+DESCRIPTION:Етап 54 плану: живий URL, check_site.mjs, відео < 2:00, обидва хости. Відкрити plan-64-stages.md.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Фінальний прогін QA сьогодні
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Почати фінальний прогін QA
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:observatory-submit-20270110@koztechie.fyi
+DTSTAMP:20261218T120000Z
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270111
+SUMMARY:Хакатон: подача заявки на Devpost (етап 58)
+DESCRIPTION:Заповнити заявку і Submit до кінця дня. Зберегти підтвердження. Етапи 55-58 плану.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Сьогодні подати заявку на Devpost
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:observatory-deadline-20270111@koztechie.fyi
+DTSTAMP:20261218T120000Z
+DTSTART:20270111T150000Z
+DTEND:20270111T160000Z
+SUMMARY:ДЕДЛАЙН 18:00 Київ — submission закривається
+DESCRIPTION:Deadline: Jan 11 2027 16:00 UTC = 18:00 Київ. Етап 59: перевірити статус submitted о 17:30 Київ. Після 12:00 UTC — тільки текстові правки.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:2 години до дедлайну — фінальна перевірка статусу
+TRIGGER:-PT2H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ЗАВТРА дедлайн хакатону 18:00 Київ
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR
