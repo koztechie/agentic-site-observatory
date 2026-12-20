@@ -139,7 +139,10 @@ export function setState(name, detail = {}) {
     show(els.cards, (name === "stream" || name === "found") && !!detail.cards);
   }
 
-  els.button.disabled = name === "loading";
+  // Disabled while a run is in progress: the pending guard in runAnalysis
+  // would silently ignore a re-submit, and during streaming setState("stream")
+  // would otherwise re-enable the button mid-run (stage 43 — no dead clicks).
+  els.button.disabled = name === "loading" || pending !== null;
 
   if (name === "empty") setStatus("", "");
   if (name === "loading") setStatus(detail.message || "Fetching agent-manifest.json…", "loading");

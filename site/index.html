@@ -15,7 +15,11 @@
 
     <main>
       <section class="analyzer" aria-label="Analyze a site">
-        <form id="analyze-form" novalidate>
+        <!-- novalidate: our own message, not the browser's bubble.
+             onsubmit guard (stage 43): before ui.js attaches its listener
+             (~100-500 ms on a cold load) a submit would fall through to the
+             browser's default GET navigation and reload the page. -->
+        <form id="analyze-form" novalidate onsubmit="return false">
           <label for="url">Site URL</label>
           <input id="url" name="url" type="text" inputmode="url" autocomplete="url"
                  placeholder="https://example.com/" aria-describedby="status">
