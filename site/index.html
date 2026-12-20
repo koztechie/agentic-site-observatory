@@ -29,8 +29,13 @@
       <section id="empty-state" class="state" aria-label="Empty state">
         Paste a URL of an agentic website and press <strong>Analyze</strong> to get a live report of its
         public agent files, capabilities and conditions.
-        Examples live in <code>docs/agentic_websites.md</code> of the
-        <code>cognizant-ai-labs/agentic-web</code> spec repository.
+        <!-- stage 42: the example must be one click away, not a dead end -->
+        <button type="button" id="try-example" class="btn-secondary">Try the partner site →</button>
+        More examples live in
+        <a href="https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/agentic_websites.md"
+           target="_blank" rel="noopener"><code>docs/agentic_websites.md</code></a> of the
+        <a href="https://github.com/cognizant-ai-labs/agentic-web"
+           target="_blank" rel="noopener"><code>cognizant-ai-labs/agentic-web</code></a> spec repository.
       </section>
 
       <!-- LOADING STATE -->
@@ -72,11 +77,14 @@
 
         <!-- quick grounded answers over the report (stage 26) -->
         <div class="qa-block" id="qa-block" hidden>
+          <!-- stage 42: say what these buttons are before showing them -->
+          <p class="qa-caption">Ask this report — answers come only from the data above.
+             The last button really calls another site (you will see exactly what is sent first).</p>
           <div class="qa-buttons" role="group" aria-label="Quick answers from this report">
             <button type="button" class="btn-secondary" data-qa="summary">What does this report say?</button>
             <button type="button" class="btn-secondary" data-qa="failures">Show failures</button>
             <button type="button" class="btn-secondary" data-qa="call">What can I call?</button>
-            <button type="button" class="btn-secondary btn-peer" data-qa="partner">Ask the partner site</button>
+            <button type="button" class="btn-secondary btn-peer" data-qa="partner">Call the partner site →</button>
           </div>
 
           <!-- consent card (stage 31): nothing is sent before "Call partner" -->

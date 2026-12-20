@@ -218,6 +218,9 @@ header .tagline { margin: 0; color: var(--muted); max-width: 640px; }
 
 /* quick grounded answers (stage 26) */
 .qa-block { margin-top: 22px; }
+/* stage 42: orient the reader before the four answer buttons */
+.qa-caption { font-size: 13.5px; color: var(--muted); margin: 0 0 10px; max-width: 74ch; }
+#try-example { margin: 10px 6px 4px; }
 .qa-buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
 .qa-log { display: flex; flex-direction: column; gap: 10px; }
 .qa-q {

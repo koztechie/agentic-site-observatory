@@ -39,6 +39,16 @@ export function initUi() {
   els.form.addEventListener("submit", onSubmit);
   els.download.addEventListener("click", onDownload);
   els.import.addEventListener("change", onImport);
+
+  // Stage 42: one-click example so the empty state is not a dead end —
+  // analyzes the public partner (cross-origin from every host we run on).
+  const tryExample = document.getElementById("try-example");
+  if (tryExample) {
+    tryExample.addEventListener("click", () => {
+      els.input.value = "https://mp-guesthouse-partner.netlify.app/";
+      runAnalysis(els.input.value);
+    });
+  }
   els.qaBlock = document.getElementById("qa-block");
   els.qaLog = document.getElementById("qa-log");
   if (els.qaBlock) {
@@ -186,12 +196,19 @@ function renderRow(check, prevStatus) {
   const delta = prevStatus && prevStatus !== check.status
     ? `<span class="c-delta" title="previous run: ${prevStatus}">${prevStatus} → ${check.status}</span>`
     : "";
+  // Stage 42: the consequence text is written as a failure statement. On a
+  // PASS/UNVERIFIED row it must read as conditional, or "PASS + you cannot
+  // discover this site's agents" looks like a contradiction to a first-time
+  // reader. The data itself stays untouched — only the rendering is qualified.
+  const cons = (check.status === "pass" || check.status === "unverified")
+    ? `If broken: ${check.consequence}`
+    : check.consequence;
   row.innerHTML =
     `<span class="c-code">${escapeHtml(check.code)}</span>` +
     `<span class="c-badge">${BADGE[check.status] || check.status}</span>` +
     delta +
     `<span class="c-ms">${check.ms ?? 0} ms</span>` +
-    `<span class="c-cons">${escapeHtml(check.consequence)}</span>` +
+    `<span class="c-cons">${escapeHtml(cons)}</span>` +
     (check.detail ? `<span class="c-detail">${escapeHtml(check.detail)}</span>` : "");
   els.rows.appendChild(row);
 }
