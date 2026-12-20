@@ -1,21 +1,57 @@
-Специфікація agentic-web — зафіксована ревізія
-==============================================
+Специфікація agentic-web — дві ревізії: нормативна та робоча
+============================================================
+
+## 1. Нормативна версія НА ПОЧАТОК Submission Period
+
+Джерело:    https://github.com/cognizant-ai-labs/agentic-web
+Коміт:      e4a8727d5c6807233b8976f28494bbdac7bc1c6e
+Дата коміту: 2026-11-11 19:57:53 PST — за ~2 хв ДО початку періоду
+            (Submission Period стартував 2026-11-11 20:00 PST).
+Чому саме цей: правила вимагають відповідності специфікації
+            «as of the start of the Submission Period» — це і є стартовий стан.
+
+Стан на цьому коміті:
+- **MVP Profile 0.2** (6 листопада 2026) — документація специфікації.
+- **Офіційного чекера ще НЕ існувало**: каталогу `conformance/` немає
+  (check_site.mjs з'явився пізніше).
+
+## 2. Пізніша версія — для перевірок сумісності (робоча)
 
 Джерело:    https://github.com/cognizant-ai-labs/agentic-web
 Коміт:      b33d11b22326668f030ab7496083980b0b6fc5db
 Дата коміту: 2026-12-18 (Merge pull request #283)
-Локальний клон: /mnt/data/05_Хакатони/agentic-web   (поза межами майбутнього репо проєкту)
-Зафіксовано: 2026-12-19 (етап 3 плану plan-64-stages.md)
+Локальний клон: /mnt/data/05_Хакатони/agentic-web   (поза межами репо проєкту)
 
-Навіщо: всі висновки про spec, runtime і чекери в документації проєкту
-відносяться саме до цього коміта. Репо живе і змінюється часто — перед
-будь-якою зміною висновків оновити клон і цей файл:
+Стан на цьому коміті:
+- **MVP Profile 0.3** (18 листопада 2026) — актуальна на момент наших перевірок.
+- **Повний набір конформансу**: `conformance/check_site.mjs` + 28 кодів
+  (S1–S2, M1–M5, N1–N12, L1, F1, R1, P1–P6).
+
+**Чому для перевірок використано ПІЗНІШИЙ коміт:** офіційний чекер, яким
+виміряно наші PASS-логи (`docs/baseline/stage1-*.txt`, `stage1-production.txt`),
+існує тільки в пізнішій ревізії; судження Stage One відбувається за чинним
+інструментарієм. Різниця між комітами: **561 коміт, 654 файли, +175k/−4.7k
+рядків** — головне змістовно: Profile 0.2 → 0.3 і поява всього каталогу
+`conformance/` (+46k рядків: чекер, scripted_model, secret_scan, saved_fetch,
+tool_arguments). Локальний клон проєкту закріплено на `b33d11b`
+(`git rev-parse HEAD` збігається).
+
+**Відповідність:** формального прогону проти Profile 0.2 **не проводилось** —
+на тому коміті чекера не існувало (див. §1). Вимоги ми звіряли з документацією
+специфікації, а вимірюваний результат маємо один: **PASS за чекером `b33d11b`**
+(обидва хости). Ознак використання фіч, специфічних для пізніших ревізій, не
+виявлено; це не формальне підтвердження відповідності 0.2 — за потреби звірити
+документацію 0.2 проти продукту можна на етапі 54 разом із оновленням коміта.
+
+## Оновлення робочої ревізії
+
+Перед будь-якою зміною висновків про spec/чекер оновити клон і §2:
 
     git -C /mnt/data/05_Хакатони/agentic-web pull
-    git -C /mnt/data/05_Хакатони/agentic-web rev-parse HEAD   # → оновити Коміт вище
+    git -C /mnt/data/05_Хакатони/agentic-web rev-parse HEAD   # → оновити Коміт у §2
 
-Перевірена структура станом на цей коміт (усі шляхи наявні):
-- docs/worldwide_agentic_web_mvp_spec.md        — MVP специфікація (Profile 0.2/0.3)
+Перевірена структура на `b33d11b` (усі шляхи наявні):
+- docs/worldwide_agentic_web_mvp_spec.md        — MVP специфікація (Profile 0.3)
 - skills/agentify-website/SKILL.md              — агентифікація сайту кроками
 - skills/agentify-website/runtime/              — браузерний рантайм мереж
 - skills/agentify-website/scripts/build_network.mjs  — збірка мережі (--check для тестів)
@@ -26,3 +62,13 @@
 
 Важливо: оновлення коміта може змінити вимоги spec — етап 4 (чек-лист)
 і етап 54 (фінальний QA) перепровіряють вимоги вже по новому коміту.
+
+## Готовий рядок для writeup (етап 51)
+
+> Our project targets the MVP Profile that was current at the start of the
+> Submission Period (upstream commit `e4a8727`, 11 Nov 2026 19:57 PST) and was
+> verified with the later pinned revision `b33d11b` (Profile 0.3), which is the
+> first to ship the official conformance checker. Observatory's own report is a
+> **complement** to that normative check — a file-level, in-browser diagnostic
+> that explains consequences and conditions; it does not replace, and is not,
+> the official Open Agentic Web checker.
