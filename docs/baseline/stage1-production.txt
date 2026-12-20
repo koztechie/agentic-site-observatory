@@ -30,7 +30,7 @@ PASS    M4 manifest.router: The manifest names a default or BYOK LLM router (§3
           BYOK router: https://api.otari.ai/api/v1.
           INFO: The default router, "browser://mock", is a scripted mock: mock is true. A visitor's own key runs the network on a model, at the byok_router or at the router of the key's provider, so the page check tests the site with a key (§4).
 PASS    M5 manifest.peer_policy: The manifest states a peer policy (§3.3)
-          allowed_peers lists 2 partner origins.
+          allowed_peers lists 3 partner origins.
 PASS    L1 links.read: links.json, when published, is public JSON (§3.3)
           No links.json. It is needed only for named partner links.
 PASS    N1 network.read: The network file is public (§3.3)
