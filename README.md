@@ -10,6 +10,12 @@ delivered through the Observatory's own conforming two-agent site.
 > [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/) by
 > [koztechie](https://github.com/koztechie). Not yet a usable release.
 
+## Live
+
+- **Primary:** https://koztechie.github.io/agentic-site-observatory/ (GitHub Pages, deploys on push)
+- **Mirror:** https://agentic-site-observatory.netlify.app (Netlify)
+- Both serve all public agent files with `Access-Control-Allow-Origin: *` — see [`docs/DEPLOY.md`](docs/DEPLOY.md).
+
 ## What this will be
 
 - **Live URL analysis** — file-level spec checks with codes, timing, and a clear split of

@@ -1,0 +1,51 @@
+# DEPLOY — два безкоштовні хости (етап 35 плану)
+
+Стан: обидва хости розгорнуті й перевірені 2026-12-19/20. Жоден не потребує банківської картки.
+
+## Хости
+
+| # | Роль | URL | Джерело | Публікація | CORS (`ACAO: *`) |
+|---|---|---|---|---|---|
+| 1 | **Основний** | https://koztechie.github.io/agentic-site-observatory | GitHub Pages, `site/` через Actions | push у `main` → workflow `.github/workflows/pages.yml` | ✓ (gh.io віддає нативно) |
+| 2 | **Дзеркало** | https://agentic-site-observatory.netlify.app | Netlify (наявний акаунт, без реєстрацій) | `netlify deploy --dir site --prod --site-name agentic-site-observatory` | ✓ (файл `site/_headers`) |
+
+Перевірено на обох: `/`, `agent-manifest.json`, `observatory.network.json`, `runtime/index.js`,
+`site-actions.js` → **200 + `Access-Control-Allow-Origin: *`** (запит із чужим Origin) — M2 пройде.
+
+## Чому Netlify, а не Cloudflare (відхилення від букви завдання)
+
+Завдання пропонувало Cloudflare Pages; **Netlify — це фолбек самого завдання** («Netlify або
+Codeberg Pages») і був **уже авторизований** у цьому середовищі (CLI + акаунт Eugene Kozlovsky) —
+нуль реєстрацій. Cloudflare вимагає нового акаунта (дія учасника). Якщо Cloudflare потрібен:
+
+1. Створити безкоштовний акаунт (без картки) → Workers & Pages → Create → Pages → Connect to Git
+   (репо `koztechie/agentic-site-observatory`, branch `main`, **Output directory: `site`**).
+2. Додати CORS: у корені сайту (вже є) файл `_headers` з `/* → Access-Control-Allow-Origin: *`
+   (Cloudflare Pages його читає, як Netlify).
+3. Записати третій URL сюди; Cloudflare стає дзеркалом, Netlify — резервом.
+
+## Як оновити
+
+```bash
+# 1) Основний хост — автоматично при кожному push у main:
+git push
+
+# 2) Дзеркало — вручну (з кореня репо):
+netlify deploy --dir site --prod --site-name agentic-site-observatory
+```
+
+## Перевірка (робити перед етапами 37/54)
+
+```bash
+for B in https://koztechie.github.io/agentic-site-observatory https://agentic-site-observatory.netlify.app; do
+  curl -s -o /dev/null -w "%{http_code} " $B/agent-manifest.json
+  curl -sI -H "Origin: https://x.example" $B/agent-manifest.json | grep -i access-control-allow-origin
+done
+```
+
+## Обмеження
+
+- **Партнер-демо (localhost:8080) на проді недоступне** — `allowed_peers` містить лише локальні
+  адреси (R5: партнер = локальний, це свідомо). На проді працює все, крім крос-сайт виклику.
+- Аналіз чужих сайтів на проді працює повністю (CORS чужих сайтів — їхня справа; наші файли з CORS ✓).
+- Free-ліміти: GitHub Pages (1 ГБ, 100 ГБ/міс бандлів), Netlify (100 ГБ/міс) — наша статика ~2 МБ, запас величезний.
