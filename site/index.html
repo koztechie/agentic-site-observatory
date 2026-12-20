@@ -132,8 +132,16 @@
     import { initUi, attachRuntime } from "./ui.js";
     initUi();
 
+    // The site may live under a subpath (e.g. GitHub Pages project sites):
+    // location.origin alone would drop it and the runtime would fetch
+    // /agent-manifest.json at the domain root (404). Base = this page's folder.
+    const pageDir = location.pathname.replace(/[^/]*$/, "");
+
     import("./runtime/index.js").then(({ boot }) =>
-      boot("#app", { sandboxWorkerUrl: new URL("./runtime/sandbox-worker.js", location.href).href })
+      boot("#app", {
+        originUrl: location.origin + pageDir,
+        sandboxWorkerUrl: new URL("./runtime/sandbox-worker.js", location.href).href,
+      })
     ).then((ret) => {
       // engine + trace are what stage 21 drives the auditor with
       attachRuntime(ret);
