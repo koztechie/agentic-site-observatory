@@ -1,0 +1,3 @@
+# CORS for public agent files (Netlify reads this file; GitHub Pages ignores it)
+/*
+  Access-Control-Allow-Origin: *
