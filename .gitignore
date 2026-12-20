@@ -15,3 +15,6 @@ PROMPT.md
 
 # тимчасові probe-файли для автопревірок
 site/__*.html
+
+# Local Netlify folder
+.netlify
