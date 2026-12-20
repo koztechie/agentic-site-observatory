@@ -7,11 +7,26 @@
 // shown BEFORE this function is ever called. No direct fetch to the partner,
 // no simulated answer.
 
-export const PARTNER = {
-  url: "http://localhost:8080/tidewhistle_guesthouse",
-  origin: "http://localhost:8080",
-  label: "Tidewhistle Guesthouse",
+// Local development → the local Marrow Point example; production → the same
+// example deployed as a public partner site (stage 38), so the demo works from
+// any origin, including a judge's browser.
+const PARTNERS = {
+  local: {
+    url: "http://localhost:8080/tidewhistle_guesthouse",
+    origin: "http://localhost:8080",
+    label: "Tidewhistle Guesthouse",
+  },
+  public: {
+    url: "https://mp-guesthouse-partner.netlify.app/tidewhistle_guesthouse",
+    origin: "https://mp-guesthouse-partner.netlify.app",
+    label: "Tidewhistle Guesthouse",
+  },
 };
+
+export const PARTNER =
+  typeof location !== "undefined" && /localhost|127\.0\.0\.1/.test(location.hostname)
+    ? PARTNERS.local
+    : PARTNERS.public;
 
 /**
  * Ask a partner site. Every step is logged (console + onStep) so the chain

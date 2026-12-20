@@ -24,7 +24,8 @@
   },
   "allowed_peers": [
     "http://localhost:8080",
-    "http://127.0.0.1:8080"
+    "http://127.0.0.1:8080",
+    "https://mp-guesthouse-partner.netlify.app"
   ],
   "peer_policy": {
     "mode": "closed",
