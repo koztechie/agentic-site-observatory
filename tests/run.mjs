@@ -149,7 +149,10 @@ try {
   }
 
   // --- capability cards (stage 24): real spec-repo example + our own files -----
-  const exampleDir = fileURLToPath(new URL("../../agentic-web/examples/marrow_point_pizza_agentified/", import.meta.url));
+  // Vendored Apache-2.0 fixture (upstream example, pinned commit in
+  // docs/SPEC-COMMIT.txt) so the suite is self-contained for any clone —
+  // see THIRD_PARTY_NOTICES.md.
+  const exampleDir = fileURLToPath(new URL("./fixtures/pizza/", import.meta.url));
   const pizzaMan = JSON.parse(await readFile(join(exampleDir, "agent-manifest.json"), "utf8"));
   const pizzaNet = JSON.parse(await readFile(join(exampleDir, "little_oven_pizza.network.json"), "utf8"));
   const pizzaCaps = extractCapabilities({ manifest: { data: pizzaMan }, network: { data: pizzaNet } });

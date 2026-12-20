@@ -48,8 +48,29 @@ browser. *Conformance is not trust; consent is not safety* — every report says
 
 ## Local development
 
-Coming with the first working slice (see the challenge deadline: January 11, 2027).
+The site is fully static — clone and serve the `site/` folder with any static
+server (same-origin analysis works out of the box):
+
+```bash
+git clone https://github.com/koztechie/agentic-site-observatory
+cd agentic-site-observatory
+python3 -m http.server 8099 --directory site   # → http://localhost:8099/
+npm test                                        # 6/6 fixtures, no external repos needed
+```
+
+For cross-origin reads of our agent files during local testing, use the spec
+repo's CORS server (`serve_site.mjs`, pinned commit in
+[`docs/SPEC-COMMIT.txt`](docs/SPEC-COMMIT.txt)); demo recipes for the full
+scenario (three terminals, partner, video order) are in
+[`docs/DEMO-URL.md`](docs/DEMO-URL.md).
 
 ## License
 
-[MIT](LICENSE)
+Original code is [MIT](LICENSE). The bundled browser runtime under
+`site/runtime/` (including the prebuilt `generated/` bundle) and the vendored
+pizza fixture under `tests/fixtures/pizza/` come from the upstream
+`cognizant-ai-labs/agentic-web` repository and are licensed under
+**Apache License 2.0** — see [`site/runtime/LICENSE.txt`](site/runtime/LICENSE.txt).
+Our modifications to the runtime are listed in
+[`site/runtime/MODIFICATIONS.md`](site/runtime/MODIFICATIONS.md); the full
+third-party inventory is in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
