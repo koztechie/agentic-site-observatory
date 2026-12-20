@@ -40,7 +40,7 @@
     "reason": "This is a static bundle; a public MCP facade requires an application host."
   },
   "theme": {
-    "primary": "#2d9eb2"
+    "primary": "#19708a"
   },
   "linking": {
     "protocol": "observatory-link/v1",

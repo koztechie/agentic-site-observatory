@@ -150,7 +150,7 @@ const BASE_CSS = PRESENTATION_CSS + `
 .ns-split:hover,.ns-split.dragging{opacity:1;background:var(--ns-primary,#2563eb)}
 .ns-agents{grid-column:3;grid-row:2;display:flex;flex-direction:column;gap:10px;border:1px solid var(--ns-border,#e2e2e2);border-radius:12px;padding:12px;background:var(--ns-panelbg,#fbfcfe);min-height:0;min-width:0;overflow:auto}
 :is(.ns-app,.ns-composed-app)[data-dev="true"] .ns-agents{display:none}
-.ns-agents h3{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ns-muted,#888)}
+.ns-agents h2{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ns-muted,#888)}
 .ns-status{font-size:13px;color:var(--ns-fg,#333);display:flex;align-items:center;gap:8px;min-height:20px}
 .ns-status[hidden]{display:none!important}
 .ns-status .ns-spin{width:12px;height:12px;border:2px solid var(--ns-primary,#2563eb);border-top-color:transparent;border-radius:50%;animation:ns-spin .8s linear infinite;display:none}
@@ -446,7 +446,9 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     </div>`;
   const agentsHtml = `
     <aside class="ns-agents">
-      <h3>Agents working for you</h3>
+      <!-- a11y (stage 41): h2, not h3 — this is the first heading inside #app,
+           after the page's h1, so h3 broke the sequential heading order -->
+      <h2>Agents working for you</h2>
       <div class="ns-status" id="ns-status" hidden><span class="ns-spin"></span><span id="ns-status-text">Ready when you are.</span></div>
       <div id="ns-anodes"></div>
     </aside>`;
@@ -505,7 +507,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       <div class="ns-app" data-dev="false">
         ${headerHtml}
         <main class="ns-main">${chatHtml}</main>
-        <div class="ns-split" id="ns-split" role="separator" aria-orientation="vertical" tabindex="0" title="Drag to resize the panels"></div>
+        <div class="ns-split" id="ns-split" role="separator" aria-orientation="vertical" aria-valuenow="34" tabindex="0" title="Drag to resize the panels"></div>
         ${agentsHtml}
         ${modalHtml}
         ${devHtml}
@@ -747,6 +749,9 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     const setRail = (px, persist) => {
       const v = clampRail(px);
       app.style.setProperty("--ns-railw", v + "px");
+      // a11y (stage 41): keep the splitter's ARIA value in sync with the rail
+      const pct = Math.round((v / (app.clientWidth || 1000)) * 100);
+      splitter.setAttribute("aria-valuenow", String(pct));
       if (persist) { try { store?.setItem(RAIL_KEY, String(v)); } catch {} }
       return v;
     };

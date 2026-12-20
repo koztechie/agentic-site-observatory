@@ -65,6 +65,10 @@ header .tagline { margin: 0; color: var(--muted); max-width: 640px; }
 .analyzer button[disabled] { opacity: .55; cursor: progress; }
 
 /* focus visibility (a11y) */
+/* Stage 41 (a11y): the runtime's muted-grey fallbacks (#888/#999) fail 4.5:1
+   on its light panels — one host-level override fixes every usage at once. */
+:root { --ns-muted: #595959; }
+
 :focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
 
 /* ---------- status tray ---------- */

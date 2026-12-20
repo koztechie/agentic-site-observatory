@@ -40,6 +40,9 @@
           <div class="bar"></div>
           <div class="bar"></div>
         </div>
+        <!-- stage 41: every state says what is happening and what to do next -->
+        <p class="state-hint">Fetching the site's agent files — this usually takes a few seconds.
+           The <strong>Analyze</strong> button unlocks when the run finishes.</p>
       </section>
 
       <!-- ERROR STATE -->
@@ -146,8 +149,12 @@
       // engine + trace are what stage 21 drives the auditor with
       attachRuntime(ret);
     }).catch((err) => {
+      // Stage 41: plain words + a next step for the visitor; the technical
+      // reason stays in the console for debugging.
       console.error("boot failed", err);
-      document.getElementById("app").textContent = "Assistant unavailable: " + err.message;
+      document.getElementById("app").textContent =
+        "The assistant could not start — reload the page to try again. " +
+        "The URL analysis, checks and report above work without it.";
     });
   </script>
 </body>

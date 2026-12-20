@@ -496,25 +496,25 @@ function errorFor(result) {
       return {
         title: "No agent files published",
         reason: `${result.target} — every known location answered 404`,
-        hint: "This site does not publish agent-manifest.json, so no conforming caller can discover its agents.",
+        hint: "This site does not publish agent-manifest.json, so no conforming caller can discover its agents. Try another URL — the spec repository's docs/agentic_websites.md lists sites that do publish.",
       };
     case "unreadable":
       return {
         title: "Files not readable from the browser",
         reason: `cross-origin read blocked or host unreachable (${last.url || result.target})`,
-        hint: "Reported as UNVERIFIED, not as a failure: the files may exist — this browser is simply not allowed to read them. No proxy is used by design.",
+        hint: "Reported as UNVERIFIED, not as a failure: the files may exist — this browser is simply not allowed to read them. No proxy is used by design. Check the address, or analyze a site that allows cross-origin reads.",
       };
     case "timeout":
       return {
         title: "Timed out",
         reason: `no response within 8 s (${last.url || result.target})`,
-        hint: "The host accepted the connection but never answered, or answers too slowly.",
+        hint: "The host accepted the connection but never answered, or answers too slowly. Wait a moment and press Analyze again.",
       };
     case "not-agent":
       return {
         title: "Not an agent site",
         reason: `${last.url || result.target} returned HTML/invalid JSON instead of a manifest`,
-        hint: `Preview: ${(last.preview || "").slice(0, 100)}`,
+        hint: `Preview: ${(last.preview || "").slice(0, 100)} — check the address: a normal website has no agent manifest.`,
       };
     default:
       return { title: "Unknown state", reason: String(result.state) };
