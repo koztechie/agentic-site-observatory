@@ -1,74 +1,94 @@
-# DEMO-SCRIPT — сценарій відео за таймкодами (етап 44; основний запис — PRODUCTION, 6.2)
+# DEMO-SCRIPT — demo video scenario with timecodes (stages 44 + 7.4)
 
-**Стан:** репетицію виконано 2026-12-20. Машинальна частина **виміряна: 3.0 s** (CDP-прогін
-усієї послідовності, 0 винятків); решта 115 s — мова й паузи на читання екрана.
-Бюджет: **≤ 1:55** ✓ (запас ~15 s на затори). **Production-гілки сценарію (аналіз, виклик,
-помилковий стан) перевірені окремо** — чек-листи 2.3 і 2.4 (2026-12-21), тож записуємо
-саме їх.
+**Status:** rehearsal done 2026-12-20; **production branches verified** 2026-12-21
+(checklists 2.3 / 2.4 / 6.4). **Target duration: 1:45–1:55** (hard cap 2:00 —
+Judges are not required to watch beyond two minutes).
 
-## Підготовка — ОСНОВНА (production; жодних серверів)
+**Language:** the recording is **in English** (official rule: all submission
+materials in English; practically better than translating). All speech lines below
+are English and word-counted at ≈2.5 words/s.
 
-1. Свіжий профіль браузера (інкогніто), вікно ≈1280 px.
-2. Відкрити **`https://koztechie.github.io/agentic-site-observatory/`** (дзеркало для
-   паузи/запасу: `https://agentic-site-observatory.netlify.app`).
-3. Перевірити на першому екрані: кнопка **«Try the partner site →»**, чип `no key`,
-   бейдж **MOCK LLM**.
+**Format:** screen recording of a real browser only — no mockups, no slides, no
+music, no third-party logos or branded bumpers, **own voice — never AI narration**.
 
-Це все — інтерфейс, аналіз і партнер працюють публічно, без ключів і акаунтів.
+## Preparation — MAIN (production; no servers)
 
-## Локальний fallback (якщо щось із публічного ляже — дерево в `DEMO-FALLBACKS.md`)
+1. Fresh browser profile (incognito), window ≈1280 px, player will be checked at
+   normal desktop size (text/statuses must stay readable full-screen).
+2. Open **`https://koztechie.github.io/agentic-site-observatory/`**
+   (spare for pauses: `https://agentic-site-observatory.netlify.app`).
+3. Check first screen: **«Try the partner site →»** button, `no key` chip,
+   **MOCK LLM** badge.
+
+That is all — interface, analysis and partner work publicly, no keys, no accounts.
+
+## Local fallback (if something public breaks — `docs/DEMO-FALLBACKS.md`)
 
 ```bash
-# обидва клони поруч (один раз): agentic-web + agentic-site-observatory
-# 1) наш сайт
+# both clones side by side (once): agentic-web + agentic-site-observatory
 cd agentic-site-observatory
 node ../agentic-web/skills/agentify-website/scripts/serve_site.mjs site --port 8099
-# 2) партнер для крос-сайт виклику (інший термінал)
+# partner (second terminal)
 cd ../agentic-web
 node skills/agentify-website/scripts/serve_site.mjs examples/guesthouse_agentified --port 8080
 ```
 
-Відкрити `http://localhost:8099/` — той самий UI; URL-и для локального варіанта —
-`DEMO-URL.md` §B. **У кадрі основного запису localhost НЕ потрапляє.**
+Open `http://localhost:8099/` — same UI; local URLs in `DEMO-URL.md` §B.
+**No localhost appears in the main recording.**
 
-## Таймкоди
+## Timecodes (target ≈1:52)
 
-| Час | Сегмент | Дії на екрані (production) | Мова (≈2.5 слова/с) |
+| Time | Segment | On screen (production) | Speech (English, ≈2.5 w/s) |
 |---|---|---|---|
-| **0:00–0:15** | Хук | Перший екран `https://koztechie.github.io/agentic-site-observatory/` (порожній стан + кнопка «Try the partner site →») | «Коли агент заходить на сайт, він бачить не вітрину, а файли: маніфест, мережу, можливості. Ось інструмент, який показує ці файли живими.» (~21 слово) |
-| **0:15–0:35** | Проблема | Курсор до поля URL / кнопки прикладу | «Сайти вже відкривають агентам можливості — але незрозуміло які, хто може їх викликати і за яких умов. А ще: конформанс — не довіра, згода — не безпека. Подивимося на живий приклад.» (~34 слова) |
-| **0:35–1:10** | **Живий аналіз (core loop — не скорочувати!)** | 1) Клік **«Try the partner site →»** (або встав `https://mp-guesthouse-partner.netlify.app/`) → звіт готовий за ~0.7 s: **12 checks · 12 passed**, 12 рядків `OBS-*`, **14 карток**, банер чесності, Export активний 2) Показати на потоці й підсумку 3) Картки: аргументи/власник/ефект 4) **Show failures** (відповідь миттєва) 5) Жест на **Download report (JSON)** | «Дванадцять перевірок у реальному часі — усі зелені: маніфест читається, мережа розв'язана, секретів немає. Кожна можливість — з аргументами, власником і ефектом; тут ефект не задекларовано, і ми це чесно показуємо. Показати відмови — із наслідком. Звіт експортується у JSON.» (~55 слів) |
-| **1:10–1:35** | **«А що як викликати?»** | 1) **Call the partner site →** → consent card (отримувач = `mp-guesthouse-partner.netlify.app`, payload, ефект, ключ) 2) Пауза на читання картки 3) **Call partner** → відповідь за ~1.4 s: сирий текст із вкладеним `{origin, network, agent}` | «А що як викликати інший сайт? Ось що саме відправиться: отримувач, точний payload, ефект — тільки читання — і політика ключа. Нічого не надіслано, поки я не натисну. Відповідь партнера — із вкладеним походженням: сайт, мережа, агент.» (~44 слова) |
-| **1:35–1:50** | Вплив (див. фолбек) | Тримати кадр із карткою результату | «Ось і весь вплив: кожен рядок — наслідок, кожна умова — до виклику, кожна згода — у звіті. Це не безпека — це факти, які можна перевірити.» (~27 слів) |
-| **1:50–1:55** | Що далі | Загальний вигляд сторінки | «Код, дописи й чекер — у посиланні під відео. Дякую!» (~9 слів) |
+| **0:00–0:12** | Hook | First screen of `gh.io` (empty state + «Try the partner site →») | «When an agent opens a website, it doesn't see a storefront — it sees files: a manifest, a network, capabilities. Here's an instrument that shows those files live.» (~27 w) |
+| **0:12–0:30** | Problem (caller-side need **by 0:20**) | Cursor to the URL field / example button | «Sites already expose capabilities to agents — but nobody can see which ones, who may call them, and under what conditions. Conformance isn't trust; consent isn't safety. You need the caller's view. Let's look at a live example.» (~40 w) |
+| **0:30–1:00** | **Live analysis + statuses** | 1) Click **«Try the partner site →»** → report streams in ~0.7 s: **12 checks · 12 passed** 2) Point at the summary line (**passed / failed / warned / unverified** categories) and a green **PASS** row: «if broken…» wording 3) Cards: **owner, arguments (`request: string (required)`), effect — none declared — conditions** 4) Gesture at **Download report (JSON)** | «One click — twelve checks stream live: twelve green. The summary splits every result — passed, failed, warned, unverified — and each row says what would break if it failed: PASS is green, FAIL red, WARN amber — like plain HTTP on localhost — UNVERIFIED grey: what files alone can't prove. These cards answer the integration question: who owns the tool, its arguments, its effect — undeclared here, honestly — and the conditions to call it.» (~66 w) |
+| **1:00–1:08** | **FAIL / UNVERIFIED example** | Paste `https://koztechie.github.io/nonexistent-xyz/` → **«No agent files published»**: red **FAIL** rows + **UNVERIFIED** | «Same page, an address without agent files: FAIL and UNVERIFIED — shown honestly, not hidden.» (~17 w) |
+| **1:08–1:32** | **Consent-gated call** | Back to the partner report → **«Call the partner site →»** → consent card (recipient, exact payload, effect, key routing) → pause → **Call partner** → raw answer with provenance `{origin, network, agent}` | «Now: what happens when you call it? The consent card shows the exact recipient, payload, effect and key routing — nothing is sent until I press Call. The answer is raw, with its provenance — site, network, agent. The model here is a deterministic mock — but the partner's network really loaded and ran in this browser.» (~58 w) |
+| **1:32–1:45** | Impact (cut to one phrase if needed) | Hold on the result card | «Every row is a consequence, every condition sits before the call, every consent is logged in the report. This is not a safety verdict — it's facts you can verify.» (~28 w) |
+| **1:45–1:52** | Close | Wide view of the page | «The report format is open — take it and reuse it. Code, docs and the checker are in the description. Thanks!» (~18 w) |
 
-**Баланс:** мова ≈ 190 слів ≈ 78 s · машина = 3 s · паузи/читання екрана ≈ 34 s → **≈ 115 s = 1:55** ✓.
-Числа таймінгів — із репетиції (локально); production-гілки виміряно тим самим CDP-прогоном
-(аналіз ~0.7 s, виклик ~1.4 s — чек-лист 2.4), розбіжність у межах секунди.
+**Balance:** speech ≈246 w ≈99 s + machine ≈3 s (measured) + pauses ≈10 s →
+**≈112 s = 1:52** ✓ (inside 1:45–1:55, margin to 2:00).
+Machine timings measured by CDP rehearsal: analysis **686 ms**, consent **190 ms**,
+call → answer **1354 ms** (local) / ~0.7 s & ~1.4 s on production (checklist 2.4);
+production branches of every step verified 2026-12-21.
 
-## Що вирізано, щоб влізти (етап 44; уточнено 6.2)
+## What is cut (and why)
 
-- **Помилковий стан P4** (несамостійний URL на проді) — прибрано з відео; залишається у
-  writeup (етап 51) і в `DEMO-URL.md` §A.
-- **Локальні URL 1/2/3** — не використовуються в основному записі (лише fallback).
-- **Чат/асистент** у кадрі не чіпається — не встигне і не є предметом хука.
-- Клік Export — лише жест (секунда), без очікування діалогу збереження.
+- **Capability deep-dive, chat, settings panel, mirror walkthrough** — secondary
+  screens; the **core loop (0:30–1:32) is never cut** for them.
+- `URL 2/URL 3` local entries — not part of the main recording (fallback only).
+- Export is a one-second gesture, no save-dialog waiting.
 
-## Фолбеки (з плану)
+## Fallbacks (from the plan)
 
-- **Не влазить →** скоротити сегмент «вплив» (1:35–1:50) до одної фрази:
-  «Це факти, а не обіцянки безпеки.» — і віддати 10 s core loop'у.
-- **Ніколи не скорочувати живий core loop** (0:35–1:35) — він і є цінність.
-- Якщо публічний недоступний → локальний fallback вище + `docs/DEMO-FALLBACKS.md`
-  (запис у безключовому режимі — основний, етап 39).
+- Running long → cut **Impact** to one phrase: «Facts, not safety promises.» —
+  and give the time back to the core loop.
+- Never cut the core loop.
+- Public broken → local fallback above + `docs/DEMO-FALLBACKS.md`
+  (keyless mode stays the primary recording mode — stage 39).
 
-## Перевірки репетиції
+## Recording & upload checklist (stages 46+ — participant actions)
 
-- **Production (2026-12-21):** аналіз партнера 12/12 + 14 карток ✓ · consent → виклик →
-  provenance ✓ (чек-лист 2.4, обидва прод-оріджини) · помилковий стан ✓ (чек-лист 2.3) ·
-  кнопка/чип/бейдж на місці ✓.
-- **Локально (2026-12-20, CDP, свіжий профіль):** завантаження → DOM 291 ms → чат 693 ms →
-  Analyze → звіт **686 ms** (12 checks, 8 карток) → Show failures **26 ms** → consent
-  **190 ms** (усі 4 поля) → Call → відповідь **1354 ms** (388 символів,
-  `consentLog [allowed, completed]`) · **разом 2996 ms, винятків 0**.
-- `npm test` (**9 фікстур**) перед кожним записом; послідовність кадрів = цей документ.
+1. **Own voice, English** — no AI-generated narration (official rule).
+2. No music, third-party logos, branded bumpers, copyrighted material.
+3. Browser screen only — no slides/mockups.
+4. Watch the raw recording once at normal desktop player size: cursor, text and
+   statuses must stay readable full-screen (1280 px source).
+5. Render **< 2:00** (target 1:45–1:55), upload to YouTube as **Public**
+   (not Unlisted/Private), open the URL **logged out** to confirm access.
+6. Paste the YouTube URL into the Devpost submission form; re-watch the
+   **uploaded** video end-to-end (not just the local file).
+7. Materials in English (this script, writeup, screenshots).
+
+## Verification so far
+
+- **Production:** analysis 12/12 + 14 cards ✓ · FAIL/UNVERIFIED example ✓
+  (checklist 2.3, P4) · consent → call → provenance ✓ (2.4, both prod origins) ·
+  first screen (button/chip/badge) ✓ (6.1 screenshot).
+- **Local rehearsal (CDP, fresh profile):** loading → DOM 291 ms → chat 693 ms →
+  Analyze → report **686 ms** → Show failures **26 ms** → consent **190 ms**
+  (all 4 fields) → Call → answer **1354 ms** (388 chars,
+  `consentLog [allowed, completed]`) — **total 2996 ms, 0 exceptions**.
+- `npm test` (**9 fixtures**) before every take; sequence of frames = this document.
