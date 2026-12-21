@@ -248,6 +248,142 @@ try {
   }
 }
 
+// --- stage 3.1: untrusted report import — validation, allowlists, safe render ---
+{
+  const importProblems = [];
+  const { parseReport, serializeReport, MAX_IMPORT_BYTES } = await import("../site/report.js");
+  const { renderCards, renderRow, effectClass, initUi } = await import("../site/ui.js");
+
+  // A valid report in buildReport()'s exact key order (guards round-trip bytes).
+  const good = {
+    schemaVersion: "1.0",
+    url: "https://example.com/",
+    timestamp: "2026-12-21T00:00:00.000Z",
+    specCommit: "b33d11b",
+    checks: [{ code: "S1", id: "site.https", status: "pass", consequence: "c", detail: "d", ms: 5 }],
+    capabilities: [],
+    meta: { checker: "observatory-file-checks", checkerVersion: "1.0.0", durationMs: 5, filesFetched: [], notice: "n" },
+  };
+  const goodText = JSON.stringify(good, null, 2) + "\n";
+
+  const mustThrow = (name, text, re) => {
+    try { parseReport(text); importProblems.push(`${name}: accepted, expected rejection`); }
+    catch (e) { if (!re.test(e.message)) importProblems.push(`${name}: wrong message: ${e.message}`); }
+  };
+
+  // valid parses and round-trips byte-exactly (normalization keeps field order)
+  try {
+    if (serializeReport(parseReport(goodText)) !== goodText) {
+      importProblems.push("valid report did not round-trip byte-exactly");
+    }
+  } catch (e) { importProblems.push(`valid report rejected: ${e.message}`); }
+
+  // negatives: schemaVersion, statuses, structure, size, field types
+  mustThrow("unknown schemaVersion", JSON.stringify({ ...good, schemaVersion: "9.9" }), /unsupported schemaVersion/);
+  mustThrow("status as markup", JSON.stringify({ ...good, checks: [{ ...good.checks[0], status: 'pass"><img src=x onerror=alert(1)>' }] }), /unsupported status/);
+  mustThrow("unknown status", JSON.stringify({ ...good, checks: [{ ...good.checks[0], status: "hacked" }] }), /unsupported status/);
+  mustThrow("checks not array", JSON.stringify({ ...good, checks: "nope" }), /checks\[\]/);
+  mustThrow("capabilities not array", JSON.stringify({ ...good, capabilities: {} }), /capabilities\[\]/);
+  mustThrow("missing notice", JSON.stringify({ ...good, meta: { ...good.meta, notice: undefined } }), /notice/);
+  mustThrow("capability tool not string", JSON.stringify({ ...good, capabilities: [{ agent: "a", tool: 123, kind: "k", description: "d", argsSummary: "s" }] }), /tool/);
+  mustThrow("effect.cls too long", JSON.stringify({ ...good, capabilities: [{ agent: "a", tool: "t", kind: "k", description: "d", argsSummary: "s", effect: { text: "t", cls: "x".repeat(65) } }] }), /effect\.cls/);
+  mustThrow("oversized payload", "x".repeat(MAX_IMPORT_BYTES + 1), /too large/);
+  mustThrow("checks over limit", JSON.stringify({ ...good, checks: Array.from({ length: 501 }, (_, i) => ({ code: "S1", id: "i" + i, status: "pass", consequence: "c", detail: null, ms: 1 })) }), /too long/);
+
+  // effect class allowlist
+  if (effectClass('eff-read" onmouseover="alert(1)') !== "eff-unknown") {
+    importProblems.push("effectClass passed an evil class through");
+  }
+  if (effectClass("eff-read") !== "eff-read" || effectClass(undefined) !== "eff-unknown") {
+    importProblems.push("effectClass broken for known/absent classes");
+  }
+
+  // D) render safety: a minimal DOM recorder — prove the payload never
+  //    becomes markup, elements, attributes or event handlers.
+  const registry = [];
+  const makeEl = (tag = "div") => {
+    const el = {
+      tagName: tag.toUpperCase(), nodeType: 1, children: [], attrs: {},
+      className: "", dataset: {}, title: "", hidden: false, disabled: false,
+      _text: "", _htmlSet: false,
+      classList: { add: (...c) => { el.className = (el.className + " " + c.join(" ")).trim(); } },
+      appendChild(c) { el.children.push(c); return c; },
+      replaceChildren(...c) { el.children = c; },
+      addEventListener() { el._listenerCount = (el._listenerCount || 0) + 1; },
+      querySelector() { return makeEl("button"); },
+      setAttribute(k, v) { el.attrs[k] = String(v); },
+      getAttribute(k) { return el.attrs[k]; },
+      scrollIntoView() {},
+      focus() {},
+      get textContent() { return el._text; },
+      set textContent(v) { el._text = String(v); el.children = []; },
+      set innerHTML(v) { el._htmlSet = true; el._html = v; }, // recorded, never parsed
+      get innerHTML() { return el._html; },
+    };
+    registry.push(el);
+    return el;
+  };
+  const byId = new Map();
+  const savedDoc = globalThis.document;
+  const savedWin = globalThis.window;
+  globalThis.document = {
+    createElement: makeEl,
+    createTextNode: (t) => ({ nodeType: 3, textContent: String(t) }),
+    getElementById(id) { if (!byId.has(id)) byId.set(id, makeEl("div")); return byId.get(id); },
+  };
+  globalThis.window = { addEventListener() {} };
+  try {
+    initUi();
+    const evil = '<img src=x onerror="window.pwned=1">';
+    renderCards([{
+      agent: evil, tool: "<script>window.pwned=1</script>",
+      kind: '"><svg onload=alert(1)>', description: "</script><script>window.pwned=1</script>",
+      arguments: null, argsSummary: "s",
+      effect: { text: "read", cls: 'eff-read" onmouseover="window.pwned=1' },
+      conditions: "c", source: "s",
+    }]);
+    renderRow({ code: "S1", id: "x", status: 'hacked"><img src=x onerror=alert(1)>',
+      consequence: evil, detail: "</script>", ms: 1 }, undefined);
+
+    const TAG_ALLOW = new Set(["DIV", "SPAN", "ARTICLE", "STRONG", "BUTTON", "LI", "SECTION", "FORM", "INPUT", "BUTTON", "P", "H2"]);
+    for (const el of registry) {
+      if (el._htmlSet) importProblems.push(`innerHTML assigned on <${el.tagName}> — payload became markup`);
+      if (!TAG_ALLOW.has(el.tagName)) importProblems.push(`unexpected element created: <${el.tagName}>`);
+      for (const k of Object.keys(el)) {
+        if (/^on/i.test(k)) importProblems.push(`event-handler property set: ${k}`);
+      }
+      for (const k of Object.keys(el.attrs)) {
+        if (/^on/i.test(k)) importProblems.push(`event-handler attribute set: ${k}`);
+      }
+      if (/\beff-(read|write|irr|unknown)\b/.test(el.className || "") && !/^cap-eff eff-(read|write|irr|unknown)$/.test(el.className)) {
+        importProblems.push(`effect class not allowlisted: ${el.className}`);
+      }
+    }
+    const allText = registry.map((e) => e._text).join("\n");
+    if (!allText.includes("window.pwned=1")) {
+      importProblems.push("payload missing from text — renderer dropped data");
+    }
+    const badTags = registry.filter((e) => ["IMG", "SCRIPT", "SVG", "IFRAME"].includes(e.tagName));
+    if (badTags.length) importProblems.push(`payload created elements: ${badTags.map((e) => e.tagName)}`);
+    const badge = registry.find((e) => e.className === "c-badge");
+    if (!badge || badge.textContent !== "UNVERIFIED") {
+      importProblems.push(`raw status leaked into badge: ${badge && badge.textContent}`);
+    }
+  } finally {
+    globalThis.document = savedDoc;
+    globalThis.window = savedWin;
+  }
+
+  if (importProblems.length) {
+    failed += 1;
+    console.log("FAIL  safe report import");
+    for (const pr of importProblems) console.log(`      ${pr}`);
+  } else {
+    console.log("ok    safe report import — schema/status/size/type validation, byte-exact round-trip, effect-class allowlist, render uses no innerHTML/handlers (payload stays inert text)");
+  }
+}
+
+
 if (failed) {
   if (BREAK) console.log("\nOK: breakage detected — suite exits 1 as required");
   else console.log(`\n${failed} fixture(s) failed`);

@@ -69,22 +69,156 @@ export function reportForCompare(report) {
   };
 }
 
-/** Parse + validate an imported report. Throws with a clear message. */
+/**
+ * Imported reports are UNTRUSTED input (stage 3.1): full structural
+ * validation + normalization — the result is a fresh object containing only
+ * known fields, in buildReport()'s key order (byte-exact round-trip).
+ */
+export const SUPPORTED_SCHEMA_VERSIONS = [SCHEMA_VERSION];
+export const MAX_IMPORT_BYTES = 1_000_000; // 1 MB, checked before parsing
+const MAX_CHECKS = 500;
+const MAX_CAPS = 300;
+const MAX_STR = 8000;
+const MAX_URL = 4096;
+const MAX_FILES = 300;
+const CHECK_STATUSES = new Set(["pass", "fail", "warn", "unverified"]);
+const CODE_RE = /^[A-Za-z][A-Za-z0-9]{0,7}$/;
+
+function str(v, field, { max = MAX_STR, fallback } = {}) {
+  if (v == null && fallback !== undefined) return fallback;
+  if (typeof v !== "string") throw new Error(`${field}: expected a string`);
+  if (v.length > max) throw new Error(`${field}: longer than ${max} characters`);
+  return v;
+}
+function nullableStr(v, field) {
+  if (v == null) return null;
+  return str(v, field);
+}
+function numOrNull(v, field, { max = 600000 } = {}) {
+  if (v == null) return null;
+  if (typeof v !== "number" || !Number.isFinite(v) || v < 0 || v > max) {
+    throw new Error(`${field}: expected a number between 0 and ${max}`);
+  }
+  return v;
+}
+
+function normalizeCheck(c, i) {
+  if (!c || typeof c !== "object" || Array.isArray(c)) {
+    throw new Error(`checks[${i}]: expected an object`);
+  }
+  const code = str(c.code, `checks[${i}].code`);
+  if (!CODE_RE.test(code)) throw new Error(`checks[${i}].code: unexpected format`);
+  if (typeof c.status !== "string" || !CHECK_STATUSES.has(c.status)) {
+    throw new Error(`checks[${i}].status: unsupported status ${JSON.stringify(c.status)} — allowed: pass, fail, warn, unverified`);
+  }
+  return {
+    code,
+    id: str(c.id, `checks[${i}].id`),
+    status: c.status,
+    consequence: str(c.consequence, `checks[${i}].consequence`),
+    detail: nullableStr(c.detail, `checks[${i}].detail`),
+    ms: numOrNull(c.ms, `checks[${i}].ms`),
+  };
+}
+
+function normalizeCapability(c, i) {
+  if (!c || typeof c !== "object" || Array.isArray(c)) {
+    throw new Error(`capabilities[${i}]: expected an object`);
+  }
+  let effect;
+  if (c.effect == null) {
+    effect = { text: "effect not declared", cls: "eff-unknown" };
+  } else {
+    if (typeof c.effect !== "object" || Array.isArray(c.effect)) {
+      throw new Error(`capabilities[${i}].effect: expected an object`);
+    }
+    effect = {
+      text: str(c.effect.text, `capabilities[${i}].effect.text`, { fallback: "effect not declared" }),
+      // cls stays a plain bounded string; the renderer maps it through a
+      // local allowlist (site/ui.js effectClass) — never used raw in HTML.
+      cls: str(c.effect.cls, `capabilities[${i}].effect.cls`, { max: 64, fallback: "eff-unknown" }),
+    };
+  }
+  const args = c.arguments;
+  if (args != null && (typeof args !== "object" || Array.isArray(args))) {
+    throw new Error(`capabilities[${i}].arguments: expected an object or null`);
+  }
+  return {
+    agent: str(c.agent, `capabilities[${i}].agent`),
+    tool: str(c.tool, `capabilities[${i}].tool`),
+    kind: str(c.kind, `capabilities[${i}].kind`),
+    description: str(c.description, `capabilities[${i}].description`),
+    arguments: args,
+    argsSummary: str(c.argsSummary, `capabilities[${i}].argsSummary`),
+    effect,
+    conditions: nullableStr(c.conditions, `capabilities[${i}].conditions`),
+    source: str(c.source, `capabilities[${i}].source`, { fallback: "" }),
+  };
+}
+
+function normalizeFile(f, i) {
+  if (!f || typeof f !== "object" || Array.isArray(f)) {
+    throw new Error(`meta.filesFetched[${i}]: expected an object`);
+  }
+  return {
+    path: str(f.path, `meta.filesFetched[${i}].path`, { max: 2048 }),
+    kind: str(f.kind, `meta.filesFetched[${i}].kind`, { max: 64, fallback: "" }),
+    status: numOrNull(f.status, `meta.filesFetched[${i}].status`, { max: 599 }),
+    ms: numOrNull(f.ms, `meta.filesFetched[${i}].ms`),
+  };
+}
+
 export function parseReport(text) {
+  if (typeof text !== "string") throw new Error("report must be text");
+  if (text.length > MAX_IMPORT_BYTES) {
+    throw new Error(`report too large (${text.length} chars, limit ${MAX_IMPORT_BYTES}) — export from this page produces much smaller files`);
+  }
   let data;
   try {
     data = JSON.parse(text);
   } catch (err) {
     throw new Error(`not valid JSON: ${err.message}`);
   }
-  if (!data || typeof data !== "object") throw new Error("not a report object");
-  if (typeof data.schemaVersion !== "string") throw new Error("missing schemaVersion");
-  if (!Array.isArray(data.checks)) throw new Error("missing checks[]");
-  for (const c of data.checks) {
-    if (!c || typeof c.code !== "string" || typeof c.status !== "string") {
-      throw new Error("checks[] entries need code and status strings");
-    }
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new Error("not a report object");
   }
-  if (!data.meta || typeof data.meta.notice !== "string") throw new Error("missing meta.notice (honesty scope)");
-  return data;
+  if (typeof data.schemaVersion !== "string") throw new Error("missing schemaVersion");
+  if (!SUPPORTED_SCHEMA_VERSIONS.includes(data.schemaVersion)) {
+    throw new Error(
+      `unsupported schemaVersion ${JSON.stringify(data.schemaVersion)} — this build reads: ${SUPPORTED_SCHEMA_VERSIONS.join(", ")}; re-export the report from a matching Observatory version`,
+    );
+  }
+  if (!Array.isArray(data.checks)) throw new Error("missing checks[]");
+  if (data.checks.length > MAX_CHECKS) {
+    throw new Error(`checks[] too long (${data.checks.length}, limit ${MAX_CHECKS})`);
+  }
+  if (!Array.isArray(data.capabilities)) throw new Error("missing capabilities[]");
+  if (data.capabilities.length > MAX_CAPS) {
+    throw new Error(`capabilities[] too long (${data.capabilities.length}, limit ${MAX_CAPS})`);
+  }
+  if (!data.meta || typeof data.meta !== "object" || Array.isArray(data.meta)) {
+    throw new Error("missing meta object");
+  }
+  if (typeof data.meta.notice !== "string") throw new Error("missing meta.notice (honesty scope)");
+  const filesFetched = Array.isArray(data.meta.filesFetched) ? data.meta.filesFetched : [];
+  if (filesFetched.length > MAX_FILES) {
+    throw new Error(`meta.filesFetched too long (${filesFetched.length}, limit ${MAX_FILES})`);
+  }
+
+  // Normalized rebuild: only known fields, buildReport()'s key order.
+  return {
+    schemaVersion: data.schemaVersion,
+    url: str(data.url, "url", { max: MAX_URL, fallback: "" }),
+    timestamp: str(data.timestamp, "timestamp", { max: 64, fallback: "" }),
+    specCommit: str(data.specCommit, "specCommit", { max: 64, fallback: "" }),
+    checks: data.checks.map(normalizeCheck),
+    capabilities: data.capabilities.map(normalizeCapability),
+    meta: {
+      checker: str(data.meta.checker, "meta.checker", { max: 128, fallback: "" }),
+      checkerVersion: str(data.meta.checkerVersion, "meta.checkerVersion", { max: 32, fallback: "" }),
+      durationMs: numOrNull(data.meta.durationMs, "meta.durationMs"),
+      filesFetched: filesFetched.map(normalizeFile),
+      notice: data.meta.notice,
+    },
+  };
 }

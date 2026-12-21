@@ -9,7 +9,7 @@
 // path keeps the product working (documented fallback).
 
 import { runChecks } from "./checks.js";
-import { buildReport, serializeReport, parseReport } from "./report.js";
+import { buildReport, serializeReport, parseReport, MAX_IMPORT_BYTES } from "./report.js";
 import { extractReverse } from "./capabilities.js";
 import { askPartner, PARTNER } from "./peer.js";
 import { getSelectedByokProfile } from "./runtime/byok.js";
@@ -187,32 +187,40 @@ function onSubmit(event) {
 
 const BADGE = { pass: "PASS", fail: "FAIL", warn: "WARN", unverified: "UNVERIFIED" };
 
-function escapeHtml(s) {
-  return String(s ?? "").replace(/[&<>"']/g, (ch) =>
-    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+/** Stage 3.1: effect classes come from a LOCAL allowlist — imported data
+ *  never supplies a CSS class verbatim. */
+export const EFFECT_CLASS_ALLOW = new Set(["eff-read", "eff-write", "eff-irr", "eff-unknown"]);
+export function effectClass(cls) {
+  return EFFECT_CLASS_ALLOW.has(cls) ? cls : "eff-unknown";
 }
 
-function renderRow(check, prevStatus) {
+/** Render one check row with DOM nodes + textContent only (no innerHTML with
+ *  data — imported reports are untrusted). Exported for the safety tests. */
+export function renderRow(check, prevStatus) {
   const row = document.createElement("div");
   row.className = "check-row";
   row.dataset.status = check.status;
-  const delta = prevStatus && prevStatus !== check.status
-    ? `<span class="c-delta" title="previous run: ${prevStatus}">${prevStatus} → ${check.status}</span>`
-    : "";
-  // Stage 42: the consequence text is written as a failure statement. On a
-  // PASS/UNVERIFIED row it must read as conditional, or "PASS + you cannot
-  // discover this site's agents" looks like a contradiction to a first-time
-  // reader. The data itself stays untouched — only the rendering is qualified.
+  const add = (cls, text) => {
+    const s = document.createElement("span");
+    s.className = cls;
+    s.textContent = text;
+    row.appendChild(s);
+    return s;
+  };
+  add("c-code", String(check.code ?? ""));
+  // never echo a raw status as the badge label
+  add("c-badge", BADGE[check.status] || BADGE.unverified);
+  if (prevStatus && prevStatus !== check.status) {
+    const delta = add("c-delta", `${prevStatus} → ${check.status}`);
+    delta.title = `previous run: ${prevStatus}`;
+  }
+  add("c-ms", `${check.ms ?? 0} ms`);
+  // Stage 42: a PASS/UNVERIFIED row reads conditionally, not as a failure.
   const cons = (check.status === "pass" || check.status === "unverified")
     ? `If broken: ${check.consequence}`
     : check.consequence;
-  row.innerHTML =
-    `<span class="c-code">${escapeHtml(check.code)}</span>` +
-    `<span class="c-badge">${BADGE[check.status] || check.status}</span>` +
-    delta +
-    `<span class="c-ms">${check.ms ?? 0} ms</span>` +
-    `<span class="c-cons">${escapeHtml(cons)}</span>` +
-    (check.detail ? `<span class="c-detail">${escapeHtml(check.detail)}</span>` : "");
+  add("c-cons", cons);
+  if (check.detail) add("c-detail", check.detail);
   els.rows.appendChild(row);
 }
 
@@ -227,7 +235,7 @@ function beginRun(urlKey) {
   const prevRun = lastRuns.get(urlKey);
   const rev = document.getElementById("reverse");
   if (rev) rev.hidden = true; // no stale reverse info while re-running
-  if (els.qaBlock) { els.qaBlock.hidden = true; els.qaLog.innerHTML = ""; }
+  if (els.qaBlock) { els.qaBlock.hidden = true; els.qaLog.replaceChildren(); }
   pending = {
     started: false,
     counts: { pass: 0, fail: 0, warn: 0, unverified: 0 },
@@ -239,7 +247,7 @@ function onStreamCheck(c) {
   if (!pending) return;
   if (!pending.started) {
     pending.started = true;
-    els.rows.innerHTML = "";
+    els.rows.replaceChildren();
     setState("stream", { message: "Streaming checks…" });
   }
   pending.counts[c.status] = (pending.counts[c.status] || 0) + 1;
@@ -470,35 +478,68 @@ export function renderReverse(site) {
     section.hidden = true;
     return;
   }
-  list.innerHTML = data.items
-    .map((i) => `<li><span class="rev-kind">${escapeHtml(i.kind)}</span>${escapeHtml(i.text)}</li>`)
-    .join("");
+  // Stage 3.1: DOM nodes + textContent — manifest data never becomes markup.
+  list.replaceChildren(
+    ...data.items.map((i) => {
+      const li = document.createElement("li");
+      const kind = document.createElement("span");
+      kind.className = "rev-kind";
+      kind.textContent = String(i.kind ?? "");
+      li.appendChild(kind);
+      li.appendChild(document.createTextNode(String(i.text ?? "")));
+      return li;
+    }),
+  );
   section.hidden = false;
 }
 
-/** Stage 24: render capability cards (SCHEMA §3) under the report. */
+/** Stage 24: render capability cards (SCHEMA §3) under the report.
+ *  Stage 3.1: built with DOM nodes + textContent only; the effect class is
+ *  mapped through the local allowlist, never taken from the data. */
 export function renderCards(caps) {
   const grid = document.getElementById("card-grid");
   if (!grid) return;
-  grid.innerHTML = "";
+  grid.replaceChildren();
+  const el = (cls, text) => {
+    const n = document.createElement("div");
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
   for (const c of caps) {
     const card = document.createElement("article");
     card.className = "cap-card";
+
+    const head = el("cap-head");
+    const tool = document.createElement("span");
+    tool.className = "cap-tool";
+    tool.textContent = String(c.tool ?? "");
     const eff = c.effect || { text: "effect not declared", cls: "eff-unknown" };
-    card.innerHTML =
-      `<div class="cap-head"><span class="cap-tool">${escapeHtml(c.tool)}</span>` +
-      `<span class="cap-eff ${eff.cls}">${escapeHtml(eff.text)}</span></div>` +
-      `<div class="cap-kind">${escapeHtml(c.kind || "")} · owner: <strong>${escapeHtml(c.agent)}</strong></div>` +
-      `<div class="cap-desc">${escapeHtml(c.description || "")}</div>` +
-      `<div class="cap-args">${escapeHtml(c.argsSummary || "arguments not described in the published files")}</div>` +
-      (c.conditions ? `<div class="cap-cond">${escapeHtml(c.conditions)}</div>` : "");
-    if (c.kind === "partner network" && /^https?:\/\//.test(c.tool)) {
-      const act = document.createElement("div");
-      act.className = "cap-actions";
+    const effSpan = document.createElement("span");
+    effSpan.className = "cap-eff";
+    effSpan.classList.add(effectClass(eff.cls));
+    effSpan.textContent = String(eff.text ?? "");
+    head.appendChild(tool);
+    head.appendChild(effSpan);
+
+    const kindLine = el("cap-kind");
+    kindLine.textContent = `${c.kind ?? ""} · owner: `;
+    const owner = document.createElement("strong");
+    owner.textContent = String(c.agent ?? "");
+    kindLine.appendChild(owner);
+
+    card.appendChild(head);
+    card.appendChild(kindLine);
+    card.appendChild(el("cap-desc", c.description || ""));
+    card.appendChild(el("cap-args", c.argsSummary || "arguments not described in the published files"));
+    if (c.conditions) card.appendChild(el("cap-cond", c.conditions));
+
+    if (c.kind === "partner network" && /^https?:\/\//.test(String(c.tool))) {
+      const act = el("cap-actions");
       const callBtn = document.createElement("button");
       callBtn.type = "button";
       callBtn.className = "btn-mini";
-      callBtn.dataset.callUrl = c.tool;
+      callBtn.dataset.callUrl = String(c.tool);   // dataset: property, not markup
       callBtn.dataset.callLabel = String(c.description || "Partner site").split("—")[0].trim().slice(0, 60);
       callBtn.textContent = "Call this partner";
       act.appendChild(callBtn);
@@ -560,6 +601,18 @@ function onDownload() {
 async function onImport(event) {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
+  // Stage 3.1: refuse oversized files before even reading them; a failed
+  // import must leave the current report untouched (catch below).
+  if (file.size > MAX_IMPORT_BYTES) {
+    setState("error", {
+      title: "File too large",
+      reason: `${file.name} is ${file.size} bytes — the limit is ${MAX_IMPORT_BYTES} bytes`,
+      hint: "Export a report from this page (Download report) and import that file.",
+      keepStream: true,
+    });
+    event.target.value = "";
+    return;
+  }
   try {
     const report = parseReport(await file.text());
     renderReport(report);
@@ -618,7 +671,7 @@ function renderReport(report) {
   els.empty.hidden = true;
   els.loading.hidden = true;
   els.error.hidden = true;
-  els.rows.innerHTML = "";
+  els.rows.replaceChildren();
   const counts = { pass: 0, fail: 0, warn: 0, unverified: 0 };
   for (const c of report.checks) {
     counts[c.status] = (counts[c.status] || 0) + 1;
@@ -630,6 +683,6 @@ function renderReport(report) {
   els.cards.hidden = caps.length === 0;
   const rev = document.getElementById("reverse");
   if (rev) rev.hidden = true; // an imported report carries no manifest for reverse info
-  if (els.qaBlock) { els.qaLog.innerHTML = ""; els.qaBlock.hidden = false; }
+  if (els.qaBlock) { els.qaLog.replaceChildren(); els.qaBlock.hidden = false; }
   setStatus(`Loaded report for ${report.url} (generated ${report.timestamp}).`, "ok");
 }
