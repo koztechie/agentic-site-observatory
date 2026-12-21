@@ -4,7 +4,7 @@
 
 import { extractCapabilities } from "./capabilities.js";
 
-export const SCHEMA_VERSION = "1.0";
+export const SCHEMA_VERSION = "1.1";
 // Keep in sync with docs/SPEC-COMMIT.txt
 export const SPEC_COMMIT = "b33d11b22326668f030ab7496083980b0b6fc5db";
 export const CHECKER = { id: "observatory-file-checks", version: "1.0.0" };
@@ -22,6 +22,8 @@ export function buildReport(result, targetUrl) {
     checks: result.checks.map((c) => ({
       code: c.code,
       id: c.id,
+      sourceRuleId: c.sourceRuleId ?? null,
+      sourceSection: c.sourceSection ?? null,
       status: c.status,
       consequence: c.consequence,
       detail: c.detail,
@@ -74,7 +76,7 @@ export function reportForCompare(report) {
  * validation + normalization — the result is a fresh object containing only
  * known fields, in buildReport()'s key order (byte-exact round-trip).
  */
-export const SUPPORTED_SCHEMA_VERSIONS = [SCHEMA_VERSION];
+export const SUPPORTED_SCHEMA_VERSIONS = ["1.0", SCHEMA_VERSION]; // 1.0 = pre-sourceRuleId exports stay readable
 export const MAX_IMPORT_BYTES = 1_000_000; // 1 MB, checked before parsing
 const MAX_CHECKS = 500;
 const MAX_CAPS = 300;
@@ -82,7 +84,7 @@ const MAX_STR = 8000;
 const MAX_URL = 4096;
 const MAX_FILES = 300;
 const CHECK_STATUSES = new Set(["pass", "fail", "warn", "unverified"]);
-const CODE_RE = /^[A-Za-z][A-Za-z0-9]{0,7}$/;
+const CODE_RE = /^(OBS-)?[A-Za-z][A-Za-z0-9]{0,9}$/; // OBS-* (1.1) + bare codes from old 1.0 exports
 
 function str(v, field, { max = MAX_STR, fallback } = {}) {
   if (v == null && fallback !== undefined) return fallback;
@@ -114,6 +116,10 @@ function normalizeCheck(c, i) {
   return {
     code,
     id: str(c.id, `checks[${i}].id`),
+    // stage 3.2: link to the official rule; null = no official counterpart,
+    // and null for old (1.0) imports that predate these fields
+    sourceRuleId: nullableStr(c.sourceRuleId, `checks[${i}].sourceRuleId`),
+    sourceSection: nullableStr(c.sourceSection, `checks[${i}].sourceSection`),
     status: c.status,
     consequence: str(c.consequence, `checks[${i}].consequence`),
     detail: nullableStr(c.detail, `checks[${i}].detail`),

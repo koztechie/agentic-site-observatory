@@ -7,9 +7,9 @@
 
 | # | URL | Очікуваний результат (перевірено) | Роль у демо |
 |---|---|---|---|
-| 1 | `http://localhost:8083/` — приклад pizza зі spec-репо | `Manifest found. 12 checks · 9 passed · 0 failed · 1 warned (S1 loopback) · 2 unverified (B1/R1)` · 12 рядків · **8 карток** (аргументи `request: string (required)`, ефекти `not declared` — чесно) · reverse: 2 · кнопки та експорт активні | **Головний «успіх»** для відео: приклад чужого сайту |
+| 1 | `http://localhost:8083/` — приклад pizza зі spec-репо | `Manifest found. 12 checks · 9 passed · 0 failed · 1 warned (OBS-S1 loopback) · 2 unverified (OBS-B1/OBS-R1)` · 12 рядків · **8 карток** (аргументи `request: string (required)`, ефекти `not declared` — чесно) · reverse: 2 · кнопки та експорт активні | **Головний «успіх»** для відео: приклад чужого сайту |
 | 2 | `http://localhost:8099/` — наш Agentic Site Observatory | `12 checks · 10 passed · 0 failed · 1 warned · 1 unverified (M2 same-origin)` · **6 карток**, 3 із задекларованим `read` · reverse: 2 | Другий надійний URL: показ власного сайту |
-| 3 | `http://localhost:8096/` — звичайний неагентний сайт | Помилковий стан: **`No agent files published`** (M1 fail, R1 fail, 9 unverified) · картки/кнопки/експорт сховані — саме так і має бути | **Приклад помилки**: цінний саме невдалею (не ховати!) |
+| 3 | `http://localhost:8096/` — звичайний неагентний сайт | Помилковий стан: **`No agent files published`** (OBS-M1 fail, OBS-R1 fail, 9 unverified) · картки/кнопки/експорт сховані — саме так і має бути | **Приклад помилки**: цінний саме невдалею (не ховати!) |
 
 **Фолбек із плану:** якщо щось із цього лягає — для демо лишити два надійні (1 і 2);
 номер 3 не є обов'язковим, але його невдача і є демо-контентом.
@@ -48,6 +48,6 @@ node /mnt/data/05_Хакатони/agentic-web/skills/agentify-website/scripts/s
 
 - Усі три — локальні (`localhost`), S2 показує очікуваний WARN (loopback) — це норма,
   на проді (етап 35/37) буде https без WARN.
-- B1/R1 `unverified` на URL 1/2 пояснюється відсутністю ACAO на `bridge/` і `runtime/`
+- OBS-B1/OBS-R1 `unverified` на URL 1/2 пояснюється відсутністю ACAO на `bridge/` і `runtime/`
   для чужого origin (навчальний факт етапу 16) — не баг.
 - Моніторинг повторюваності: `npm test` (6 фікстур + reproducibility) перед кожним записом відео.

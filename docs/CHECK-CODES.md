@@ -21,6 +21,42 @@ node conformance/check_site.mjs --local-site http://localhost:8083/
 5. **Один агент приймається** (INFO в N5) — але Profile 0.3 очікує двох для найкращого демо (наш coordinator + auditor, етапи 11–12, 21–22).
 6. На проді (етапи 37/54) запуск **без** `--local-site` і **з** https — тоді S2/P1 вимагатимуть публічний URL і живий LLM-шлях (ризик R2, фолбек: free-ключ OpenRouter або `--files-only`).
 
+## Наші власні перевірки Observatory (`OBS-*`, етап 3.2) — це НЕ офіційні коди
+
+Вище — таблиця **офіційного** `check_site.mjs`. Нижче — **власний діагностичний шар**
+`site/checks.js`: його коди живуть у власному namespace **`OBS-*`** і ніколи не
+видаються за результати офіційного чекера (банер звіту + SCHEMA 1.1). Поле
+`sourceRuleId`/`sourceSection` кожного чека посилається на офіційне правило
+(upstream `conformance/README.md` @ `specCommit`, див. `SPEC-COMMIT.txt`) або `null`,
+якщо відповідника немає. `OBS-*` також є у відповідях агента й експорті звіту.
+
+| Наш код | Наш id | Official rule (sourceRuleId) | Нормативний пункт (sourceSection) |
+|---|---|---|---|
+| OBS-S1 | `site.https` | S2 | §3.2, §3.3 |
+| OBS-M1 | `manifest.missing` | M1 | §3.3 |
+| OBS-M2 | `manifest.cors` | M2 | §3.2, §3.3 |
+| OBS-M3 | `manifest.invalid` | M3 | §3.3 |
+| OBS-N1 | `network.parse` | N3 | §2, §3.3 |
+| OBS-N2 | `network.todo` | — none | — |
+| OBS-N3 | `network.data_only` | N4 | §2, §2.2 |
+| OBS-N4 | `network.grounded` | N10 | §6 |
+| OBS-N5 | `network.peers` | N9 | §3.2 |
+| OBS-B1 | `bridge.missing` | — none | — |
+| OBS-F1 | `files.secrets` | F1 | §4 |
+| OBS-R1 | `runtime.absent` | R1 (не правило специфікації) | — |
+
+**Раніше (до етапу 3.2) ці самі перевірки використовували короткі коди S1/M1/N1…,
+що перетиналися з офіційними — це була двозначність; тепер вона усунута.**
+Історичні логи/дописи того періоду не переписуються (це датовані записи).
+
+**Готовий рядок для writeup (етап 51):**
+
+> Observatory's report uses its own `OBS-*` check codes — a separate diagnostic
+> layer, not relabeled official results. Every check carries `sourceRuleId` and
+> `sourceSection` pointing at the official rule it mirrors (upstream commit
+> `b33d11b`), or `null` where no official counterpart exists; official
+> conformance output is only ever `check_site.mjs`'s.
+
 ## Таблиця кодів (24) і результати прогонів
 
 | Код | Що означає | Що/який файл перевіряє | pizza | guest | harbor |

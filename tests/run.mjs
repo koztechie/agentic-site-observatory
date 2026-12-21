@@ -57,39 +57,39 @@ function serve(dir, port, { cors }) {
 }
 
 // --- expected status maps (all 12 registry codes per fixture) ---------------
-const ALL = ["B1", "F1", "M1", "M2", "M3", "N1", "N2", "N3", "N4", "N5", "R1", "S1"];
+const ALL = ["OBS-B1", "OBS-F1", "OBS-M1", "OBS-M2", "OBS-M3", "OBS-N1", "OBS-N2", "OBS-N3", "OBS-N4", "OBS-N5", "OBS-R1", "OBS-S1"];
 const u = (over = {}) => Object.fromEntries(ALL.map((c) => [c, over[c] ?? "unverified"]));
 
 const FIXTURES = [
   {
-    name: "valid — everything passes (S1=warn: loopback http)",
+    name: "valid — everything passes (OBS-S1=warn: loopback http)",
     dir: "valid", port: 18101, cors: true,
-    expect: { ...u({ S1: "warn", M1: "pass", M2: "pass", M3: "pass", N1: "pass", N2: "pass", N3: "pass", N4: "pass", N5: "pass", B1: "pass", F1: "pass", R1: "pass" }) },
+    expect: { ...u({ "OBS-S1": "warn", "OBS-M1": "pass", "OBS-M2": "pass", "OBS-M3": "pass", "OBS-N1": "pass", "OBS-N2": "pass", "OBS-N3": "pass", "OBS-N4": "pass", "OBS-N5": "pass", "OBS-B1": "pass", "OBS-F1": "pass", "OBS-R1": "pass" }) },
   },
   {
-    name: "no-manifest — M1 and R1 fail, rest unverified",
+    name: "no-manifest — OBS-M1 and OBS-R1 fail, rest unverified",
     dir: "non-agent", port: 18102, cors: true,
-    expect: { ...u({ S1: "warn", M1: "fail", R1: "fail" }) },
+    expect: { ...u({ "OBS-S1": "warn", "OBS-M1": "fail", "OBS-R1": "fail" }) },
   },
   {
-    name: "bad-json — unreadable manifest counts as M1 fail, R1 fail",
+    name: "bad-json — unreadable manifest counts as OBS-M1 fail, OBS-R1 fail",
     dir: "bad-json", port: 18103, cors: true,
-    expect: { ...u({ S1: "warn", M1: "fail", R1: "fail" }) },
+    expect: { ...u({ "OBS-S1": "warn", "OBS-M1": "fail", "OBS-R1": "fail" }) },
   },
   {
-    name: "no-cors — browser refuses everything: only S1=warn survives",
+    name: "no-cors — browser refuses everything: only OBS-S1=warn survives",
     dir: "no-cors", port: 18104, cors: false,
-    expect: { ...u({ S1: "warn" }) },
+    expect: { ...u({ "OBS-S1": "warn" }) },
   },
   {
-    name: "todo — clean except N2=warn",
+    name: "todo — clean except OBS-N2=warn",
     dir: "todo", port: 18105, cors: true,
-    expect: { ...u({ S1: "warn", M1: "pass", M2: "pass", M3: "pass", N1: "pass", N2: "warn", N3: "pass", N4: "pass", N5: "pass", B1: "pass", F1: "pass", R1: "pass" }) },
+    expect: { ...u({ "OBS-S1": "warn", "OBS-M1": "pass", "OBS-M2": "pass", "OBS-M3": "pass", "OBS-N1": "pass", "OBS-N2": "warn", "OBS-N3": "pass", "OBS-N4": "pass", "OBS-N5": "pass", "OBS-B1": "pass", "OBS-F1": "pass", "OBS-R1": "pass" }) },
   },
   {
-    name: "broken — 3 fails (N3 substitution, N4 no grounding, R1 no runtime) + N2 warn",
+    name: "broken — 3 fails (OBS-N3 substitution, OBS-N4 no grounding, OBS-R1 no runtime) + N2 warn",
     dir: "broken", port: 18106, cors: true,
-    expect: { ...u({ S1: "warn", M1: "pass", M2: "pass", M3: "pass", N1: "pass", N2: "warn", N3: "fail", N4: "fail", N5: "pass", B1: "pass", F1: "pass", R1: "fail" }) },
+    expect: { ...u({ "OBS-S1": "warn", "OBS-M1": "pass", "OBS-M2": "pass", "OBS-M3": "pass", "OBS-N1": "pass", "OBS-N2": "warn", "OBS-N3": "fail", "OBS-N4": "fail", "OBS-N5": "pass", "OBS-B1": "pass", "OBS-F1": "pass", "OBS-R1": "fail" }) },
   },
 ];
 
@@ -98,7 +98,7 @@ const VALID_MANIFEST = join(ROOT, "valid", "agent-manifest.json");
 const validOriginal = await readFile(VALID_MANIFEST, "utf8");
 if (BREAK) {
   await writeFile(VALID_MANIFEST, validOriginal.replace('"Valid Fixture"', '"Valid Fixture TODO"'));
-  console.log("breakage injected into valid/agent-manifest.json (N2 should flip to warn)");
+  console.log("breakage injected into valid/agent-manifest.json (OBS-N2 should flip to warn)");
 }
 
 // --- run --------------------------------------------------------------------
@@ -217,10 +217,10 @@ try {
   const callAns = buildAnswer(brokenReport, "call");
   const sumAns = buildAnswer(brokenReport, "summary");
   const qaProblems = [];
-  if (!failAns.includes("N3") || !failAns.includes("R1") || !failAns.includes("→")) {
+  if (!failAns.includes("OBS-N3") || !failAns.includes("OBS-R1") || !failAns.includes("→")) {
     qaProblems.push("failures answer must quote failing codes with consequences: " + failAns.slice(0, 160));
   }
-  if (!failAns.includes("N4")) qaProblems.push("failures answer misses N4");
+  if (!failAns.includes("OBS-N4")) qaProblems.push("failures answer misses N4");
   if (!callAns.includes("solo")) qaProblems.push("call answer misses the published agent: " + callAns.slice(0, 120));
   if (!sumAns.includes("unverified") || !sumAns.includes(String(brokenReport.checks.length))) {
     qaProblems.push("summary answer incomplete: " + sumAns.slice(0, 160));
@@ -230,7 +230,7 @@ try {
     console.log("FAIL  quick answers");
     for (const p of qaProblems) console.log(`      ${p}`);
   } else {
-    console.log("ok    quick answers — failures quote N3/N4/R1 with consequences, call lists agents, summary counts");
+    console.log("ok    quick answers — failures quote OBS-N3/OBS-N4/OBS-R1 with consequences, call lists agents, summary counts");
   }
 
   if (capProblems.length) {
@@ -260,7 +260,7 @@ try {
     url: "https://example.com/",
     timestamp: "2026-12-21T00:00:00.000Z",
     specCommit: "b33d11b",
-    checks: [{ code: "S1", id: "site.https", status: "pass", consequence: "c", detail: "d", ms: 5 }],
+    checks: [{ code: "OBS-S1", id: "site.https", sourceRuleId: "S2", sourceSection: "§3.2, §3.3", status: "pass", consequence: "c", detail: "d", ms: 5 }],
     capabilities: [],
     meta: { checker: "observatory-file-checks", checkerVersion: "1.0.0", durationMs: 5, filesFetched: [], notice: "n" },
   };
@@ -292,7 +292,7 @@ try {
   mustThrow("source wrong type", JSON.stringify({ ...good, capabilities: [{ agent: "a", tool: "t", kind: "k", description: "d", argsSummary: "s", source: true }] }), /source/);
   mustThrow("effect.cls too long", JSON.stringify({ ...good, capabilities: [{ agent: "a", tool: "t", kind: "k", description: "d", argsSummary: "s", effect: { text: "t", cls: "x".repeat(65) } }] }), /effect\.cls/);
   mustThrow("oversized payload", "x".repeat(MAX_IMPORT_BYTES + 1), /too large/);
-  mustThrow("checks over limit", JSON.stringify({ ...good, checks: Array.from({ length: 501 }, (_, i) => ({ code: "S1", id: "i" + i, status: "pass", consequence: "c", detail: null, ms: 1 })) }), /too long/);
+  mustThrow("checks over limit", JSON.stringify({ ...good, checks: Array.from({ length: 501 }, (_, i) => ({ code: "OBS-S1", id: "i" + i, status: "pass", consequence: "c", detail: null, ms: 1 })) }), /too long/);
 
   // effect class allowlist
   if (effectClass('eff-read" onmouseover="alert(1)') !== "eff-unknown") {
@@ -346,7 +346,7 @@ try {
       effect: { text: "read", cls: 'eff-read" onmouseover="window.pwned=1' },
       conditions: "c", source: "s",
     }]);
-    renderRow({ code: "S1", id: "x", status: 'hacked"><img src=x onerror=alert(1)>',
+    renderRow({ code: "OBS-S1", id: "x", status: 'hacked"><img src=x onerror=alert(1)>',
       consequence: evil, detail: "</script>", ms: 1 }, undefined);
 
     const TAG_ALLOW = new Set(["DIV", "SPAN", "ARTICLE", "STRONG", "BUTTON", "LI", "SECTION", "FORM", "INPUT", "BUTTON", "P", "H2"]);

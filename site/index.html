@@ -69,6 +69,10 @@
              The authoritative run is <code>check_site.mjs</code> (Node + Chrome/Chromium) — we do not execute it in the browser.</p>
           <p class="banner-warn"><strong>Conformance is not trust; consent is not safety.</strong>
              Facts and conditions only — never a safety verdict.</p>
+          <!-- stage 3.2: never let our codes read as official checker results -->
+          <p><strong>Codes:</strong> <code>OBS-*</code> codes are <strong>Observatory's own</strong>
+             diagnostics — not official Open Agentic Web checker results. Each check names the
+             official rule it mirrors in <code>sourceRuleId</code> (or <code>null</code>).</p>
         </div>
         <div class="report-actions">
           <button type="button" id="download-report" class="btn-secondary" hidden>Download report (JSON)</button>
