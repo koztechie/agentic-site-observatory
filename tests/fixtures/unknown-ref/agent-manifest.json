@@ -1,0 +1,16 @@
+{
+  "brand": "Unknown Ref Fixture",
+  "networks": [
+    {
+      "name": "unknown_ref_net",
+      "front_man": "helper",
+      "hocon": "./unknown-ref.network.json",
+      "description": "Tool and agent references that resolve nowhere."
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  }
+}

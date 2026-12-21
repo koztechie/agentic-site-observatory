@@ -1,0 +1,20 @@
+{
+  "metadata": {
+    "description": "Second network of the same manifest."
+  },
+  "llm_config": {
+    "model_name": "alibaba/qwen3.8-flash"
+  },
+  "tools": [
+    {
+      "name": "helper2",
+      "function": {
+        "description": "Second network agent."
+      },
+      "instructions": "Answer only from tool results.",
+      "tools": [
+        "website_get_state"
+      ]
+    }
+  ]
+}

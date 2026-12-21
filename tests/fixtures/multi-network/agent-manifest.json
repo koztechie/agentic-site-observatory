@@ -1,0 +1,22 @@
+{
+  "brand": "Multi Network Fixture",
+  "networks": [
+    {
+      "name": "multi_first",
+      "front_man": "helper",
+      "hocon": "./multi.network.json",
+      "description": "First of two networks — the one the engine loads."
+    },
+    {
+      "name": "multi_second",
+      "front_man": "helper2",
+      "hocon": "./second.network.json",
+      "description": "Second network, unique name (M3 must accept both)."
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  }
+}

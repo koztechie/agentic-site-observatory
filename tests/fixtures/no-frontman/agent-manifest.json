@@ -1,0 +1,16 @@
+{
+  "brand": "No Frontman Fixture",
+  "networks": [
+    {
+      "name": "nofm_net",
+      "front_man": "",
+      "hocon": "./no-frontman.network.json",
+      "description": "front_man is an empty string — M3 must fail it."
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  }
+}

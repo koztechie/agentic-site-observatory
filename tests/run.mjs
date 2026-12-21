@@ -87,6 +87,21 @@ const FIXTURES = [
     expect: { ...u({ "OBS-S1": "warn", "OBS-M1": "pass", "OBS-M2": "pass", "OBS-M3": "pass", "OBS-N1": "pass", "OBS-N2": "warn", "OBS-N3": "pass", "OBS-N4": "pass", "OBS-N5": "pass", "OBS-B1": "pass", "OBS-F1": "pass", "OBS-R1": "pass" }) },
   },
   {
+    name: "unknown-ref — refs to ghost tools/agents: engine completes honestly (resolution is official N8 territory)",
+    dir: "unknown-ref", port: 18107, cors: true,
+    expect: { ...u({ "OBS-S1": "warn", "OBS-M1": "pass", "OBS-M2": "pass", "OBS-M3": "pass", "OBS-N1": "pass", "OBS-N2": "pass", "OBS-N3": "pass", "OBS-N4": "pass", "OBS-N5": "pass", "OBS-B1": "pass", "OBS-F1": "pass", "OBS-R1": "pass" }) },
+  },
+  {
+    name: "no-frontman — empty front_man fails OBS-M3 (a non-empty unknown one is official N6 territory)",
+    dir: "no-frontman", port: 18108, cors: true,
+    expect: { ...u({ "OBS-S1": "warn", "OBS-M1": "pass", "OBS-M2": "pass", "OBS-M3": "fail", "OBS-N1": "pass", "OBS-N2": "pass", "OBS-N3": "pass", "OBS-N4": "pass", "OBS-N5": "pass", "OBS-B1": "pass", "OBS-F1": "pass", "OBS-R1": "pass" }) },
+  },
+  {
+    name: "multi-network — two unique networks accepted; engine loads networks[0]",
+    dir: "multi-network", port: 18109, cors: true,
+    expect: { ...u({ "OBS-S1": "warn", "OBS-M1": "pass", "OBS-M2": "pass", "OBS-M3": "pass", "OBS-N1": "pass", "OBS-N2": "pass", "OBS-N3": "pass", "OBS-N4": "pass", "OBS-N5": "pass", "OBS-B1": "pass", "OBS-F1": "pass", "OBS-R1": "pass" }) },
+  },
+  {
     name: "broken — 3 fails (OBS-N3 substitution, OBS-N4 no grounding, OBS-R1 no runtime) + N2 warn",
     dir: "broken", port: 18106, cors: true,
     expect: { ...u({ "OBS-S1": "warn", "OBS-M1": "pass", "OBS-M2": "pass", "OBS-M3": "pass", "OBS-N1": "pass", "OBS-N2": "warn", "OBS-N3": "fail", "OBS-N4": "fail", "OBS-N5": "pass", "OBS-B1": "pass", "OBS-F1": "pass", "OBS-R1": "fail" }) },
@@ -302,6 +317,24 @@ try {
     importProblems.push("effectClass broken for known/absent classes");
   }
 
+  // regressions for bugs already fixed in the page/UI (stages 37/42/43) —
+  // static source assertions so a refactor cannot silently reintroduce them
+  const siteDir = fileURLToPath(new URL("../site/", import.meta.url));
+  const idxSrc = await readFile(join(siteDir, "index.html"), "utf8");
+  const uiSrc = await readFile(join(siteDir, "ui.js"), "utf8");
+  if (!idxSrc.includes('onsubmit="return false"')) {
+    importProblems.push("stage43 regression: pre-js submit guard (onsubmit) missing from index.html");
+  }
+  if (!idxSrc.includes("location.pathname.replace")) {
+    importProblems.push("stage37 regression: subpath base derivation missing from index.html");
+  }
+  if (!idxSrc.includes('id="try-example"')) {
+    importProblems.push("stage42 regression: one-click example button missing from the empty state");
+  }
+  if (!uiSrc.includes("pending !== null")) {
+    importProblems.push("stage43 regression: Analyze-button disable-while-pending rule missing from ui.js");
+  }
+
   // D) render safety: a minimal DOM recorder — prove the payload never
   //    becomes markup, elements, attributes or event handlers.
   const registry = [];
@@ -349,6 +382,21 @@ try {
     renderRow({ code: "OBS-S1", id: "x", status: 'hacked"><img src=x onerror=alert(1)>',
       consequence: evil, detail: "</script>", ms: 1 }, undefined);
 
+    // regressions for bugs already fixed (stage 42): PASS/UNVERIFIED rows
+    // read conditionally ("If broken: ..."), FAIL rows stay unconditional
+    let mark = registry.length;
+    renderRow({ code: "OBS-M1", id: "x", status: "pass", consequence: "C", detail: null, ms: 1 }, undefined);
+    const passCons = registry.slice(mark).find((e) => e.className === "c-cons");
+    if (!passCons || !passCons.textContent.startsWith("If broken:")) {
+      importProblems.push(`stage42 regression: PASS row not conditional (${passCons && passCons.textContent})`);
+    }
+    mark = registry.length;
+    renderRow({ code: "OBS-M1", id: "x", status: "fail", consequence: "C", detail: null, ms: 1 }, undefined);
+    const failCons = registry.slice(mark).find((e) => e.className === "c-cons");
+    if (!failCons || failCons.textContent.startsWith("If broken:")) {
+      importProblems.push(`stage42 regression: FAIL row wrongly conditional (${failCons && failCons.textContent})`);
+    }
+
     const TAG_ALLOW = new Set(["DIV", "SPAN", "ARTICLE", "STRONG", "BUTTON", "LI", "SECTION", "FORM", "INPUT", "BUTTON", "P", "H2"]);
     for (const el of registry) {
       if (el._htmlSet) importProblems.push(`innerHTML assigned on <${el.tagName}> — payload became markup`);
@@ -383,7 +431,7 @@ try {
     console.log("FAIL  safe report import");
     for (const pr of importProblems) console.log(`      ${pr}`);
   } else {
-    console.log("ok    safe report import — schema/status/size/type validation, byte-exact round-trip, effect-class allowlist, render uses no innerHTML/handlers (payload stays inert text)");
+    console.log("ok    safe report import — schema/status/size/type validation, byte-exact round-trip, effect-class allowlist, render uses no innerHTML/handlers (payload stays inert text), UI regressions 37/42/43 present, PASS/FAIL row wording");
   }
 }
 
