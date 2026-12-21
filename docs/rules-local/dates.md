@@ -3,14 +3,11 @@ Title: Open Agentic Web Challenge
 URL Source: https://cognizant-agenticweb.devpost.com/details/dates
 
 Markdown Content:
-*   [](https://cognizant-agenticweb.devpost.com/details/dates#)
 *   [![Image 1: Devpost](https://assets.devpost.com/assets/reimagine2/devpost-logo-mobile-f3aff76bfc0b6ada9bb4ddd773bfc534769ed793f962612804a1e84c305a5f94.svg)![Image 2: Devpost](https://assets.devpost.com/assets/reimagine2/devpost-logo-25d0005ec83e3b9ef6fce93235bb6d642d7c828f31758ebdb5b7ee87de7d45c3.svg)](https://devpost.com/)
-*   [](https://cognizant-agenticweb.devpost.com/details/dates#) 
 *       *   [Log in](https://secure.devpost.com/users/login?ref=top-nav-login)
     *   [Sign up](https://secure.devpost.com/users/register?ref_content=signup_global_nav&ref_feature=signup&ref_medium=button)
 
-*   [](https://cognizant-agenticweb.devpost.com/details/dates)
-
+*   
 [Join a hackathon](https://cognizant-agenticweb.devpost.com/details/dates#join-a-hackathon)
 
 [![Image 3: Devpost](https://assets.devpost.com/assets/reimagine2/devpost-logo-mobile-f3aff76bfc0b6ada9bb4ddd773bfc534769ed793f962612804a1e84c305a5f94.svg) Devpost Participate in our public hackathons](https://devpost.com/hackathons)
@@ -66,8 +63,6 @@ By use case
 
     *   [Blog Insights into hackathon planning and participation](https://info.devpost.com/blog) [Customer stories Inspiration from peers and other industry leaders](https://info.devpost.com/customer-stories) [Planning guides Best practices for planning online and in-person hackathons](https://info.devpost.com/guides) [Webinars & events Upcoming events and on-demand recordings](https://info.devpost.com/webinar-events) [Help desk Common questions and support documentation](https://help.devpost.com/)  
 
-*   [](https://cognizant-agenticweb.devpost.com/details/dates)
-*   [](https://cognizant-agenticweb.devpost.com/details/dates#) 
 
 *   [Log in](https://secure.devpost.com/users/login?ref=top-nav-login)
 *   [Sign up](https://secure.devpost.com/users/register?ref_content=signup_global_nav&ref_feature=signup&ref_medium=button)
@@ -135,12 +130,5 @@ January 11 at 11:00AM EST
 *   [Privacy policy](https://info.devpost.com/legal/privacy-policy)
 *   [Terms of service](https://info.devpost.com/legal/terms-of-service)
 
-![Image 14](blob:http://localhost/2ae2cc6f0544e8fcceb52fb6a599a7ea)
+https://cognizant-agenticweb.devpost.com/details/dates
 
-[](https://cognizant-agenticweb.devpost.com/details/dates)[](https://cognizant-agenticweb.devpost.com/details/dates)
-
-[](https://cognizant-agenticweb.devpost.com/details/dates)
-
-[](https://cognizant-agenticweb.devpost.com/details/dates)
-
-![Image 15](https://t.co/i/adsct?bci=1&dv=America%2FNew_York%26en-US%2Cen%26Google%20Inc.%26Linux%20x86_64%26255%261280%261280%265%2624%261280%261280%260%26na%261&eci=1&event_id=d753d9cc-13e9-47d1-a4c0-02a2a93d958a&integration=advertiser&p_id=Twitter&p_user_id=0&pl_id=c8651573-0d8a-4f82-af67-5455824ff39e&tw_ch_fvl=Chromium%2F158.0.8127.88%2CNot.A%2FBrand%2F24.0.0.0%2CGoogle%20Chrome%2F158.0.8127.88&tw_document_href=https%3A%2F%2Fcognizant-agenticweb.devpost.com%2Fdetails%2Fdates&tw_engaged_ms=0&tw_iframe_status=0&tw_order_quantity=0&tw_pid_src=1&tw_sale_amount=0&tw_session_count=1&tw_session_id=1797627608244-612515318&tw_session_start=1&twpid=tw.1797627608244.456352049353278911&txn_id=l6ngp&type=javascript&version=2.4.14)![Image 16](https://analytics.twitter.com/i/adsct?bci=1&dv=America%2FNew_York%26en-US%2Cen%26Google%20Inc.%26Linux%20x86_64%26255%261280%261280%265%2624%261280%261280%260%26na%261&eci=1&event_id=d753d9cc-13e9-47d1-a4c0-02a2a93d958a&integration=advertiser&p_id=Twitter&p_user_id=0&pl_id=c8651573-0d8a-4f82-af67-5455824ff39e&tw_ch_fvl=Chromium%2F158.0.8127.88%2CNot.A%2FBrand%2F24.0.0.0%2CGoogle%20Chrome%2F158.0.8127.88&tw_document_href=https%3A%2F%2Fcognizant-agenticweb.devpost.com%2Fdetails%2Fdates&tw_engaged_ms=0&tw_iframe_status=0&tw_order_quantity=0&tw_pid_src=1&tw_sale_amount=0&tw_session_count=1&tw_session_id=1797627608244-612515318&tw_session_start=1&twpid=tw.1797627608244.456352049353278911&txn_id=l6ngp&type=javascript&version=2.4.14)

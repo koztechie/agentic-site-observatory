@@ -1,13 +1,14 @@
-# DEPLOY — два безкоштовні хости (етап 35 плану)
+# DEPLOY — три безкоштовні хости (етап 35 + публічний партнер етапу 38)
 
-Стан: обидва хости розгорнуті й перевірені 2026-12-19/20. Жоден не потребує банківської картки.
+Стан: усі три хости розгорнуті й перевірені (2026-12-19/21). Жоден не потребує банківської картки.
 
 ## Хости
 
 | # | Роль | URL | Джерело | Публікація | CORS (`ACAO: *`) |
 |---|---|---|---|---|---|
-| 1 | **Основний** | https://koztechie.github.io/agentic-site-observatory | GitHub Pages, `site/` через Actions | push у `main` → workflow `.github/workflows/pages.yml` | ✓ (gh.io віддає нативно) |
+| 1 | **Основний** (сайт) | https://koztechie.github.io/agentic-site-observatory | GitHub Pages, `site/` через Actions | push у `main` → workflow `.github/workflows/pages.yml` | ✓ (gh.io віддає нативно) |
 | 2 | **Дзеркало** | https://agentic-site-observatory.netlify.app | Netlify (наявний акаунт, без реєстрацій) | `netlify deploy --dir site --prod --site-name agentic-site-observatory` | ✓ (файл `site/_headers`) |
+| 3 | **Партнер демо** (крос-сайт виклик) | https://mp-guesthouse-partner.netlify.app | Netlify, конфіг-копія `examples/guesthouse_agentified` зі spec-репо | `netlify deploy --dir <agentic-web>/examples/guesthouse_agentified --prod --site-name mp-guesthouse-partner` | ✓ (`_headers` у копії) |
 
 Перевірено на обох: `/`, `agent-manifest.json`, `observatory.network.json`, `runtime/index.js`,
 `site-actions.js` → **200 + `Access-Control-Allow-Origin: *`** (запит із чужим Origin) — M2 пройде.
@@ -53,8 +54,10 @@ done
 
 ## Обмеження
 
-- **Партнер-демо (localhost:8080) на проді недоступне** — `allowed_peers` містить лише локальні
-  адреси (R5: партнер = локальний, це свідомо). На проді працює все, крім крос-сайт виклику.
+- **Крос-сайт партнер-демо на проді ПРАЦЮЄ** (етап 38, оновлено 2026-12-20): публічний партнер
+  `https://mp-guesthouse-partner.netlify.app` у `allowed_peers` обох маніфестів; повний виклик із
+  production-оріджина у чистому браузері — докази в `docs/RISKS.md` (етап 38) і чек-листі 2.4.
+  Локальний `localhost:8080` лишається fallback'ом для розробки (hostname-перемикач у `peer.js`).
 - Аналіз чужих сайтів на проді працює повністю (CORS чужих сайтів — їхня справа; наші файли з CORS ✓).
 - Free-ліміти: GitHub Pages (1 ГБ, 100 ГБ/міс бандлів), Netlify (100 ГБ/міс) — наша статика ~2 МБ, запас величезний.
 

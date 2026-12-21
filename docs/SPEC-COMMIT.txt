@@ -20,7 +20,8 @@
 Джерело:    https://github.com/cognizant-ai-labs/agentic-web
 Коміт:      b33d11b22326668f030ab7496083980b0b6fc5db
 Дата коміту: 2026-12-18 (Merge pull request #283)
-Локальний клон: /mnt/data/05_Хакатони/agentic-web   (поза межами репо проєкту)
+Локальний клон: `<agentic-web>` — будь-який локальний clone upstream-репо
+            (https://github.com/cognizant-ai-labs/agentic-web), поза межами репо проєкту
 
 **Окремо: commit upstream CHECKER-а для фінальної перевірки = `b33d11b`
 (той самий коміт; checker лежить у `conformance/check_site.mjs`).** Це
@@ -54,8 +55,8 @@ tool_arguments). Локальний клон проєкту закріплено
 
 Перед будь-якою зміною висновків про spec/чекер оновити клон і §2:
 
-    git -C /mnt/data/05_Хакатони/agentic-web pull
-    git -C /mnt/data/05_Хакатони/agentic-web rev-parse HEAD   # → оновити Коміт у §2
+    git -C <agentic-web> pull
+    git -C <agentic-web> rev-parse HEAD   # → оновити Коміт у §2
 
 Перевірена структура на `b33d11b` (усі шляхи наявні):
 - docs/worldwide_agentic_web_mvp_spec.md        — MVP специфікація (Profile 0.3)
