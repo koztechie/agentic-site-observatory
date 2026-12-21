@@ -16,12 +16,17 @@ Page check:   model request 8 from tidewhistle_bookings (6 tools); the check's s
 Page check:   the page asked "Book this stay? We will book the room below for these dates. Nothing is charged now: you pay at the guesthouse. Room Har…".
 Page check:   model request 9 from tidewhistle_bookings (6 tools); the check's script answered: its final text.
 Page check:   model request 10 from tidewhistle_assistant (8 tools); the check's script answered: call website_search_rooms {"checkIn":"2027-02-15","checkOut":"2027-02-16","guests":1}.
+Page check:   the check answered No to "Book this stay? We will book the room be…" (pressed Escape).
 Page check:   model request 11 from tidewhistle_assistant (8 tools); the check's script answered: call website_fill_booking_form {"roomId":"harbor-view","checkIn":"2027-02-15","checkOut":"2027-02-16","guests":1}.
 Page check:   model request 12 from tidewhistle_assistant (8 tools); the check's script answered: call website_quote_stay {"roomId":"harbor-view","checkIn":"2027-02-15","checkOut":"2027-02-16","guests":1}.
 Page check:   model request 13 from tidewhistle_assistant (8 tools); the check's script answered: its final text.
-Page check:   the check answered No to "Book this stay? We will book the room be…" (pressed Escape).
 Page check: turn B ended: the page finished.
 Page check: the real request, visit 1 of up to 3. A stand-in key goes into the page. CONFORMANCE_OTARI_API_KEY is not set, so a request to Otari will be skipped.
+Page check: the real request's message sent: "Hello. Please reply in one short sentence." Waiting for the page (up to 2 minutes).
+Page check: the real request's turn ended: the page sent no model request.
+Page check:   no real request was sent in this visit.
+Page check: waiting 30 seconds before the real request again.
+Page check: the real request, visit 2 of up to 3. A stand-in key goes into the page. CONFORMANCE_OTARI_API_KEY is not set, so a request to Otari will be skipped.
 Page check: the real request's message sent: "Hello. Please reply in one short sentence." Waiting for the page (up to 2 minutes).
 Page check:   model request 1 from tidewhistle_assistant (8 tools); the check's script answered: its final text.
 Page check: the real request's turn ended: the page showed the answer.
@@ -44,7 +49,7 @@ PASS    M3 manifest.networks: The manifest lists each network's name, front_man 
 PASS    M4 manifest.router: The manifest names a default or BYOK LLM router (§3.3, §4)
           The manifest has no llm_router. The spec asks for router metadata but does not name its field, so the page check settles this: it passes when the page runs a published agent on a model, through a router off the visitor's computer. Settled by the page check: P1 page.runs PASS.
 PASS    M5 manifest.peer_policy: The manifest states a peer policy (§3.3)
-          allowed_peers lists 5 partner origins.
+          allowed_peers lists 3 partner origins.
 PASS    L1 links.read: links.json, when published, is public JSON (§3.3)
           https://mp-guesthouse-partner.netlify.app/links.json is public JSON.
 PASS    N1 network.read: The network file is public (§3.3)
