@@ -2,81 +2,140 @@
 
 **Know what an agentic website exposes, under what conditions, and what happens when you call it.**
 
-Paste a site URL → a live report of its public agent files (`agent-manifest.json`, `.network.json`),
-its capabilities and their conditions, plus one consent-gated real cross-site call —
-delivered through the Observatory's own conforming two-agent site.
+**[Live demo](https://koztechie.github.io/agentic-site-observatory/)** ·
+**[Mirror](https://agentic-site-observatory.netlify.app)** ·
+**[GitHub](https://github.com/koztechie/agentic-site-observatory)** ·
+**[Docs](docs/)** ·
+**[License](LICENSE)**
 
-> **Status: under active construction.** Built for the
-> [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/) by
-> [koztechie](https://github.com/koztechie). Not yet a usable release.
+![Agentic Site Observatory — a live report: 12 checks, 12 passed, with the honesty banner and OBS-* check codes](docs/screenshots/readme-hero.png)
 
-## Live
+> **Status: competition beta — ready for public demonstration.** An entry for the
+> [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/) (submission deadline
+> 11 January 2027) by [Eugene Kozlovsky (koztechie)](https://github.com/koztechie).
+> Confirmed by final tests: the official `check_site.mjs` returns **PASS on all three public
+> endpoints** ([logs + environment](docs/baseline/STAGE1-CHECKS.md)), the self-contained suite
+> passes **`npm test` 9/9 fixtures**, and the full demo runs **without any key or account**
+> ([rehearsed script](docs/DEMO-SCRIPT.md)).
 
-- **Primary:** https://koztechie.github.io/agentic-site-observatory/ (GitHub Pages, deploys on push)
-- **Mirror:** https://agentic-site-observatory.netlify.app (Netlify)
-- Both serve all public agent files with `Access-Control-Allow-Origin: *` — see [`docs/DEPLOY.md`](docs/DEPLOY.md).
+## What it does
 
-## What this will be
-
-- **Live URL analysis** — file-level spec checks with codes, timing, and a clear split of
-  errors / warnings / unverified properties, streamed in the browser.
+- **Live URL analysis** — file-level spec checks (`OBS-*` codes) with timing and a clear split
+  of errors / warnings / unverified properties, streamed in the browser.
 - **Capability discovery** — the target's agents, tools, argument schemas, effects
   (read/write/irreversible), partner URLs and their conditions, as actionable cards.
 - **One real cross-site call** — through the compatible runtime, behind an explicit consent card
-  that shows exactly what will be sent.
+  that shows the exact recipient, payload and effect before anything is sent.
 - **Reproducible, machine-readable reports** — a standalone reusable component
-  (see [`components/report-format/`](components/report-format/)).
+  (see [`components/report-format/`](components/report-format/), format v1.1).
 
-**Honesty by design:** reports mirror the *file-level* logic of the spec's Stage-1 checker;
-the authoritative run is `check_site.mjs` (Node + Chrome), which this site does not execute in the
-browser. *Conformance is not trust; consent is not safety* — every report says so.
+## Why this is different
+
+- **It complements the conformance checker, it does not replace it.** The official
+  `check_site.mjs` says *pass/fail*; Observatory explains **what each failure means for a
+  caller**, which properties are merely *unverified*, and under which conditions — in the
+  browser, for any URL you paste, in seconds.
+- **Discovery, not just verdicts** — capability cards (arguments, owners, effects, conditions)
+  and the reverse direction: *who can call this site*.
+- **Consent you can read** — the cross-site call shows the exact payload and key routing before
+  you press Call; Cancel sends nothing (measured: zero requests).
+- **Honest by construction** — `OBS-*` codes are Observatory's own diagnostics, not relabeled
+  official results; *conformance is not trust; consent is not safety*.
+
+## How it works
+
+1. **Agent network** — the site itself is a conforming open agentic website: a two-agent network
+   (`coordinator` → `auditor`) published as `agent-manifest.json` + `observatory.network.json`,
+   running in the browser via the spec's runtime.
+2. **Site action** — asking for a report dispatches the grounded `website_analyze_site` action;
+   the auditor runs it and streams each check back (`obs:check` events).
+3. **Report** — checks render live into a deterministic JSON report (export/import,
+   byte-exact round-trip), plus capability cards generated from the published files.
+4. **Partner call (optional)** — a consent card shows origin, payload, effect and key routing;
+   on **Call**, the partner's network executes **in your visitor's browser** and the answer comes
+   back tagged with its provenance (`origin` / `network` / `agent`).
+
+## Verification
+
+- Official checker, three public endpoints — **PASS, 0 FAIL** each: primary, mirror, partner
+  (full logs, environment and per-INFO explanations: [`docs/baseline/STAGE1-CHECKS.md`](docs/baseline/STAGE1-CHECKS.md)).
+- `npm test` — 9 fixtures + reproducibility + quick answers + capability cards + safe-report-import
+  (malicious JSON rejected, no HTML/handler creation) + UI regressions; self-contained in a fresh clone.
+- Keyless walkthrough from a clean browser profile: analyze → report → cards → consent → call →
+  export ([`docs/DEMO-FALLBACKS.md`](docs/DEMO-FALLBACKS.md)).
+
+## Quick start
+
+The site is fully static — clone and serve the `site/` folder with any static server
+(same-origin analysis works out of the box):
+
+```bash
+git clone https://github.com/koztechie/agentic-site-observatory
+cd agentic-site-observatory
+python3 -m http.server 8099 --directory site   # → http://localhost:8099/
+npm test                                        # 9/9 fixtures, no external repos needed
+```
+
+**Requirements:** Node.js **22+** (pinned in `.nvmrc` / `package.json` `engines`;
+`nvm use` picks it up). The test suite is self-contained: vendored fixtures in
+`tests/fixtures/`, local-only HTTP servers, no API keys, no accounts, no absolute
+paths outside the repo — a plain `git clone` into an empty directory is enough for
+`npm test` to pass.
+
+For cross-origin reads of our agent files during local testing, use the spec repo's
+CORS server (`serve_site.mjs`, pinned commit in [`docs/SPEC-COMMIT.txt`](docs/SPEC-COMMIT.txt));
+demo recipes for the full scenario (three terminals, partner, video order) are in
+[`docs/DEMO-URL.md`](docs/DEMO-URL.md).
+
+## Limitations
+
+- **File-level diagnostics, not a conformance verdict.** The browser checks mirror the
+  *file-level* logic of the Stage-1 checker; the authoritative run is `check_site.mjs`
+  (Node + Chrome), which this site does not execute. `OBS-*` ≠ official checker codes
+  (each check names its official counterpart in `sourceRuleId`).
+- **Mock model by default.** The demo runs on a deterministic mock router (the UI says
+  **MOCK LLM — no real model**). Real LLM inference happens only if *you* add your own key
+  (BYOK, stored in your browser); without one, the checker's `P2` real-model check stays
+  `INFO` — we do not claim real-model inference was verified.
+- **Some properties stay UNVERIFIED** by design: cross-origin reads the browser blocks,
+  timeouts, and reference resolution for unknown agents/tools (official `N6`/`N8` territory)
+  are outside our file-level checks.
+- **The public partner** is a configuration-modified copy of a spec-repo example
+  ([`docs/RISKS.md`](docs/RISKS.md), stages 30/38).
+- **No safety claims, ever** — reports state facts, conditions and consequences only.
 
 ## Built on
 
-- [Open Agentic Web specification (MVP Profile 0.3)](https://github.com/cognizant-ai-labs/agentic-web)
-  — pinned commit recorded in [`docs/SPEC-COMMIT.txt`](docs/SPEC-COMMIT.txt)
+- [Open Agentic Web specification](https://github.com/cognizant-ai-labs/agentic-web)
+  — pinned commits recorded in [`docs/SPEC-COMMIT.txt`](docs/SPEC-COMMIT.txt)
+  (normative-at-start `e4a8727`, verified-with `b33d11b`)
 - The spec repo's browser `runtime` and `build_network.mjs`
+  (Apache-2.0, our modifications: [`site/runtime/MODIFICATIONS.md`](site/runtime/MODIFICATIONS.md))
 - Vanilla HTML/CSS/JavaScript — standard open web technologies only
 
 ## Repository layout
 
 ```
 /site                        # the agentic site itself (static: manifest, network, runtime, UI)
-/docs                        # conformance checklist, spec pin, local copies of challenge rules
+/docs                        # checklists, deploy guide, demo scripts, baseline logs, posts
 /components/report-format/   # standalone, reusable report format (published for the community)
+/tests                       # self-contained fixture suite (npm test)
 ```
 
-## Local development
+## Author
 
-The site is fully static — clone and serve the `site/` folder with any static
-server (same-origin analysis works out of the box):
+**Eugene Kozlovsky** — [github.com/koztechie](https://github.com/koztechie)
 
-```bash
-git clone https://github.com/koztechie/agentic-site-observatory
-cd agentic-site-observatory
-python3 -m http.server 8099 --directory site   # → http://localhost:8099/
-npm test                                        # 6/6 fixtures, no external repos needed
-```
+## Contact
 
-**Requirements:** Node.js **22+** (pinned in `.nvmrc` / `package.json` `engines`;
-`nvm use` picks it up). The test suite is self-contained: vendored fixtures in
-`tests/fixtures/`, local-only HTTP servers, no API keys, no accounts, no
-absolute paths outside the repo — a plain `git clone` into an empty directory is
-enough for `npm test` to pass.
-
-For cross-origin reads of our agent files during local testing, use the spec
-repo's CORS server (`serve_site.mjs`, pinned commit in
-[`docs/SPEC-COMMIT.txt`](docs/SPEC-COMMIT.txt)); demo recipes for the full
-scenario (three terminals, partner, video order) are in
-[`docs/DEMO-URL.md`](docs/DEMO-URL.md).
+Questions, bugs or suggestions → **[GitHub Issues](https://github.com/koztechie/agentic-site-observatory/issues)**.
 
 ## License
 
-Original code is [MIT](LICENSE). The bundled browser runtime under
-`site/runtime/` (including the prebuilt `generated/` bundle) and the vendored
-pizza fixture under `tests/fixtures/pizza/` come from the upstream
-`cognizant-ai-labs/agentic-web` repository and are licensed under
-**Apache License 2.0** — see [`site/runtime/LICENSE.txt`](site/runtime/LICENSE.txt).
-Our modifications to the runtime are listed in
-[`site/runtime/MODIFICATIONS.md`](site/runtime/MODIFICATIONS.md); the full
+Original code is [MIT](LICENSE). The bundled browser runtime under `site/runtime/`
+(including the prebuilt `generated/` bundle) and the vendored pizza fixture under
+`tests/fixtures/pizza/` come from the upstream `cognizant-ai-labs/agentic-web`
+repository and are licensed under **Apache License 2.0** — see
+[`site/runtime/LICENSE.txt`](site/runtime/LICENSE.txt). Our modifications to the runtime
+are listed in [`site/runtime/MODIFICATIONS.md`](site/runtime/MODIFICATIONS.md); the full
 third-party inventory is in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
