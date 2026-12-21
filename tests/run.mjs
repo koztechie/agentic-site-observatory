@@ -286,6 +286,10 @@ try {
   mustThrow("capabilities not array", JSON.stringify({ ...good, capabilities: {} }), /capabilities\[\]/);
   mustThrow("missing notice", JSON.stringify({ ...good, meta: { ...good.meta, notice: undefined } }), /notice/);
   mustThrow("capability tool not string", JSON.stringify({ ...good, capabilities: [{ agent: "a", tool: 123, kind: "k", description: "d", argsSummary: "s" }] }), /tool/);
+  mustThrow("kind not string", JSON.stringify({ ...good, capabilities: [{ agent: "a", tool: "t", kind: 123, description: "d", argsSummary: "s" }] }), /kind/);
+  mustThrow("description not string", JSON.stringify({ ...good, capabilities: [{ agent: "a", tool: "t", kind: "k", description: { evil: 1 }, argsSummary: "s" }] }), /description/);
+  mustThrow("conditions wrong type", JSON.stringify({ ...good, capabilities: [{ agent: "a", tool: "t", kind: "k", description: "d", argsSummary: "s", conditions: 42 }] }), /conditions/);
+  mustThrow("source wrong type", JSON.stringify({ ...good, capabilities: [{ agent: "a", tool: "t", kind: "k", description: "d", argsSummary: "s", source: true }] }), /source/);
   mustThrow("effect.cls too long", JSON.stringify({ ...good, capabilities: [{ agent: "a", tool: "t", kind: "k", description: "d", argsSummary: "s", effect: { text: "t", cls: "x".repeat(65) } }] }), /effect\.cls/);
   mustThrow("oversized payload", "x".repeat(MAX_IMPORT_BYTES + 1), /too large/);
   mustThrow("checks over limit", JSON.stringify({ ...good, checks: Array.from({ length: 501 }, (_, i) => ({ code: "S1", id: "i" + i, status: "pass", consequence: "c", detail: null, ms: 1 })) }), /too long/);
