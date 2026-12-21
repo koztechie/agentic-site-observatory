@@ -1,0 +1,22 @@
+{
+  "brand": "Two Networks Partial",
+  "networks": [
+    {
+      "name": "partial_first",
+      "front_man": "helper",
+      "hocon": "./partial.network.json",
+      "description": "The only network this release checks."
+    },
+    {
+      "name": "remote_second",
+      "front_man": "other_agent",
+      "hocon": "http://127.0.0.1:18131/absent.network.json",
+      "description": "Declared only: other origin, never fetched by design."
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  }
+}

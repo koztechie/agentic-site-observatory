@@ -187,6 +187,33 @@ function onSubmit(event) {
 
 const BADGE = { pass: "PASS", fail: "FAIL", warn: "WARN", unverified: "UNVERIFIED" };
 
+/** Stage 3.3: show the checked network (name, front agent, URL, status) and,
+ *  when the manifest declares more than one, say plainly that only the first
+ *  one is checked — a partial audit must never look like a full one. */
+function renderNetworkLine(report) {
+  const box = document.getElementById("stream-network");
+  if (!box) return;
+  const n = report && report.meta && report.meta.networks;
+  if (!n || !Array.isArray(n.checked) || n.checked.length === 0) {
+    box.hidden = true;
+    box.replaceChildren();
+    return;
+  }
+  const c = n.checked[0];
+  box.replaceChildren();
+  const add = (cls, text) => {
+    const span = document.createElement("span");
+    if (cls) span.className = cls;
+    span.textContent = text;
+    box.appendChild(span);
+  };
+  add(null, `Network: ${c.name || "—"} · front agent: ${c.frontMan || "—"} · ${c.url || "—"} · status: ${c.status}`);
+  if (n.declared > 1) {
+    add("net-limit", ` This release checks the first declared network only (declared: ${n.declared}, checked: 1).`);
+  }
+  box.hidden = false;
+}
+
 /** Stage 3.1: effect classes come from a LOCAL allowlist — imported data
  *  never supplies a CSS class verbatim. */
 export const EFFECT_CLASS_ALLOW = new Set(["eff-read", "eff-write", "eff-irr", "eff-unknown"]);
@@ -457,6 +484,7 @@ function completeRun(result, urlKey) {
   });
 
   lastReport = buildReport(result, result.target);
+  renderNetworkLine(lastReport);
   els.download.hidden = false;
   const caps = lastReport.capabilities || [];
   renderCards(caps);
@@ -684,5 +712,6 @@ function renderReport(report) {
   const rev = document.getElementById("reverse");
   if (rev) rev.hidden = true; // an imported report carries no manifest for reverse info
   if (els.qaBlock) { els.qaLog.replaceChildren(); els.qaBlock.hidden = false; }
+  renderNetworkLine(report);
   setStatus(`Loaded report for ${report.url} (generated ${report.timestamp}).`, "ok");
 }

@@ -1,8 +1,10 @@
 # Observatory Report Format — SCHEMA
 
-Version: **1.1** (2026-12-21) · Status: draft, published for the community
+Version: **1.2** (2026-12-21) · Status: draft, published for the community
 1.1: check codes moved to Observatory's own `OBS-*` namespace with `sourceRuleId`/`sourceSection`
 links to the official rules (1.0 reports stay importable).
+1.2: `meta.networks` — how many networks the manifest **declares** vs how many this
+release **checks** (the first one); older exports stay importable.
 Part of [Agentic Site Observatory](https://github.com/koztechie/agentic-site-observatory) · Spec pin: see `docs/SPEC-COMMIT.txt`
 
 A machine-readable report of what an agentic website publishes. One URL in, one deterministic JSON out.
@@ -35,6 +37,13 @@ check mirrors (or `null` when there is none). Official runs are `check_site.mjs`
     "filesFetched": [                         // every file read, with outcome
       { "path": "/agent-manifest.json", "status": 200, "ms": 41 }
     ],
+    "networks": {                             // stage 3.3: declared vs checked
+      "declared": 2,                          // networks listed in the manifest
+      "checked": [                            // networks actually audited (first only)
+        { "name": "partial_first", "frontMan": "helper",
+          "url": "./partial.network.json", "status": "ok" }
+      ]
+    },
     "notice": "File-level checks mirror the spec's Stage-1 logic. The authoritative run is check_site.mjs."
   }
 }
@@ -51,6 +60,7 @@ Field rules:
 | `checks` | array | yes | one entry per executed check, ordered by `code` |
 | `capabilities` | array | yes | may be empty; empty = "none found in published files" |
 | `meta` | object | yes | provenance; `notice` must not be removed |
+| `meta.networks` | object | 1.2+ | `declared` = networks in the manifest, `checked` = networks actually audited with `{name, frontMan, url, status}`; **this release checks the first declared network only** — when `declared > 1` the UI states it explicitly; never present a partial audit as a full one |
 
 ## 2. CheckResult
 

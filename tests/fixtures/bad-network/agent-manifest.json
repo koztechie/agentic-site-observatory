@@ -1,0 +1,16 @@
+{
+  "brand": "Bad Network",
+  "networks": [
+    {
+      "name": "badnet",
+      "front_man": "helper",
+      "hocon": "./bad.network.json",
+      "description": "Network file is not JSON at all."
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  }
+}

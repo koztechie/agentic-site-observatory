@@ -27,7 +27,7 @@
 - **One real cross-site call** — through the compatible runtime, behind an explicit consent card
   that shows the exact recipient, payload and effect before anything is sent.
 - **Reproducible, machine-readable reports** — a standalone reusable component
-  (see [`components/report-format/`](components/report-format/), format v1.1).
+  (see [`components/report-format/`](components/report-format/), format v1.2).
 
 ## Why this is different
 
@@ -97,6 +97,10 @@ demo recipes for the full scenario (three terminals, partner, video order) are i
   **MOCK LLM — no real model**). Real LLM inference happens only if *you* add your own key
   (BYOK, stored in your browser); without one, the checker's `P2` real-model check stays
   `INFO` — we do not claim real-model inference was verified.
+- **One network per report.** If a manifest declares several networks, the report
+  checks the **first declared one** and states the `declared`/`checked` counts
+  explicitly (`meta.networks`) — it never presents itself as a full audit of all
+  networks.
 - **Some properties stay UNVERIFIED** by design: cross-origin reads the browser blocks,
   timeouts, and reference resolution for unknown agents/tools (official `N6`/`N8` territory)
   are outside our file-level checks.

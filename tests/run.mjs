@@ -102,6 +102,24 @@ const FIXTURES = [
     expect: { ...u({ "OBS-S1": "warn", "OBS-M1": "pass", "OBS-M2": "pass", "OBS-M3": "pass", "OBS-N1": "pass", "OBS-N2": "pass", "OBS-N3": "pass", "OBS-N4": "pass", "OBS-N5": "pass", "OBS-B1": "pass", "OBS-F1": "pass", "OBS-R1": "pass" }) },
   },
   {
+    name: "two-networks-partial — 2 declared, only the first checked (transparent limit)",
+    dir: "two-networks-partial", port: 18110, cors: true,
+    expect: { ...u({ "OBS-S1": "warn", "OBS-M1": "pass", "OBS-M2": "pass", "OBS-M3": "pass", "OBS-N1": "pass", "OBS-N2": "pass", "OBS-N3": "pass", "OBS-N4": "pass", "OBS-N5": "pass", "OBS-B1": "pass", "OBS-F1": "pass", "OBS-R1": "pass" }) },
+    expectNetworks: { declared: 2, checkedLen: 1, checkedName: "partial_first", checkedStatus: "ok" },
+  },
+  {
+    name: "dup-networks — duplicate network names fail OBS-M3 (first still loads)",
+    dir: "dup-networks", port: 18111, cors: true,
+    expect: { ...u({ "OBS-S1": "warn", "OBS-M1": "pass", "OBS-M2": "pass", "OBS-M3": "fail", "OBS-N1": "pass", "OBS-N2": "pass", "OBS-N3": "pass", "OBS-N4": "pass", "OBS-N5": "pass", "OBS-B1": "pass", "OBS-F1": "pass", "OBS-R1": "pass" }) },
+    expectNetworks: { declared: 2, checkedLen: 1, checkedName: "dup_net", checkedStatus: "ok" },
+  },
+  {
+    name: "bad-network — invalid JSON network -> OBS-N1 fail, grounding unconfirmable (N4 fail), peers unverified",
+    dir: "bad-network", port: 18112, cors: true,
+    expect: { ...u({ "OBS-S1": "warn", "OBS-M1": "pass", "OBS-M2": "pass", "OBS-M3": "pass", "OBS-N1": "fail", "OBS-N2": "pass", "OBS-N3": "pass", "OBS-N4": "fail", "OBS-N5": "unverified", "OBS-B1": "pass", "OBS-F1": "pass", "OBS-R1": "pass" }) },
+    expectNetworks: { declared: 1, checkedLen: 1, checkedName: "badnet", checkedStatus: "not-json" },
+  },
+  {
     name: "broken — 3 fails (OBS-N3 substitution, OBS-N4 no grounding, OBS-R1 no runtime) + N2 warn",
     dir: "broken", port: 18106, cors: true,
     expect: { ...u({ "OBS-S1": "warn", "OBS-M1": "pass", "OBS-M2": "pass", "OBS-M3": "pass", "OBS-N1": "pass", "OBS-N2": "warn", "OBS-N3": "fail", "OBS-N4": "fail", "OBS-N5": "pass", "OBS-B1": "pass", "OBS-F1": "pass", "OBS-R1": "fail" }) },
@@ -145,6 +163,25 @@ try {
       for (const d of diffs) console.log(`      ${d}`);
     } else {
       console.log(`ok    ${f.name}`);
+    }
+
+    // stage 3.3: declared-vs-checked network accounting must be honest
+    if (f.expectNetworks) {
+      const meta = buildReport(result, url).meta.networks || {};
+      const checked = Array.isArray(meta.checked) ? meta.checked : [];
+      const c0 = checked[0] || {};
+      const np = [];
+      if (meta.declared !== f.expectNetworks.declared) np.push(`declared: expected ${f.expectNetworks.declared}, got ${meta.declared}`);
+      if (checked.length !== f.expectNetworks.checkedLen) np.push(`checked count: expected ${f.expectNetworks.checkedLen}, got ${checked.length}`);
+      if (f.expectNetworks.checkedName !== undefined && c0.name !== f.expectNetworks.checkedName) np.push(`checked name: expected ${f.expectNetworks.checkedName}, got ${c0.name}`);
+      if (f.expectNetworks.checkedStatus !== undefined && c0.status !== f.expectNetworks.checkedStatus) np.push(`checked status: expected ${f.expectNetworks.checkedStatus}, got ${c0.status}`);
+      if (np.length) {
+        failed += 1;
+        console.log(`FAIL  ${f.name} [meta.networks]`);
+        for (const d of np) console.log(`      ${d}`);
+      } else {
+        console.log(`ok    ${f.name} [meta.networks: declared=${meta.declared}, checked=${checked.length} (${c0.name}/${c0.status})]`);
+      }
     }
   }
 

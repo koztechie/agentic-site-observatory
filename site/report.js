@@ -4,7 +4,7 @@
 
 import { extractCapabilities } from "./capabilities.js";
 
-export const SCHEMA_VERSION = "1.1";
+export const SCHEMA_VERSION = "1.2";
 // Keep in sync with docs/SPEC-COMMIT.txt
 export const SPEC_COMMIT = "b33d11b22326668f030ab7496083980b0b6fc5db";
 export const CHECKER = { id: "observatory-file-checks", version: "1.0.0" };
@@ -40,8 +40,28 @@ export function buildReport(result, targetUrl) {
         status: typeof a.status === "number" ? a.status : null,
         ms: a.ms ?? null,
       })),
+      // Stage 3.3: how many networks the manifest DECLARES vs how many this
+      // release actually CHECKS (the first one) — never pretend otherwise.
+      networks: networkSummary(result.site),
       notice: NOTICE,
     },
+  };
+}
+
+/** Declared-vs-checked summary for meta.networks (stage 3.3). */
+function networkSummary(site) {
+  const declared = (site && site.declaredNetworks) || [];
+  const first = declared[0];
+  if (!first) return { declared: declared.length, checked: [] };
+  const net = site.network;
+  return {
+    declared: declared.length,
+    checked: [{
+      name: first.name || null,
+      frontMan: first.frontMan || null,
+      url: (net && net.kind === "ok" && net.url) || first.hocon || null,
+      status: !net ? "not loaded" : net.kind === "ok" ? "ok" : net.kind,
+    }],
   };
 }
 
@@ -76,7 +96,7 @@ export function reportForCompare(report) {
  * validation + normalization — the result is a fresh object containing only
  * known fields, in buildReport()'s key order (byte-exact round-trip).
  */
-export const SUPPORTED_SCHEMA_VERSIONS = ["1.0", SCHEMA_VERSION]; // 1.0 = pre-sourceRuleId exports stay readable
+export const SUPPORTED_SCHEMA_VERSIONS = ["1.0", "1.1", SCHEMA_VERSION]; // older exports stay readable
 export const MAX_IMPORT_BYTES = 1_000_000; // 1 MB, checked before parsing
 const MAX_CHECKS = 500;
 const MAX_CAPS = 300;
@@ -224,7 +244,31 @@ export function parseReport(text) {
       checkerVersion: str(data.meta.checkerVersion, "meta.checkerVersion", { max: 32, fallback: "" }),
       durationMs: numOrNull(data.meta.durationMs, "meta.durationMs"),
       filesFetched: filesFetched.map(normalizeFile),
+      ...(data.meta.networks !== undefined ? { networks: normalizeNetworks(data.meta.networks) } : {}),
       notice: data.meta.notice,
     },
+  };
+}
+
+function normalizeNetworks(n) {
+  if (!n || typeof n !== "object" || Array.isArray(n)) throw new Error("meta.networks: expected an object");
+  if (typeof n.declared !== "number" || n.declared < 0 || n.declared > 100) {
+    throw new Error("meta.networks.declared: expected a number between 0 and 100");
+  }
+  const checked = Array.isArray(n.checked) ? n.checked : [];
+  if (checked.length > 20) throw new Error("meta.networks.checked: too long");
+  return {
+    declared: n.declared,
+    checked: checked.map((c, i) => {
+      if (!c || typeof c !== "object" || Array.isArray(c)) {
+        throw new Error(`meta.networks.checked[${i}]: expected an object`);
+      }
+      return {
+        name: nullableStr(c.name, `meta.networks.checked[${i}].name`),
+        frontMan: nullableStr(c.frontMan, `meta.networks.checked[${i}].frontMan`),
+        url: nullableStr(c.url, `meta.networks.checked[${i}].url`),
+        status: str(c.status, `meta.networks.checked[${i}].status`, { max: 64 }),
+      };
+    }),
   };
 }

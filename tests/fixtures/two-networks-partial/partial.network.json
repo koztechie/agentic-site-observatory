@@ -1,0 +1,18 @@
+{
+  "metadata": {
+    "description": "Clean network: one agent, one grounded website action reference."
+  },
+  "llm_config": {
+    "model_name": "alibaba/qwen3.8-flash"
+  },
+  "tools": [
+    {
+      "name": "helper",
+      "function": {
+        "description": "Answers questions from the page state."
+      },
+      "instructions": "Answer only from tool results.",
+      "tools": ["website_get_state"]
+    }
+  ]
+}

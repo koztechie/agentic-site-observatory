@@ -58,6 +58,10 @@ check names the official rule it mirrors (`sourceRuleId` + spec section) — off
 conformance output is only ever `check_site.mjs` (Node + Chrome), which this site does not
 execute.
 
+**Scope note.** If a manifest declares several networks, this release checks the
+**first declared one** and states the declared-vs-checked counts in the report —
+a partial audit is labelled as one, never presented as complete.
+
 **This report is not a certificate.** *Conformance is not trust; consent is not safety.*
 Every report states facts, conditions and consequences only — never a safety verdict, never
 a claim about the publisher beyond what the published files show.
@@ -75,7 +79,7 @@ a claim about the publisher beyond what the published files show.
 
 **Open source and reuse.** Original code is MIT; the bundled browser runtime is Apache-2.0
 (modifications listed). The **report format is a standalone, reusable component** —
-`components/report-format/` ships schema v1.1 with a reference parser/serializer whose
+`components/report-format/` ships schema v1.2 with a reference parser/serializer whose
 import is hardened against malformed or hostile JSON, and whose export→import round-trip is
 byte-exact (covered by the test suite).
 

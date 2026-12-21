@@ -105,6 +105,16 @@ export async function inspectSite(rawUrl) {
     attempts.push(result);
 
     if (result.kind === "ok") {
+      // Stage 3.3: record EVERY declared network (spec allows several) even
+      // though this release loads only the first one — the report shows the
+      // declared/checked counts instead of pretending to audit them all.
+      const declared = (Array.isArray(result.data && result.data.networks) ? result.data.networks : [])
+        .map((n, i) => ({
+          index: i,
+          name: n && typeof n.name === "string" ? n.name : "",
+          frontMan: n && typeof n.front_man === "string" ? n.front_man : "",
+          hocon: n && typeof n.hocon === "string" ? n.hocon : "",
+        }));
       let network = null;
       const hocon = result.data && result.data.networks && result.data.networks[0] && result.data.networks[0].hocon;
       if (typeof hocon === "string" && hocon) {
@@ -115,7 +125,7 @@ export async function inspectSite(rawUrl) {
           network = { kind: "not-json", url: String(hocon), ms: 0, preview: "unresolvable hocon reference" };
         }
       }
-      return { state: "found", manifest: result, network, attempts, target: clean.url.href };
+      return { state: "found", manifest: result, network, declaredNetworks: declared, attempts, target: clean.url.href };
     }
     if (result.kind === "not-json") {
       return { state: "not-agent", attempt: result, attempts, target: clean.url.href };

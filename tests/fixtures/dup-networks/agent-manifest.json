@@ -1,0 +1,22 @@
+{
+  "brand": "Dup Networks",
+  "networks": [
+    {
+      "name": "dup_net",
+      "front_man": "helper",
+      "hocon": "./dup.network.json",
+      "description": "first"
+    },
+    {
+      "name": "dup_net",
+      "front_man": "helper",
+      "hocon": "./dup2.network.json",
+      "description": "duplicate name"
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  }
+}

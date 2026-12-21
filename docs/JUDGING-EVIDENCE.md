@@ -35,7 +35,7 @@ Potential Impact · Quality of the Idea). Усі дати — 2026, повні �
 |---|---|
 | **Конкретна проблема + аудиторія** | Writeup: секції *The problem* і *Who it is for* (розробники сайтів/runtime + інтеграційні команди; дослідники — secondary) — `docs/writeup-devpost.md` |
 | **Економія часу / менше невизначеності при інтеграції** | Повний аналіз стороннього сайту за **~0.7 s** у браузері (репетиція, `DEMO-SCRIPT`) замість ручного читання файлів; умови виклику (effects/conditions/`allowed_peers`) видно ДО інтеграції (картки); точний payload до consent (2.4) → Use case №2 у writeup |
-| **Формат звіту як окремий компонент** | `components/report-format/` — SCHEMA **v1.1** (поля, семантика статусів, реєстр кодів), референс-реалізація `site/report.js` (parse/serialize/normalize) |
+| **Формат звіту як окремий компонент** | `components/report-format/` — SCHEMA **v1.2** (поля, семантика статусів, реєстр кодів, declared-vs-checked мереж), референс-реалізація `site/report.js` (parse/serialize/normalize) |
 | **Прямий доступ до source, schema, прикладів** | README *Links* + *Repository layout*; репозиторій; `components/report-format/SCHEMA.md`; фікстури-приклади `tests/fixtures/` (valid/broken/no-cors/… + вендорена pizza); демо-рецепти `docs/DEMO-URL.md` |
 | **Як інші evaluator-и/CI можуть використати формат** | Звіт — **детермінований JSON**: byte-exact export→import і «two runs identical (timings as metadata)» у `npm test`; жорстка валідація імпорту (14 негативів: schemaVersion/status/типи/розмір) — можна крутити в CI як `node tests/run.mjs` (самодостатній, Node 22, 0 залежностей); `reportForCompare()` — умовне порівняння двох прогонів |
 
