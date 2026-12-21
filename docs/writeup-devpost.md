@@ -25,9 +25,10 @@ owning agent, effect — read/write/irreversible, conditions), under **which con
 payload, effect and key routing are shown *before* you press **Call partner**; after the call
 the answer comes back tagged with its provenance (`origin` / `network` / `agent`).
 
-**Who it is for.** Primarily developers of agentic websites and browser runtimes, and
-integration teams deciding whether to connect a partner site; researchers comparing published
-agent artifacts are a secondary audience.
+**Who it is for.** The primary audience is **owners and developers of agentic websites** —
+the people who publish the manifest and need to know what a visitor's agent will actually see.
+Secondary: **integration teams** deciding whether to connect a partner network, and
+**researchers/evaluators** who need portable evidence of what a site publishes.
 
 **Workflow.** `URL → discovery (public files) → file-level checks → capability cards →
 consent card → cross-site invocation → evidence report (exportable JSON)`.
@@ -68,16 +69,24 @@ a partial audit is labelled as one, never presented as complete.
 Every report states facts, conditions and consequences only — never a safety verdict, never
 a claim about the publisher beyond what the published files show.
 
-**Concrete uses.**
+**Concrete uses — one scenario per audience.**
 
-1. **Pre-flight your own site before you publish it:** paste your URL and see in seconds
-   whether the manifest resolves, CORS lets foreign callers read it, `front_man` is valid and
-   no secrets leaked into public files — each failure with its consequence for a caller.
-2. **Evaluate a partner before you integrate:** read the partner's capability cards
-   (arguments, effects, conditions, `allowed_peers`), then run one consent-gated test call
-   and keep the provenance-tagged answer as evidence.
-3. **File an actionable bug report:** export the deterministic JSON report (or the reverse
-   "who can call this site" view) and attach it — the maintainer sees the same facts you saw.
+1. **Site owner — see what is published, what outsiders cannot read, and what to fix.**
+   Paste your own URL before you ship: in seconds the report shows whether the manifest
+   resolves, whether a foreign browser can read it (CORS), whether `front_man` is valid and
+   whether any secret leaked into public files — every failure stated as the consequence for
+   a caller, so you know exactly what to fix.
+2. **Agent-runtime developer — see which capabilities exist and under which conditions third
+   parties may call them.** Capability cards give the tool, its argument schema, the owning
+   agent, the effect (read/write/irreversible) and the conditions; the reverse view answers
+   *who can call this site* — everything needed before wiring a peer into your runtime.
+3. **Integration team — verify cross-origin discovery, consent and practical compatibility.**
+   Confirm the partner's manifest and network load from your origin, read the consent card
+   (exact payload, effect, key routing) before anything is sent, then make one gated test call
+   and keep the provenance-tagged answer as compatibility evidence.
+4. **Researcher / evaluator — take away a portable JSON report.** Export the deterministic
+   report (schema v1.2, pinned spec commit, per-check `sourceRuleId` and explicit status
+   semantics): diffable, archiveable evidence with a reproducible test suite behind it.
 
 **Open source and reuse.** Original code is MIT; the bundled browser runtime is Apache-2.0
 (modifications listed). The **report format is a standalone, reusable component** —
@@ -128,7 +137,7 @@ all in the repository, no accounts, no backend, no keys required.
 | Реальний invocation ≠ mock-модель (окремо) | *Real cross-site invocation — and a separate statement…* |
 | проти офіційного чекера | *How this differs…* |
 | Не сертифікат безпеки | *This report is not a certificate* |
-| 2–3 приклади користі | *Concrete uses* (3 шт) |
+| Сценарії для кожної аудиторії | *Concrete uses — one scenario per audience* (4 шт) |
 | Open-source + reuse format | *Open source and reuse* |
 | Посилання (demo/repo/licenses/format) | *Links* |
 | Результати чекера/тестів із датами | *Verification* (2026-12-21, b33d11b, 9 fixtures, ≤1:55) |

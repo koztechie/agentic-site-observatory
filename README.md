@@ -119,6 +119,15 @@ demo recipes for the full scenario (three terminals, partner, video order) are i
   stays `UNVERIFIED`, never masked as a pass.
 - **No safety claims, ever** — reports state facts, conditions and consequences only.
 
+## Who it's for
+
+- **Site owners** — see what is published, what outsiders cannot read, and what to fix.
+- **Agent-runtime developers** — which capabilities exist, and under what conditions
+  third parties can call them.
+- **Integration teams** — verify cross-origin discovery, consent and practical
+  compatibility before connecting a partner network.
+- **Researchers & evaluators** — a portable, versioned JSON report as evidence.
+
 ## Built on
 
 - [Open Agentic Web specification](https://github.com/cognizant-ai-labs/agentic-web)
