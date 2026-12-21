@@ -3,7 +3,7 @@
 // Statuses: pass | fail | warn | unverified — unverified is never promoted to pass.
 // No trust claims anywhere: consequences state effects on a CALLER, never safety verdicts.
 
-import { inspectSite, fetchFile, fetchExists } from "./fetcher.js";
+import { inspectSite, fetchFile, fetchExists, beginAudit } from "./fetcher.js";
 
 // Mirrors components/report-format/SCHEMA.md §4 — keep in sync.
 const CONSEQUENCE = {
@@ -73,6 +73,7 @@ function isLoopback(url) {
 /** Run every file-level check against one target URL. Never throws.
  *  With {onCheck}, each result is reported the moment it completes — the UI streams. */
 export async function runChecks(rawUrl, { onCheck } = {}) {
+  beginAudit(); // stage 3.4: per-audit fetch/time budget starts here
   const site = await inspectSite(rawUrl);
   if (site.state === "invalid") return { state: "invalid", reason: site.reason, checks: [] };
 
@@ -100,7 +101,12 @@ export async function runChecks(rawUrl, { onCheck } = {}) {
   else if (site.state === "no-files" || site.state === "not-agent") {
     push(mk("OBS-M1", "fail", site.state === "not-agent" ? `${site.attempt.url} returned HTML, not a manifest` : "404 at every known location", site.attempt && site.attempt.ms));
   } else {
-    push(mk("OBS-M1", "unverified", site.state === "unreadable" ? "cross-origin read blocked — existence unknown" : "no response within 8 s", 0));
+    const why = site.state === "unreadable"
+      ? (site.last && site.last.kind === "too-large" ? "response too large for a browser audit — existence unknown"
+        : site.last && site.last.kind === "budget" ? "audit budget exceeded — existence unknown"
+        : "cross-origin read blocked — existence unknown")
+      : "no response within 8 s";
+    push(mk("OBS-M1", "unverified", why, 0));
   }
 
   // M2 — cross-origin readability (proven only when the read itself was cross-origin)
@@ -136,6 +142,9 @@ export async function runChecks(rawUrl, { onCheck } = {}) {
     const k = site.network.kind;
     if (k === "cors-or-network") push(mk("OBS-N1", "unverified", "cross-origin read blocked", site.network.ms));
     else if (k === "timeout") push(mk("OBS-N1", "unverified", "no response within 8 s", site.network.ms));
+    else if (k === "too-large") push(mk("OBS-N1", "unverified", `response too large for a browser audit at ${site.network.url}`, site.network.ms));
+    else if (k === "budget") push(mk("OBS-N1", "unverified", `audit budget exceeded at ${site.network.url}`, site.network.ms));
+    else if (k === "private-redirect") push(mk("OBS-N1", "unverified", `redirected to a private address from ${site.network.url}`, site.network.ms));
     else push(mk("OBS-N1", "fail", `${k} at ${site.network.url}`, site.network.ms));
   } else if (manifestOk) push(mk("OBS-N1", "unverified", "manifest has no resolvable hocon"));
   else push(mk("OBS-N1", "unverified", "no manifest"));
@@ -193,7 +202,7 @@ export async function runChecks(rawUrl, { onCheck } = {}) {
       const bridgeUrl = new URL(bridgePath, site.manifest.url).href;
       const b = await fetchExists(bridgeUrl);
       if (b.kind === "ok") push(mk("OBS-B1", "pass", bridgeUrl, b.ms));
-      else if (b.kind === "cors-or-network" || b.kind === "timeout") push(mk("OBS-B1", "unverified", `${b.kind} at ${bridgeUrl}`, b.ms));
+      else if (["cors-or-network", "timeout", "too-large", "budget", "private-redirect"].includes(b.kind)) push(mk("OBS-B1", "unverified", `${b.kind} at ${bridgeUrl}`, b.ms));
       else push(mk("OBS-B1", "fail", `${b.kind} at ${bridgeUrl}`, b.ms));
     } else push(mk("OBS-B1", "pass", "no actions declared — nothing to share", elapsed()));
   } else push(mk("OBS-B1", "unverified", "no manifest"));
@@ -220,7 +229,7 @@ export async function runChecks(rawUrl, { onCheck } = {}) {
       if (r2.kind === "ok") { rtUrl = alt; r = r2; }
     }
     if (r.kind === "ok") push(mk("OBS-R1", "pass", rtUrl, r.ms));
-    else if (r.kind === "cors-or-network" || r.kind === "timeout") push(mk("OBS-R1", "unverified", `${r.kind} at ${rtUrl}`, r.ms));
+    else if (["cors-or-network", "timeout", "too-large", "budget", "private-redirect"].includes(r.kind)) push(mk("OBS-R1", "unverified", `${r.kind} at ${rtUrl}`, r.ms));
     else push(mk("OBS-R1", "fail", `${r.kind} at ${rtUrl}`, r.ms));
   }
 

@@ -19,11 +19,14 @@ import { join, extname, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../tests/fixtures/", import.meta.url));
-const RUNNER_ORIGIN = "http://runner.test";
+// The harness page itself runs on loopback (explicit local mode, stage 3.4);
+// fixtures on 127.0.0.1:<port> remain CROSS-origin to it (different host), so
+// the CORS shim below still applies.
+const RUNNER_ORIGIN = "http://localhost";
 const BREAK = process.argv.includes("--break");
 
 // --- browser environment polyfills -----------------------------------------
-globalThis.location = { origin: RUNNER_ORIGIN, href: `${RUNNER_ORIGIN}/` };
+globalThis.location = { origin: RUNNER_ORIGIN, href: `${RUNNER_ORIGIN}/`, hostname: "localhost" };
 
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
@@ -471,6 +474,85 @@ try {
     console.log("ok    safe report import — schema/status/size/type validation, byte-exact round-trip, effect-class allowlist, render uses no innerHTML/handlers (payload stays inert text), UI regressions 37/42/43 present, PASS/FAIL row wording");
   }
 }
+
+// --- stage 3.4: browser loading limits ---------------------------------------
+{
+  const problems = [];
+  const { sanitizeUrl, isPrivateTarget, isLocalMode, fetchFile, beginAudit,
+          MAX_RESPONSE_BYTES, MAX_AUDIT_FETCHES } = await import("../site/fetcher.js");
+
+  // (a) schemes: only http/https survive sanitizeUrl
+  for (const bad of ["file:///etc/passwd", "javascript:alert(1)", "ftp://x.example/"]) {
+    if (sanitizeUrl(bad).ok) problems.push(`scheme accepted: ${bad}`);
+  }
+  if (!sanitizeUrl("https://example.com/").ok) problems.push("https://example.com rejected");
+
+  // (b) obvious private/loopback/link-local literals
+  const priv = ["http://127.0.0.1:8080/", "http://localhost/", "http://10.1.2.3/",
+                "http://192.168.1.1/", "http://169.254.1.1/", "http://172.16.0.1/",
+                "http://0.0.0.0/", "http://2130706433/", "http://[::1]/", "http://[fd00::1]/",
+                "http://[fe80::1]/", "not a url at all"];
+  const pub = ["https://example.com/", "https://mp-guesthouse-partner.netlify.app/",
+               "http://172.32.0.1/", "https://8.8.8.8/"];
+  for (const u of priv) if (!isPrivateTarget(u)) problems.push(`private accepted: ${u}`);
+  for (const u of pub) if (isPrivateTarget(u)) problems.push(`public rejected: ${u}`);
+
+  // (c) public mode refuses loopback targets with a clear reason; local mode allows them
+  const realHost = globalThis.location.hostname;
+  globalThis.location.hostname = "koztechie.github.io"; // simulate the deployed page
+  if (isLocalMode()) problems.push("public page wrongly in local mode");
+  const gated = await runChecks("http://127.0.0.1:18199/");
+  if (gated.state !== "invalid" || !/local mode/.test(gated.reason || "")) {
+    problems.push(`public-mode gate failed: ${gated.state} ${gated.reason || ""}`);
+  }
+  globalThis.location.hostname = realHost;             // back to local mode
+
+  // (d) per-response size cap + (f) final-URL private re-check after redirect
+  const bigBody = JSON.stringify({ pad: "x".repeat(MAX_RESPONSE_BYTES + 1000) });
+  const srvA = createServer((req, res) => {
+    res.setHeader("Access-Control-Allow-Origin", "*"); // harness CORS shim applies to cross-origin tests
+    if (req.url === "/big") {
+      res.writeHead(200, { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(bigBody) });
+      res.end(bigBody);
+    } else if (req.url === "/rp") {
+      res.writeHead(302, { Location: "http://127.0.0.1:18198/ok" }); res.end();
+    } else { res.writeHead(200, { "Content-Type": "application/json" }); res.end("{}"); }
+  });
+  const srvB = createServer((req, res) => { res.setHeader("Access-Control-Allow-Origin", "*"); res.writeHead(200, { "Content-Type": "application/json" }); res.end("{}"); });
+  await new Promise((r) => srvA.listen(18197, "127.0.0.1", r));
+  await new Promise((r) => srvB.listen(18198, "127.0.0.1", r));
+  try {
+    const big = await fetchFile("http://127.0.0.1:18197/big");
+    if (big.kind !== "too-large") problems.push(`size cap failed: kind=${big.kind}`);
+    // public hostname so the private-final-URL rule applies (fetchFile itself
+    // does not gate the initial URL — inspectSite does)
+    globalThis.location.hostname = "koztechie.github.io";
+    const rp = await fetchFile("http://127.0.0.1:18197/rp");
+    if (rp.kind !== "private-redirect") problems.push(`redirect re-check failed: kind=${rp.kind} url=${rp.url}`);
+    globalThis.location.hostname = realHost;
+
+    // (e) per-audit fetch-count budget
+    beginAudit();
+    let lastKind = null;
+    for (let i = 0; i < MAX_AUDIT_FETCHES + 1; i++) {
+      lastKind = (await fetchFile("http://127.0.0.1:18197/ok")).kind;
+    }
+    if (lastKind !== "budget") problems.push(`fetch budget failed: last kind=${lastKind}`);
+    beginAudit(); // reset for any later run
+  } finally {
+    srvA.close(); srvB.close();
+    globalThis.location.hostname = realHost;
+  }
+
+  if (problems.length) {
+    failed += 1;
+    console.log("FAIL  browser loading limits");
+    for (const pr of problems) console.log(`      ${pr}`);
+  } else {
+    console.log("ok    browser loading limits — schemes, private/public gate (public mode), 5MB response cap, redirect final-URL check, 40-fetch audit budget");
+  }
+}
+
 
 
 if (failed) {

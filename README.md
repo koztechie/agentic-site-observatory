@@ -106,6 +106,15 @@ demo recipes for the full scenario (three terminals, partner, video order) are i
   are outside our file-level checks.
 - **The public partner** is a configuration-modified copy of a spec-repo example
   ([`docs/RISKS.md`](docs/RISKS.md), stages 30/38).
+- **Bounded browser loading, no full SSRF shield.** Every downloaded response
+  is capped at 5 MB, each audit at 40 fetches / 30 s, and one network per run
+  (the first declared — see above). Only `http(s)` targets are accepted;
+  obvious loopback/private/link-local addresses are refused unless **you run
+  the site itself locally** (explicit local mode), and final URLs after
+  redirects are re-checked. This is *not* a complete DNS-rebinding/SSRF
+  protection: we refuse obvious literals and rely on the browser's
+  CORS/same-origin model — no CORS bypass, no proxy; anything unreadable
+  stays `UNVERIFIED`, never masked as a pass.
 - **No safety claims, ever** — reports state facts, conditions and consequences only.
 
 ## Built on
