@@ -8,12 +8,14 @@
 
 ## Текст заявки (копіювати у форму)
 
-### Agentic Site Observatory — see what an agentic website exposes before you call it
+### Agentic Site Observatory
 
-**The problem.** Before an agent acts on a website — or before your users' agents touch one —
-nobody can see what that site actually exposes: which capabilities are published, under what
-conditions, and exactly what a call would send. Conformance checkers answer pass/fail; they do
-not give a caller the day-to-day view needed to decide whether to connect.
+**Agentic Site Observatory turns an agentic website's public declarations into inspectable evidence: what it exposes, who can call it, under which conditions, and what happens when another agent actually calls it.**
+
+**The problem.** A public manifest shows the site's declarations, but not the full picture:
+which of those capabilities can actually be called, under what conditions, and what a
+cross-site interaction will really send and do. Conformance checkers answer pass/fail — they
+do not give a caller the day-to-day view needed to decide whether to connect.
 
 **What Observatory gives you — a caller-side view.** Paste any URL and the site reads the
 target's public agent files **in your browser** and shows: what the site **declares**

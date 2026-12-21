@@ -1,6 +1,6 @@
 # Agentic Site Observatory
 
-**Know what an agentic website exposes, under what conditions, and what happens when you call it.**
+**Agentic Site Observatory turns an agentic website's public declarations into inspectable evidence: what it exposes, who can call it, under which conditions, and what happens when another agent actually calls it.**
 
 **[Live demo](https://koztechie.github.io/agentic-site-observatory/)** ·
 **[Mirror](https://agentic-site-observatory.netlify.app)** ·
@@ -31,14 +31,16 @@
 
 ## Why this is different
 
-- **It complements the conformance checker, it does not replace it.** The official
-  `check_site.mjs` says *pass/fail*; Observatory explains **what each failure means for a
-  caller**, which properties are merely *unverified*, and under which conditions — in the
-  browser, for any URL you paste, in seconds.
-- **Discovery, not just verdicts** — capability cards (arguments, owners, effects, conditions)
-  and the reverse direction: *who can call this site*.
-- **Consent you can read** — the cross-site call shows the exact payload and key routing before
-  you press Call; Cancel sends nothing (measured: zero requests).
+- **Not a pass/fail verdict — caller-facing evidence.** The official `check_site.mjs` says
+  *pass/fail*; Observatory explains **what each failure means for a caller**, which properties
+  are merely *unverified*, and under which conditions — in the browser, for any URL, in seconds.
+  It **complements** that checker; it does not replace it.
+- **Capability cards** (arguments, owners, effects, conditions) **and the reverse direction** —
+  *who can call this site*, not just what it claims.
+- **An exportable, reproducible report** — deterministic JSON you can diff, attach to an issue
+  or feed to your own tooling (`components/report-format/`, schema v1.2).
+- **A real, consent-gated partner invocation** — the exact payload and key routing are shown
+  before you press Call; Cancel sends nothing (measured: zero requests).
 - **Honest by construction** — `OBS-*` codes are Observatory's own diagnostics, not relabeled
   official results; *conformance is not trust; consent is not safety*.
 
