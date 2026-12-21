@@ -207,8 +207,18 @@ export async function runChecks(rawUrl, { onCheck } = {}) {
 
   // R1 — browser runtime present (independent of the manifest)
   {
-    const rtUrl = `${target.origin}/runtime/index.js`;
-    const r = await fetchExists(rtUrl);
+    // Stage 8.3: derive the base from the TARGET URL (same convention as
+    // fetcher.candidateUrls) — target.origin alone drops the subpath on
+    // GitHub Pages project sites and produced a false FAIL there.
+    const base = target.href.endsWith("/") ? target.href : `${target.href}/`;
+    let rtUrl = `${base}runtime/index.js`;
+    let r = await fetchExists(rtUrl);
+    if (r.kind === "not-found") {
+      // fallback: legacy layout with the runtime at the origin root
+      const alt = `${target.origin}/runtime/index.js`;
+      const r2 = await fetchExists(alt);
+      if (r2.kind === "ok") { rtUrl = alt; r = r2; }
+    }
     if (r.kind === "ok") push(mk("OBS-R1", "pass", rtUrl, r.ms));
     else if (r.kind === "cors-or-network" || r.kind === "timeout") push(mk("OBS-R1", "unverified", `${r.kind} at ${rtUrl}`, r.ms));
     else push(mk("OBS-R1", "fail", `${r.kind} at ${rtUrl}`, r.ms));
