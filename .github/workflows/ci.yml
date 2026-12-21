@@ -35,21 +35,17 @@ jobs:
           echo "all JSON files parse"
 
       - name: Report JSON Schema validation (runs when schema.json is added)
-        # components/report-format/SCHEMA.md is the human spec. When a machine
-        # schema lands as schema.json plus an example report, this step
-        # validates the example automatically; until then it just skips.
+        # components/report-format/SCHEMA.md is the human spec; the machine
+        # schema + real example reports live next to it and are validated here.
         run: |
-          if [ -f components/report-format/schema.json ]; then
-            node -e 'JSON.parse(require("fs").readFileSync("components/report-format/schema.json","utf8")); console.log("schema.json parses")'
-            if [ -f components/report-format/examples/report.json ]; then
-              npx --yes ajv-cli@5 validate \
-                -s components/report-format/schema.json \
-                -d components/report-format/examples/report.json
-            else
-              echo "schema.json present, no examples/report.json yet — add one to enable validation"
-            fi
+          if [ -f components/report-format/observatory-report.schema.json ]; then
+            node -e 'JSON.parse(require("fs").readFileSync("components/report-format/observatory-report.schema.json","utf8")); console.log("schema.json parses")'
+            npx --yes ajv-cli@5 validate \
+              -s components/report-format/observatory-report.schema.json \
+              -d "components/report-format/examples/*.json"
+            echo "all example reports validate against the schema"
           else
-            echo "no components/report-format/schema.json yet — step skipped (SCHEMA.md is the human-readable spec)"
+            echo "no machine schema yet — step skipped (SCHEMA.md is the human-readable spec)"
           fi
 
       - name: Secret scan (fails the build on real-looking secrets)

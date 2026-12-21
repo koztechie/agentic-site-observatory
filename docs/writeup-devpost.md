@@ -90,7 +90,7 @@ a claim about the publisher beyond what the published files show.
 
 **Open source and reuse.** Original code is MIT; the bundled browser runtime is Apache-2.0
 (modifications listed). The **report format is a standalone, reusable component** —
-`components/report-format/` ships schema v1.2 with a reference parser/serializer whose
+[`components/report-format/`](https://github.com/koztechie/agentic-site-observatory/tree/main/components/report-format) ships schema v1.2, a machine-readable JSON Schema and three real example reports with a reference parser/serializer whose
 import is hardened against malformed or hostile JSON, and whose export→import round-trip is
 byte-exact (covered by the test suite).
 
@@ -98,7 +98,7 @@ byte-exact (covered by the test suite).
 Live demo: https://koztechie.github.io/agentic-site-observatory/ ·
 Mirror: https://agentic-site-observatory.netlify.app ·
 Repository: https://github.com/koztechie/agentic-site-observatory ·
-Report format: `components/report-format/` ·
+Report format: [components/report-format](https://github.com/koztechie/agentic-site-observatory/tree/main/components/report-format) (SCHEMA + JSON Schema + examples) ·
 Licenses: MIT (`LICENSE`) + Apache-2.0 (`site/runtime/LICENSE.txt`,
 `THIRD_PARTY_NOTICES.md`).
 

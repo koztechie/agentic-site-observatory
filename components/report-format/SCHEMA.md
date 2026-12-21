@@ -20,6 +20,18 @@ check mirrors (or `null` when there is none). Official runs are `check_site.mjs`
 
 ---
 
+## Status and contract
+
+**Status: DRAFT contract.** The field set below is stable for the whole `1.x` line and is
+shipped with a machine schema — [`observatory-report.schema.json`](observatory-report.schema.json) —
+plus three real example reports in [`examples/`](examples/) (passing, failing,
+partial/unverified). A future `stable` declaration will only mean: no field has been
+renamed or removed within `1.x`.
+
+**Compatibility rule:** additive fields may appear in a new minor version; a breaking
+change bumps the major version, and older minor versions stay importable
+(`parseReport` accepts `1.0`, `1.1`, `1.2` — newer fields simply arrive as absent/`null`).
+
 ## 1. Report object
 
 ```jsonc
@@ -140,3 +152,45 @@ Registry rules:
 
 Same URL + same `specCommit` ⇒ byte-identical report except `timestamp`, `meta.durationMs`
 and `meta.filesFetched[].ms`. This is what makes reports diffable and reproducible.
+
+## 6. Versioning and compatibility
+
+| Version | What changed | Importable by this build? |
+|---|---|---|
+| `1.0` | Base format: checks, capabilities, meta with `notice` | yes (new fields arrive as `null`/absent) |
+| `1.1` | `OBS-*` check-code namespace + `sourceRuleId` / `sourceSection` per check | yes |
+| `1.2` | `meta.networks` — declared-vs-checked accounting | yes (current) |
+
+Rules: **breaking change = major bump**; `schemaVersion` is validated against the build's
+`SUPPORTED_SCHEMA_VERSIONS`; exports survive an import→export round-trip byte-exactly
+(covered by `npm test`). The JSON Schema rejects unknown properties inside
+`checks` / `capabilities` / `meta`, so a corrupt or typo'd payload fails validation
+immediately (verified: a report with `status: "hacked"` is rejected by
+`ajv-cli validate`, exit 1).
+
+## 7. Provenance — who, which rule, which profile, what evidence
+
+Every report carries its own provenance; nothing needs to be taken on trust:
+
+| Question | Field | Example |
+|---|---|---|
+| Who formed the report? | `meta.checker` + `meta.checkerVersion` | `observatory-file-checks` / `1.0.0` |
+| Which rule does each check mirror? | `checks[].sourceRuleId` + `checks[].sourceSection` | `M2` + `§3.2, §3.3` (or `null` = no official counterpart) |
+| Which profile version? | `specCommit` | `b33d11b22326668f030ab7496083980b0b6fc5db` (see `docs/SPEC-COMMIT.txt`) |
+| What is the evidence? | `checks[].detail` + `meta.filesFetched[]` | observed URL / status / ms per file read |
+| What was actually audited? | `meta.networks` | `declared: 2, checked: 1` — a partial audit is labelled as one |
+| What does the format refuse to claim? | `meta.notice` | "The authoritative run is check_site.mjs." |
+
+## 8. Author's checks vs upstream checker results — the division
+
+- **`OBS-*` codes in this format are Observatory's own diagnostics.** They are produced
+  by the in-browser file-level engine (`site/checks.js`) and are *never* official
+  Open Agentic Web results.
+- **Official results exist only as output of `conformance/check_site.mjs`** (Node + Chrome).
+  This format does not embed them, does not rename them, and does not claim their authority.
+- The bridge between the two is explicit and per-check: `sourceRuleId` names the official
+  rule an Observatory check mirrors (or `null`), and `sourceSection` names the normative
+  spec section. The full mapping table lives in `docs/CHECK-CODES.md` (Part A = official,
+  Part B = Observatory).
+- `meta.notice` repeats the honesty scope inside every exported report, so the division
+  travels with the data.

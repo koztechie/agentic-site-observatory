@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "1.2",
+  "url": "http://127.0.0.1:18203/",
+  "timestamp": "2026-12-21T21:28:48.887Z",
+  "specCommit": "b33d11b22326668f030ab7496083980b0b6fc5db",
+  "checks": [
+    {
+      "code": "OBS-B1",
+      "id": "bridge.missing",
+      "sourceRuleId": null,
+      "sourceSection": null,
+      "status": "unverified",
+      "consequence": "Other agentic sites cannot call this site's actions even with consent — it is a read-only island.",
+      "detail": "no manifest",
+      "ms": 0
+    },
+    {
+      "code": "OBS-F1",
+      "id": "files.secrets",
+      "sourceRuleId": "F1",
+      "sourceSection": "§4",
+      "status": "unverified",
+      "consequence": "A leaked key in public files means anyone can spend the publisher's money; assume the publisher's operational security is weak elsewhere too.",
+      "detail": "no files to scan",
+      "ms": 0
+    },
+    {
+      "code": "OBS-M1",
+      "id": "manifest.missing",
+      "sourceRuleId": "M1",
+      "sourceSection": "§3.3",
+      "status": "unverified",
+      "consequence": "You cannot discover this site's agents by the spec's method — there is nothing published to read, so no conforming caller can start.",
+      "detail": "cross-origin read blocked — existence unknown",
+      "ms": 0
+    },
+    {
+      "code": "OBS-M2",
+      "id": "manifest.cors",
+      "sourceRuleId": "M2",
+      "sourceSection": "§3.2, §3.3",
+      "status": "unverified",
+      "consequence": "Your browser cannot read this site's manifest from your own site: cross-site discovery fails silently for every caller.",
+      "detail": "no manifest to read",
+      "ms": 0
+    },
+    {
+      "code": "OBS-M3",
+      "id": "manifest.invalid",
+      "sourceRuleId": "M3",
+      "sourceSection": "§3.3",
+      "status": "unverified",
+      "consequence": "The manifest is present but malformed — callers cannot resolve which network to load, so the site is unusable as a peer.",
+      "detail": "no manifest",
+      "ms": 0
+    },
+    {
+      "code": "OBS-N1",
+      "id": "network.parse",
+      "sourceRuleId": "N3",
+      "sourceSection": "§2, §3.3",
+      "status": "unverified",
+      "consequence": "The published network cannot be loaded — no agent from this site will ever run in a caller's browser.",
+      "detail": "no manifest",
+      "ms": 0
+    },
+    {
+      "code": "OBS-N2",
+      "id": "network.todo",
+      "sourceRuleId": null,
+      "sourceSection": null,
+      "status": "unverified",
+      "consequence": "The publisher shipped unfinished definitions: behavior described here may not exist yet. Treat every capability as provisional.",
+      "detail": "no files to scan",
+      "ms": 0
+    },
+    {
+      "code": "OBS-N3",
+      "id": "network.data_only",
+      "sourceRuleId": "N4",
+      "sourceSection": "§2, §2.2",
+      "status": "unverified",
+      "consequence": "The file references the publisher's machine: parts of the network will fail to resolve for everyone else.",
+      "detail": "no files to scan",
+      "ms": 0
+    },
+    {
+      "code": "OBS-N4",
+      "id": "network.grounded",
+      "sourceRuleId": "N10",
+      "sourceSection": "§6",
+      "status": "unverified",
+      "consequence": "The agents can talk but cannot do or read anything — answers will be unverifiable claims with no data behind them.",
+      "detail": "no manifest/network",
+      "ms": 0
+    },
+    {
+      "code": "OBS-N5",
+      "id": "network.peers",
+      "sourceRuleId": "N9",
+      "sourceSection": "§3.2",
+      "status": "unverified",
+      "consequence": "Partner calls will fail or be refused by the runtime; this site's own delegation to others is broken.",
+      "detail": "no network",
+      "ms": 0
+    },
+    {
+      "code": "OBS-R1",
+      "id": "runtime.absent",
+      "sourceRuleId": "R1",
+      "sourceSection": null,
+      "status": "unverified",
+      "consequence": "The site publishes data it cannot execute itself; expect partial behavior and no on-page consent flow.",
+      "detail": "cors-or-network at http://127.0.0.1:18203/runtime/index.js",
+      "ms": 19
+    },
+    {
+      "code": "OBS-S1",
+      "id": "site.https",
+      "sourceRuleId": "S2",
+      "sourceSection": "§3.2, §3.3",
+      "status": "warn",
+      "consequence": "Over plain HTTP anyone on the network can read and alter what agents exchange with this site. Do not call it with real data.",
+      "detail": "loopback http — allowed for local development",
+      "ms": 0
+    }
+  ],
+  "capabilities": [],
+  "meta": {
+    "checker": "observatory-file-checks",
+    "checkerVersion": "1.0.0",
+    "durationMs": 19,
+    "filesFetched": [
+      {
+        "path": "/agent-manifest.json",
+        "kind": "cors-or-network",
+        "status": null,
+        "ms": 24
+      },
+      {
+        "path": "/.well-known/agent-manifest.json",
+        "kind": "cors-or-network",
+        "status": null,
+        "ms": 35
+      }
+    ],
+    "networks": {
+      "declared": 0,
+      "checked": []
+    },
+    "notice": "File-level checks mirror the spec's Stage-1 logic. The authoritative run is check_site.mjs. Example: Cross-origin reads blocked by the browser — most checks UNVERIFIED, never silently promoted to pass."
+  }
+}

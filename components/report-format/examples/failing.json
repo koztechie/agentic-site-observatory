@@ -1,0 +1,175 @@
+{
+  "schemaVersion": "1.2",
+  "url": "http://127.0.0.1:18202/",
+  "timestamp": "2026-12-21T21:28:48.802Z",
+  "specCommit": "b33d11b22326668f030ab7496083980b0b6fc5db",
+  "checks": [
+    {
+      "code": "OBS-B1",
+      "id": "bridge.missing",
+      "sourceRuleId": null,
+      "sourceSection": null,
+      "status": "pass",
+      "consequence": "Other agentic sites cannot call this site's actions even with consent — it is a read-only island.",
+      "detail": "no actions declared — nothing to share",
+      "ms": 1
+    },
+    {
+      "code": "OBS-F1",
+      "id": "files.secrets",
+      "sourceRuleId": "F1",
+      "sourceSection": "§4",
+      "status": "pass",
+      "consequence": "A leaked key in public files means anyone can spend the publisher's money; assume the publisher's operational security is weak elsewhere too.",
+      "detail": "no key-shaped strings in 2 files",
+      "ms": 3
+    },
+    {
+      "code": "OBS-M1",
+      "id": "manifest.missing",
+      "sourceRuleId": "M1",
+      "sourceSection": "§3.3",
+      "status": "pass",
+      "consequence": "You cannot discover this site's agents by the spec's method — there is nothing published to read, so no conforming caller can start.",
+      "detail": "http://127.0.0.1:18202/agent-manifest.json",
+      "ms": 20
+    },
+    {
+      "code": "OBS-M2",
+      "id": "manifest.cors",
+      "sourceRuleId": "M2",
+      "sourceSection": "§3.2, §3.3",
+      "status": "pass",
+      "consequence": "Your browser cannot read this site's manifest from your own site: cross-site discovery fails silently for every caller.",
+      "detail": "read from foreign origin http://localhost",
+      "ms": 20
+    },
+    {
+      "code": "OBS-M3",
+      "id": "manifest.invalid",
+      "sourceRuleId": "M3",
+      "sourceSection": "§3.3",
+      "status": "pass",
+      "consequence": "The manifest is present but malformed — callers cannot resolve which network to load, so the site is unusable as a peer.",
+      "detail": "1 network(s), fields complete",
+      "ms": 20
+    },
+    {
+      "code": "OBS-N1",
+      "id": "network.parse",
+      "sourceRuleId": "N3",
+      "sourceSection": "§2, §3.3",
+      "status": "pass",
+      "consequence": "The published network cannot be loaded — no agent from this site will ever run in a caller's browser.",
+      "detail": "http://127.0.0.1:18202/broken.network.json",
+      "ms": 22
+    },
+    {
+      "code": "OBS-N2",
+      "id": "network.todo",
+      "sourceRuleId": null,
+      "sourceSection": null,
+      "status": "warn",
+      "consequence": "The publisher shipped unfinished definitions: behavior described here may not exist yet. Treat every capability as provisional.",
+      "detail": "2 TODO/FIXME marker(s) in published files",
+      "ms": 1
+    },
+    {
+      "code": "OBS-N3",
+      "id": "network.data_only",
+      "sourceRuleId": "N4",
+      "sourceSection": "§2, §2.2",
+      "status": "fail",
+      "consequence": "The file references the publisher's machine: parts of the network will fail to resolve for everyone else.",
+      "detail": "unresolved substitution: ${MODEL}",
+      "ms": 1
+    },
+    {
+      "code": "OBS-N4",
+      "id": "network.grounded",
+      "sourceRuleId": "N10",
+      "sourceSection": "§6",
+      "status": "fail",
+      "consequence": "The agents can talk but cannot do or read anything — answers will be unverifiable claims with no data behind them.",
+      "detail": "no MCP/action/coded tool reachable from any agent",
+      "ms": 1
+    },
+    {
+      "code": "OBS-N5",
+      "id": "network.peers",
+      "sourceRuleId": "N9",
+      "sourceSection": "§3.2",
+      "status": "pass",
+      "consequence": "Partner calls will fail or be refused by the runtime; this site's own delegation to others is broken.",
+      "detail": "no partner URLs",
+      "ms": 1
+    },
+    {
+      "code": "OBS-R1",
+      "id": "runtime.absent",
+      "sourceRuleId": "R1",
+      "sourceSection": null,
+      "status": "fail",
+      "consequence": "The site publishes data it cannot execute itself; expect partial behavior and no on-page consent flow.",
+      "detail": "not-found at http://127.0.0.1:18202/runtime/index.js",
+      "ms": 14
+    },
+    {
+      "code": "OBS-S1",
+      "id": "site.https",
+      "sourceRuleId": "S2",
+      "sourceSection": "§3.2, §3.3",
+      "status": "warn",
+      "consequence": "Over plain HTTP anyone on the network can read and alter what agents exchange with this site. Do not call it with real data.",
+      "detail": "loopback http — allowed for local development",
+      "ms": 0
+    }
+  ],
+  "capabilities": [
+    {
+      "agent": "solo",
+      "tool": "solo",
+      "kind": "front agent",
+      "description": "An agent with no tools at all.",
+      "arguments": null,
+      "argsSummary": "arguments not described in the published files",
+      "effect": {
+        "text": "effect not declared",
+        "cls": "eff-unknown"
+      },
+      "conditions": "invoked by a caller or another agent — no effect declared",
+      "source": "network.json#tools"
+    }
+  ],
+  "meta": {
+    "checker": "observatory-file-checks",
+    "checkerVersion": "1.0.0",
+    "durationMs": 31,
+    "filesFetched": [
+      {
+        "path": "/agent-manifest.json",
+        "kind": "ok",
+        "status": null,
+        "ms": 20
+      },
+      {
+        "path": "/broken.network.json",
+        "kind": "ok",
+        "status": null,
+        "ms": 22
+      }
+    ],
+    "networks": {
+      "declared": 1,
+      "checked": [
+        {
+          "name": "broken_net",
+          "frontMan": "solo",
+          "url": "http://127.0.0.1:18202/broken.network.json",
+          "status": "ok"
+        }
+      ]
+    },
+    "notice": "File-level checks mirror the spec's Stage-1 logic. The authoritative run is check_site.mjs. Example: Substitutions, missing grounding, no runtime — real failures."
+  }
+}

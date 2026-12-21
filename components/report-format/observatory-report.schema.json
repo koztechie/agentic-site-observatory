@@ -1,0 +1,143 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/koztechie/agentic-site-observatory/blob/main/components/report-format/observatory-report.schema.json",
+  "title": "Agentic Site Observatory report",
+  "description": "Machine-readable schema for an Observatory report (format v1.2). Validates exports produced by site/report.js and reports imported by parseReport(). Older exports (schemaVersion 1.0/1.1) are valid here too: fields added in 1.1/1.2 are optional. Strict: unknown properties are rejected inside checks/capabilities/meta so typos and corrupt payloads surface immediately.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "url", "timestamp", "specCommit", "checks", "capabilities", "meta"],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "enum": ["1.0", "1.1", "1.2"],
+      "description": "Format version. Breaking change = major bump; older minor versions stay importable."
+    },
+    "url": { "type": "string", "description": "Target URL the report was generated for." },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}",
+      "description": "ISO-8601 generation time (the only per-run field that differs between identical runs, together with timing metadata)."
+    },
+    "specCommit": {
+      "type": "string",
+      "description": "40-char cognizant-ai-labs/agentic-web commit the checks were written against (see docs/SPEC-COMMIT.txt)."
+    },
+    "checks": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/check" }
+    },
+    "capabilities": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/capability" }
+    },
+    "meta": { "$ref": "#/definitions/meta" }
+  },
+  "definitions": {
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "id", "status", "consequence"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^(OBS-)?[A-Za-z][A-Za-z0-9]{0,9}$",
+          "description": "Observatory's OWN check code (OBS-* namespace since 1.1). Bare codes only appear in legacy 1.0 exports. These are never official checker results."
+        },
+        "id": { "type": "string", "description": "Stable semantic id, e.g. manifest.cors." },
+        "sourceRuleId": {
+          "type": ["string", "null"],
+          "description": "Official Open Agentic Web checker rule this check mirrors (e.g. \"M2\"), or null when no official counterpart exists. The official results themselves are produced only by check_site.mjs and never embedded in this format."
+        },
+        "sourceSection": {
+          "type": ["string", "null"],
+          "description": "Normative spec section of that rule (e.g. \"§3.2, §3.3\"), or null."
+        },
+        "status": { "enum": ["pass", "fail", "warn", "unverified"] },
+        "consequence": { "type": "string", "description": "Plain-language meaning for a caller (what breaks if this fails)." },
+        "detail": { "type": ["string", "null"], "description": "Observed evidence for this check." },
+        "ms": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent", "tool", "kind", "description", "argsSummary"],
+      "properties": {
+        "agent": { "type": "string", "description": "Owning agent." },
+        "tool": { "type": "string", "description": "Tool/action name as the model sees it." },
+        "kind": { "type": "string", "description": "front agent | agent | site action | internal agent | partner network." },
+        "description": { "type": "string" },
+        "arguments": { "type": ["object", "null"], "description": "JSON-Schema subset, when published." },
+        "argsSummary": { "type": "string" },
+        "effect": {
+          "type": "object",
+          "required": ["text", "cls"],
+          "additionalProperties": false,
+          "properties": {
+            "text": { "type": "string", "description": "Publisher's declared effect, not verified by this format." },
+            "cls": { "type": "string", "description": "UI hint only; the renderer maps it through a local allowlist (eff-read|eff-write|eff-irr|eff-unknown)." }
+          }
+        },
+        "conditions": { "type": ["string", "null"], "description": "Who may call it, under what terms." },
+        "source": { "type": "string", "description": "Where the capability was observed (file#pointer)." }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checker", "checkerVersion", "filesFetched", "notice"],
+      "properties": {
+        "checker": {
+          "type": "string",
+          "description": "Provenance: which tool formed this report (observatory-file-checks)."
+        },
+        "checkerVersion": { "type": "string", "description": "Provenance: that tool's version." },
+        "durationMs": { "type": ["number", "null"], "minimum": 0 },
+        "filesFetched": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "kind"],
+            "properties": {
+              "path": { "type": "string" },
+              "kind": { "type": "string" },
+              "status": { "type": ["integer", "null"], "minimum": 0, "maximum": 599 },
+              "ms": { "type": ["number", "null"], "minimum": 0 }
+            },
+            "description": "Evidence base: every file read for this report and how it ended."
+          }
+        },
+        "networks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["declared", "checked"],
+          "properties": {
+            "declared": { "type": "integer", "minimum": 0, "description": "Networks declared in the manifest." },
+            "checked": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["status"],
+                "properties": {
+                  "name": { "type": ["string", "null"] },
+                  "frontMan": { "type": ["string", "null"] },
+                  "url": { "type": ["string", "null"] },
+                  "status": { "type": "string", "description": "ok | not-json | cors-or-network | timeout | not-found | http-error | too-large | budget | private-redirect | not loaded." }
+                }
+              },
+              "description": "Networks actually audited (this release: the first declared one only)."
+            }
+          },
+          "description": "Declared-vs-checked accounting: a partial audit is always labelled as one."
+        },
+        "notice": {
+          "type": "string",
+          "description": "Honesty scope; must not be removed from a report."
+        }
+      }
+    }
+  }
+}
