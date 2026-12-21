@@ -34,13 +34,21 @@ git push
 netlify deploy --dir site --prod --site-name agentic-site-observatory
 ```
 
-## Перевірка (робити перед етапами 37/54)
+## Перевірка (робити перед етапами 37/54 та ПІСЛЯ КОЖНОГО деплою manifest)
 
 ```bash
 for B in https://koztechie.github.io/agentic-site-observatory https://agentic-site-observatory.netlify.app; do
   curl -s -o /dev/null -w "%{http_code} " $B/agent-manifest.json
   curl -sI -H "Origin: https://x.example" $B/agent-manifest.json | grep -i access-control-allow-origin
 done
+# 3.5: manifest-узгодженість після кожного деплою (peer_policy/allowed_peers/імена):
+for B in https://koztechie.github.io/agentic-site-observatory https://agentic-site-observatory.netlify.app https://mp-guesthouse-partner.netlify.app; do
+  curl -s $B/agent-manifest.json | python3 -c "
+import json,sys; m=json.load(sys.stdin)
+print('$B'.split('//')[1][:40], '| note:', m['peer_policy']['note'][:60], '| peers:', len(m.get('allowed_peers',[])), '| name:', m['networks'][0]['name'])"
+done
+# очікувано: наш note згадує allowed_peers + згоду; партнер — allowed_peers + згоду;
+# жоден manifest не містить «Local agents and page-local actions only».
 ```
 
 ## Обмеження

@@ -30,7 +30,7 @@
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Local agents and page-local actions only."
+    "note": "Calls only the origins listed in allowed_peers, and only after the visitor agrees on the consent card. Every other action stays page-local; localhost entries exist for local development of the demo."
   },
   "agent_mcp": {
     "protocol": "observatory-agent-mcp/v1",
