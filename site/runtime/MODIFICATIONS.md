@@ -20,7 +20,8 @@
 **Як верифікувати повноту (і що решта — не чіпалася):**
 
 ```bash
-diff -r site/runtime /mnt/data/05_Хакатони/agentic-web/skills/agentify-website/runtime
+diff -r site/runtime <clone-of-agentic-web>/skills/agentify-website/runtime
+# (клон: git clone https://github.com/cognizant-ai-labs/agentic-web)
 # очікуваний результат: лише "ui.js ... відрізняються", 11 рядків різниці
 ```
 
