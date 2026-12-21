@@ -58,6 +58,12 @@ python3 -m http.server 8099 --directory site   # → http://localhost:8099/
 npm test                                        # 6/6 fixtures, no external repos needed
 ```
 
+**Requirements:** Node.js **22+** (pinned in `.nvmrc` / `package.json` `engines`;
+`nvm use` picks it up). The test suite is self-contained: vendored fixtures in
+`tests/fixtures/`, local-only HTTP servers, no API keys, no accounts, no
+absolute paths outside the repo — a plain `git clone` into an empty directory is
+enough for `npm test` to pass.
+
 For cross-origin reads of our agent files during local testing, use the spec
 repo's CORS server (`serve_site.mjs`, pinned commit in
 [`docs/SPEC-COMMIT.txt`](docs/SPEC-COMMIT.txt)); demo recipes for the full

@@ -5,6 +5,9 @@
   "type": "module",
   "description": "Know what an agentic website exposes, under what conditions, and what happens when you call it.",
   "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "node tests/run.mjs"
   }
