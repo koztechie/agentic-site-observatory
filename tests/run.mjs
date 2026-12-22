@@ -475,6 +475,47 @@ try {
   }
 }
 
+// --- stage 52: components/report-format is standalone and cannot drift ---
+{
+  const problems = [];
+  const comp = await import("../components/report-format/report-format.js");
+  const site = await import("../site/report.js");
+
+  // the published constants are one and the same
+  if (comp.SCHEMA_VERSION !== site.SCHEMA_VERSION) problems.push("SCHEMA_VERSION differs");
+  if (JSON.stringify(comp.SUPPORTED_SCHEMA_VERSIONS) !== JSON.stringify(site.SUPPORTED_SCHEMA_VERSIONS)) problems.push("SUPPORTED_SCHEMA_VERSIONS differs");
+  if (JSON.stringify(comp.CHECKER) !== JSON.stringify(site.CHECKER)) problems.push("CHECKER differs");
+  if (comp.NOTICE !== site.NOTICE) problems.push("NOTICE differs");
+
+  // behavioral equivalence on every example report (incl. the real run)
+  const exampleDir = fileURLToPath(new URL("../components/report-format/examples/", import.meta.url));
+  const files = ["passing.json", "failing.json", "partial-unverified.json", "real-production.json"];
+  for (const f of files) {
+    const text = await readFile(join(exampleDir, f), "utf8");
+    let a, b;
+    try { a = comp.serializeReport(comp.parseReport(text)); }
+    catch (e) { problems.push(`${f}: component rejected: ${e.message}`); continue; }
+    try { b = site.serializeReport(site.parseReport(text)); }
+    catch (e) { problems.push(`${f}: site rejected: ${e.message}`); continue; }
+    if (a !== b) problems.push(`${f}: component and site serialize differently`);
+    if (JSON.stringify(comp.reportForCompare(comp.parseReport(text))) !==
+        JSON.stringify(site.reportForCompare(site.parseReport(text)))) {
+      problems.push(`${f}: reportForCompare differs`);
+    }
+  }
+
+  // hostile input must fail identically in both copies
+  const hostile = JSON.stringify({ schemaVersion: "9.9" });
+  const msg = (mod) => { try { mod.parseReport(hostile); return null; } catch (e) { return e.message; } };
+  if (msg(comp) === null || msg(comp) !== msg(site)) problems.push("hostile-input rejection diverges");
+
+  // the component must stay dependency-free (no imports at all)
+  const src = await readFile(fileURLToPath(new URL("../components/report-format/report-format.js", import.meta.url)), "utf8");
+  if (/^\s*import\s/m.test(src)) problems.push("component gained an import statement — it must stand alone");
+  if (problems.length) { console.error("report-format component problems:", problems); process.exit(1); }
+  console.log(`report-format component in sync with the site across ${files.length} example reports`);
+}
+
 // --- stage 3.4: browser loading limits ---------------------------------------
 {
   const problems = [];

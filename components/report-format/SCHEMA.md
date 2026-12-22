@@ -24,8 +24,9 @@ check mirrors (or `null` when there is none). Official runs are `check_site.mjs`
 
 **Status: DRAFT contract.** The field set below is stable for the whole `1.x` line and is
 shipped with a machine schema — [`observatory-report.schema.json`](observatory-report.schema.json) —
-plus three real example reports in [`examples/`](examples/) (passing, failing,
-partial/unverified). A future `stable` declaration will only mean: no field has been
+plus four real example reports in [`examples/`](examples/) (passing, failing,
+partial/unverified — from the fixture suite — and `real-production`, a live
+network run against the public partner). A future `stable` declaration will only mean: no field has been
 renamed or removed within `1.x`.
 
 **Compatibility rule:** additive fields may appear in a new minor version; a breaking

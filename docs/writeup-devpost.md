@@ -57,8 +57,8 @@ the two claims.
 site is itself a conforming two-agent network: its manifest and network files are generated
 and validated with the spec repo's `build_network.mjs` (`--check` was our daily build test).
 The open report format is our own component: [`components/report-format/`](https://github.com/koztechie/agentic-site-observatory/tree/main/components/report-format)
-ships the human spec, a machine-readable JSON Schema, three real example reports and a
-hardened parser/serializer — hostile JSON rejected, export→import byte-exact, both under
+ships the human spec, a machine-readable JSON Schema, four real example reports (three
+fixtures plus a live-network run) and a standalone, hardened parser/serializer — hostile JSON rejected, export→import byte-exact, both under
 test). Zero dependencies: tests run from a fresh `git clone`; CI re-runs them plus
 JSON/secret/license checks on every push.
 
@@ -85,7 +85,7 @@ JSON/secret/license checks on every push.
   (2026-12-21, upstream pinned `b33d11b`).
 - **`npm test`: 12 fixtures + reproducibility + hostile-import + browser-limits — all green
   from a fresh clone**; CI enforces the same suite on every push.
-- Shipped: the open report format (schema v1.2 + JSON Schema + 3 real examples), six final
+- Shipped: the open report format (schema v1.2 + JSON Schema + 4 real examples), six final
   screenshots, a **1:53** demo video in our own voice, MIT/Apache-2.0 notices.
 
 **What we learned.**
@@ -146,7 +146,7 @@ the submission period opened (2026-11-11); no pre-existing project was carried o
 **Open source and reuse.** Original code is MIT; the bundled runtime Apache-2.0
 (modifications listed). The **report format is a standalone component** —
 [`components/report-format/`](https://github.com/koztechie/agentic-site-observatory/tree/main/components/report-format)
-ships schema v1.2, a machine-readable JSON Schema and three real example reports with a
+ships schema v1.2, a machine-readable JSON Schema and four real example reports with a
 hardened parser/serializer (hostile JSON rejected; export→import byte-exact, covered by
 tests). Reuse it right now: the format, the `OBS-*` ↔ official-rule mapping, the fixture
 harness and the whole site as a static template — no accounts, no backend, no keys.
