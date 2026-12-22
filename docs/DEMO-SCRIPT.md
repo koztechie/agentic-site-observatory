@@ -1,5 +1,8 @@
 # DEMO-SCRIPT — demo video scenario with timecodes (stages 44 + 7.4)
 
+> Frame-by-frame recording sheet (9 frames, 6-frame fallback):
+> [`VIDEO-STORYBOARD.md`](VIDEO-STORYBOARD.md) — canonical for the take.
+
 **Status:** rehearsal done 2026-12-20; **production branches verified** 2026-12-21
 (checklists 2.3 / 2.4 / 6.4). **Target duration: 1:45–1:55** (hard cap 2:00 —
 Judges are not required to watch beyond two minutes).
@@ -36,17 +39,12 @@ node skills/agentify-website/scripts/serve_site.mjs examples/guesthouse_agentifi
 Open `http://localhost:8099/` — same UI; local URLs in `DEMO-URL.md` §B.
 **No localhost appears in the main recording.**
 
-## Timecodes (target ≈1:52)
+## Timecodes — canonical: [`VIDEO-STORYBOARD.md`](VIDEO-STORYBOARD.md)
 
-| Time | Segment | On screen (production) | Speech (English, ≈2.5 w/s) |
-|---|---|---|---|
-| **0:00–0:12** | Hook | First screen of `gh.io` (empty state + «Try the partner site →») | «When an agent opens a website, it doesn't see a storefront — it sees files: a manifest, a network, capabilities. Here's an instrument that shows those files live.» (~27 w) |
-| **0:12–0:30** | Problem (caller-side need **by 0:20**) | Cursor to the URL field / example button | «A site's manifest declares its capabilities — but you can't see the full picture: what it exposes, who can call it, under what conditions, and what happens when another agent actually calls it. Conformance isn't trust; consent isn't safety — let's look at a live example.» (~42 w) |
-| **0:30–1:00** | **Live analysis + statuses** | 1) Click **«Try the partner site →»** → report streams in ~0.7 s: **12 checks · 12 passed** 2) Point at the summary line (**passed / failed / warned / unverified** categories) and a green **PASS** row: «if broken…» wording 3) Cards: **owner, arguments (`request: string (required)`), effect — none declared — conditions** 4) Gesture at **Download report (JSON)** | «One click — twelve checks stream live: twelve green. The summary splits every result — passed, failed, warned, unverified — and each row says what would break if it failed: PASS is green, FAIL red, WARN amber — like plain HTTP on localhost — UNVERIFIED grey: what files alone can't prove. These cards answer the integration question: who owns the tool, its arguments, its effect — undeclared here, honestly — and the conditions to call it.» (~66 w) |
-| **1:00–1:08** | **FAIL / UNVERIFIED example** | Paste `https://koztechie.github.io/nonexistent-xyz/` → **«No agent files published»**: red **FAIL** rows + **UNVERIFIED** | «Same page, an address without agent files: FAIL and UNVERIFIED — shown honestly, not hidden.» (~17 w) |
-| **1:08–1:32** | **Consent-gated call** | Back to the partner report → **«Call the partner site →»** → consent card (recipient, exact payload, effect, key routing) → pause → **Call partner** → raw answer with provenance `{origin, network, agent}` | «Now: what happens when you call it? The consent card shows the exact recipient, payload, effect and key routing — nothing is sent until I press Call. The answer is raw, with its provenance — site, network, agent. The model here is a deterministic mock — but the partner's network really loaded and ran in this browser.» (~58 w) |
-| **1:32–1:45** | Impact (cut to one phrase if needed) | Hold on the result card | «Every row is a consequence, every condition sits before the call, every consent is logged in the report. This is not a safety verdict — it's facts you can verify.» (~28 w) |
-| **1:45–1:52** | Close | Wide view of the page | «The report format is open — take it and reuse it. Code, docs and the checker are in the description. Thanks!» (~18 w) |
+The 9-frame breakdown (screen + speech + timecodes, total **≈1:52**) lives in
+the storyboard; speech lines and word counts are identical there. Frame 1 uses
+the stage-46 hook («Agentic sites already exist — but nobody can say what they
+actually expose.»); the core loop is frames 3–7.
 
 **Balance:** speech ≈246 w ≈99 s + machine ≈3 s (measured) + pauses ≈10 s →
 **≈112 s = 1:52** ✓ (inside 1:45–1:55, margin to 2:00).
@@ -91,4 +89,4 @@ production branches of every step verified 2026-12-21.
   Analyze → report **686 ms** → Show failures **26 ms** → consent **190 ms**
   (all 4 fields) → Call → answer **1354 ms** (388 chars,
   `consentLog [allowed, completed]`) — **total 2996 ms, 0 exceptions**.
-- `npm test` (**9 fixtures**) before every take; sequence of frames = this document.
+- `npm test` (**9 fixtures**) before every take; sequence of frames = [`VIDEO-STORYBOARD.md`](VIDEO-STORYBOARD.md).
