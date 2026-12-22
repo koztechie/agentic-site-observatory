@@ -12,7 +12,7 @@
 | Project URL (live site) | `https://koztechie.github.io/agentic-site-observatory/` |
 | Source code URL | `https://github.com/koztechie/agentic-site-observatory` |
 | Demo video URL | `https://youtu.be/RJscw3dNKAA` — **Public**, 1:53 (113.08 s), English, own voice; відкривається без входу (перевірено 2026-12-22) |
-| Screenshots | `docs/screenshots/01-report.png`, `02-capabilities.png`, `03-consent.png`, `04-partner-result.png` |
+| Screenshots | **Фінальний набір (етап 50):** `docs/screenshots/final-1-empty.png`, `final-2-stream.png`, `final-3-cards.png`, `final-4-consent.png`, `final-5-cross-site-result.png`, `final-6-report-banner.png` — усі 2560×1440, 300–446 КБ. **У форму (3–5 шт) рекомендовано:** final-2, final-3, final-4, final-5, final-6 (порожній стан final-1 — найменш інформативний). Історичні `01–04` — докази раннього етапу, у форму не завантажувати |
 | Reusable component link | `https://github.com/koztechie/agentic-site-observatory/tree/main/components/report-format` |
 | Testing notes | no account, no API key required — site runs fully in the browser |
 
