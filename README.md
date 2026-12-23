@@ -3,12 +3,19 @@
 **Agentic Site Observatory turns an agentic website's public declarations into inspectable evidence: what it exposes, who can call it, under which conditions, and what happens when another agent actually calls it.**
 
 **[Live demo](https://koztechie.github.io/agentic-site-observatory/)** ·
+**[Demo video (1:53)](https://youtu.be/RJscw3dNKAA)** ·
 **[Mirror](https://agentic-site-observatory.netlify.app)** ·
 **[GitHub](https://github.com/koztechie/agentic-site-observatory)** ·
+**[Report format](components/report-format/)** ·
 **[Docs](docs/)** ·
 **[License](LICENSE)**
 
 ![Agentic Site Observatory — a live report: 12 checks, 12 passed, with the honesty banner and OBS-* check codes](docs/screenshots/readme-hero.png)
+
+**Screenshots** (submission set, 2560×1440): [empty state](docs/screenshots/final-1-empty.png) ·
+[streaming checks](docs/screenshots/final-2-stream.png) · [capability cards](docs/screenshots/final-3-cards.png) ·
+[consent card](docs/screenshots/final-4-consent.png) · [cross-site result](docs/screenshots/final-5-cross-site-result.png) ·
+[report banner](docs/screenshots/final-6-report-banner.png)
 
 > **Status: competition beta — ready for public demonstration.** An entry for the
 > [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/) (submission deadline
