@@ -64,7 +64,7 @@ fixtures plus a live-network run) and a standalone, hardened parser/serializer �
 test). Zero dependencies: tests run from a fresh `git clone`; CI re-runs them plus
 JSON/secret/license checks on every push.
 
-**Challenges.**
+## Challenges
 
 - **Interop with a moving spec.** The profile changed during the build (0.2 → 0.3); we
   pinned exact commits (normative-at-start `e4a8727`, verified-with `b33d11b`) and mapped
@@ -76,7 +76,7 @@ JSON/secret/license checks on every push.
   multi-network audit (first declared network only, labelled `meta.networks`), and the
   demo's model is badged `MOCK LLM` while the invocation itself is real.
 
-**Accomplishments.**
+## Accomplishments
 
 - **All 187 sites listed in the spec's agentic-websites directory run through our report:**
   **184 (98%) produced a full 12-check report in a mean of 1.8 s**; **17 (9%) had at least
@@ -90,7 +90,7 @@ JSON/secret/license checks on every push.
 - Shipped: the open report format (schema v1.2 + JSON Schema + 4 real examples), six final
   screenshots, a **1:53** demo video in our own voice, MIT/Apache-2.0 notices.
 
-**What we learned.**
+## What we learned
 
 - **Conformance and readability are different axes** — a site can pass file-level checks
   while a foreign browser still cannot read its manifest; the UNVERIFIED state is what keeps
@@ -100,7 +100,7 @@ JSON/secret/license checks on every push.
 - **Determinism paid for itself:** byte-identical reports (except timing) turned every bug
   into a URL plus a diff.
 
-**What's next.**
+## What's next
 
 - Audit **all declared networks** and label deeper evaluation levels explicitly.
 - A real-model run with a visitor-provided key (our checker's `P2` INFO marks exactly this
@@ -137,7 +137,7 @@ a claim about the publisher beyond what the published files show.
 Built for this challenge from scratch — first commit **2026-12-19**, after
 the submission period opened (2026-11-11); no pre-existing project was carried over.
 
-**Concrete uses — one scenario per audience.**
+## Concrete uses — one scenario per audience
 
 1. **Site owner —** pre-flight your own URL before you ship: does the manifest resolve, can a
    foreign browser read it, is `front_man` valid, did a secret leak — each failure stated as
@@ -171,7 +171,7 @@ Report format: [components/report-format](https://github.com/koztechie/agentic-s
 Licenses: MIT (`LICENSE`) + Apache-2.0 (`site/runtime/LICENSE.txt`,
 `THIRD_PARTY_NOTICES.md`).
 
-**Verification (exact dates and versions).**
+## Verification (exact dates and versions)
 
 - Official checker — **PASS, 0 FAIL on all three public endpoints** (2026-12-21, pinned
   `b33d11b`); logs and per-INFO explanations: `docs/baseline/STAGE1-CHECKS.md`. One honest
