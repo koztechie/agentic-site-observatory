@@ -63,16 +63,17 @@ headless Chrome); SDK — 0; сторонніх origin у власному ко�
 «Financial or Preferential Support» стосується **Sponsor/Administrator =
 Cognizant/Devpost**, не партнерських безкоштовних кредитів для всіх).
 
-**Факти:** тестовий ваучер Otari був використаний для налаштування під час
-розробки й **вичерпаний**; **поточна демонстрація працює взагалі без ключа
-($0-режим, етап 39)** — жодних платних сервісів у роботі продукту.
+**Факти (уточнено учасником 2026-12-24):** **кредитів Otari не було й ніколи не було** — тестовий ваучер не активувався (спроба 18.12.2026 → «That voucher has been fully redeemed»), API Otari не використовувався жодного разу; **поточна демонстрація працює взагалі без ключа ($0-режим, етап 39)** — жодних платних сервісів чи отриманих переваг у роботі продукту. (Попередня редакція — «використаний і вичерпаний» — була хибною, виправлено за уточненням учасника.)
 
 **Готовий текст розкриття (вставити у writeup, етап 51):**
 
-> No paid services were used. The demo runs entirely without an LLM key
-> (deterministic mock router). A free trial credit offered to all registrants
-> by Otari was used during development for configuration testing and is now
-> exhausted; the product does not depend on it.
+> No paid services or credits. No financial or preferential support was used
+> for this project. The demo runs entirely without an LLM key (deterministic
+> mock router). The Otari credits offered to every registrant by the rules were
+> never obtained: the trial voucher could not be redeemed when first attempted
+> (18 December 2026), and the product does not depend on them.
+
+**(Текст вставлено у writeup і `devpost-description.md` 2026-12-24.)**
 
 **Джерело:** офіційні правила (живе читання 2026-12-20, розділи 4 «How To Enter»
 та «Financial or Preferential Support»); `docs/registration.md` (реєстрація 18.12).

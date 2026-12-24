@@ -41,6 +41,8 @@ Vanilla HTML/CSS/JavaScript on top of the spec's own browser `runtime` (Apache-2
 
 **What was created for this submission (within the contest period).** Everything except the bundled browser runtime, written from scratch in a linear history with no rewrites: the check engine with 12 `OBS-*` codes, the fetch layer, the capability-card parser, the deterministic report format and its open `components/report-format` component, the cross-site peer invocation, the site actions, the entire UI (states, consent card, quick answers, honesty banner), the two-agent network configuration (manifest, network, bridge), the fixture test suite with CI, and all documentation. The only third-party part is the spec's browser runtime — an Apache-2.0 upstream copy with four documented accessibility fixes (`site/runtime/MODIFICATIONS.md`), nothing else changed — plus its vendored bundles and the spec's example sites used as demo targets; none of this is presented as original work. Original code is MIT: zero npm dependencies, zero external fonts, images or SDKs.
 
+**No paid services or credits.** No financial or preferential support was used for this project. The demo runs entirely without an LLM key (deterministic mock router). The Otari credits offered to every registrant by the rules were never obtained: the trial voucher could not be redeemed when first attempted (18 December 2026), and the product does not depend on them.
+
 ## Challenges we ran into
 
 - **Interop with a moving spec.** The profile changed during the build (0.2 → 0.3); we pinned exact commits (normative-at-start `e4a8727`, verified-with `b33d11b`) and mapped every `OBS-*` code to the official rule it mirrors (`sourceRuleId`), so nothing is relabeled.
