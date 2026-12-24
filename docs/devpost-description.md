@@ -58,7 +58,7 @@ Vanilla HTML/CSS/JavaScript on top of the spec's own browser `runtime` (Apache-2
 
 **Verification (exact dates and versions).**
 
-- Official checker — **PASS, 0 FAIL on all three public endpoints** (2026-12-21, pinned `b33d11b`); logs and per-INFO explanations: `docs/baseline/STAGE1-CHECKS.md`. One honest INFO: `P2` real-model request skipped — no API key was set.
+- Official checker — **PASS, 0 FAIL on all three public endpoints** (2026-12-21, pinned `b33d11b`); logs and per-INFO explanations: `docs/baseline/STAGE1-CHECKS.md`. Two INFO entries are explained rather than hidden: `P2` real-model request skipped — no API key was set; we do not claim real-model inference was verified (the keyless mode is the documented default), and `P4` because every published action is read-only, so there is no irreversible action to ask about. Nothing unverified is reported as PASS.
 - Ecosystem run — **187/187** spec-directory sites through the production site (2026-12-22): `docs/baseline/agentic-websites-run-2026-12-22.jsonl`.
 - Spec pins: normative-at-start `e4a8727` vs verified-with `b33d11b` — `docs/SPEC-COMMIT.txt`.
 - Test suite — **`npm test`: 12 fixtures green** from a fresh clone (Node 22); CI re-runs it plus JSON/secret/license checks on every push.
