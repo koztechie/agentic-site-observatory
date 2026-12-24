@@ -1,0 +1,32 @@
+{
+  "site": {
+    "loaded": true,
+    "title": "Agentic Site Observatory",
+    "llmSettings": true,
+    "consoleClean": true
+  },
+  "keyless": {
+    "report": true,
+    "summary": "12 checks · 12 passed · 0 failed · 0 warned · 0 unverified · 529 ms"
+  },
+  "negative": {
+    "error": true,
+    "title": "No agent files published"
+  },
+  "consent": {
+    "shown": true
+  },
+  "partnerCall": {
+    "answer": true,
+    "detail": "{\"chars\":600,\"peer\":true,\"raw\":true}"
+  },
+  "export": "Report saved: observatory-report-mp-guesthouse-partner.netlify.app-2026-12-24.json",
+  "video": {
+    "plays": true,
+    "duration": 113.081,
+    "under2": true,
+    "loginWall": false,
+    "unavailable": false
+  },
+  "consoleErrors": []
+}
