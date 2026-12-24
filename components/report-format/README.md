@@ -1,9 +1,6 @@
 # Observatory Report Format
 
-The machine-readable report Agentic Site Observatory exports for any URL it audits —
-**open, deterministic, diffable**. This folder is the reusable component: the human spec,
-the machine schema, a **standalone reader/writer** and real example reports. No Observatory
-UI needed to consume it.
+The machine-readable report Agentic Site Observatory exports for any URL it audits — **open, deterministic, diffable**. This folder is the reusable component: the human spec, the machine schema, a **standalone reader/writer** and real example reports. No Observatory UI needed to consume it.
 
 | File | What it is |
 |---|---|
@@ -15,8 +12,7 @@ UI needed to consume it.
 | [`examples/partial-unverified.json`](examples/partial-unverified.json) | Report from the fixture suite: cross-origin reads blocked — mostly UNVERIFIED, never promoted to pass |
 | [`examples/real-production.json`](examples/real-production.json) | **A real network run**: our engine against the public partner site, 12/12 pass, captured 2026-12-22 |
 
-The three fixture examples are genuine outputs of `npm test`; the fourth is a genuine
-live-network run. Nothing here is hand-written.
+The three fixture examples are genuine outputs of `npm test`; the fourth is a genuine live-network run. Nothing here is hand-written.
 
 ## What a report looks like
 
@@ -35,8 +31,7 @@ Every check carries the observed fact, the consequence for a caller, and its pro
 }
 ```
 
-`status` is one of `pass | fail | warn | unverified` — an unverifiable fact stays
-`unverified`, never silently promoted.
+`status` is one of `pass | fail | warn | unverified` — an unverifiable fact stays `unverified`, never silently promoted.
 
 ## Integrate in ~20 lines
 
@@ -59,14 +54,11 @@ for (const c of report.checks.filter((c) => c.status !== "pass")) {
 const out = serializeReport(report);                          // canonical bytes again
 ```
 
-`parseReport` treats every import as untrusted: unknown schema versions, bad statuses,
-oversized payloads and wrong types all throw a human-readable `Error` — you never get a
-half-trusted object back.
+`parseReport` treats every import as untrusted: unknown schema versions, bad statuses, oversized payloads and wrong types all throw a human-readable `Error` — you never get a half-trusted object back.
 
 ## Use it from any tool (no code required)
 
-Validate a report you obtained (the site's **Download report (JSON)** button, or an export
-your own integration produced):
+Validate a report you obtained (the site's **Download report (JSON)** button, or an export your own integration produced):
 
 ```bash
 # with ajv-cli (any machine with Node):
@@ -93,20 +85,13 @@ diff <(jq 'del(.timestamp, .meta.durationMs, .meta.filesFetched[].ms, [.checks[]
 
 ## Guarantees and non-guarantees
 
-- **Guaranteed:** deterministic output (same URL + `specCommit` ⇒ byte-identical except
-  timing), import→export round-trip is byte-exact, `OBS-*` codes with per-check
-  `sourceRuleId`/`sourceSection` provenance, `meta.networks` declared-vs-checked honesty.
-- **Not guaranteed:** these are **file-level diagnostics**, not a conformance verdict and
-  not a security certificate. Official results come only from the spec repo's
-  `check_site.mjs`; this format never embeds them.
+- **Guaranteed:** deterministic output (same URL + `specCommit` ⇒ byte-identical except timing), import→export round-trip is byte-exact, `OBS-*` codes with per-check `sourceRuleId`/`sourceSection` provenance, `meta.networks` declared-vs-checked honesty.
+- **Not guaranteed:** these are **file-level diagnostics**, not a conformance verdict and not a security certificate. Official results come only from the spec repo's `check_site.mjs`; this format never embeds them.
 
 ## Versioning
 
-`1.0` → `1.1` (namespace + provenance fields) → `1.2` (`meta.networks`); additive within
-`1.x`, breaking = major bump, older minors stay importable. Details: `SCHEMA.md` §6.
+`1.0` → `1.1` (namespace + provenance fields) → `1.2` (`meta.networks`); additive within `1.x`, breaking = major bump, older minors stay importable. Details: `SCHEMA.md` §6.
 
 ## License
 
-Format documentation and the reference implementation: **MIT** (repository `LICENSE`).
-The browser engine that produces reports embeds upstream runtime code under
-**Apache-2.0** — see [`THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md).
+Format documentation and the reference implementation: **MIT** (repository `LICENSE`). The browser engine that produces reports embeds upstream runtime code under **Apache-2.0** — see [`THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md).

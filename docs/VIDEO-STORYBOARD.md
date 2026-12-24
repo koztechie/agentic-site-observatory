@@ -1,13 +1,8 @@
 # VIDEO-STORYBOARD — 9 frames, one page (stage 46)
 
-Source of truth for speech timing: `DEMO-SCRIPT.md`. This is the frame-by-frame
-recording sheet. **Total 1:52 ≤ 1:55** (hard cap 2:00). English, own voice,
-browser screen only — **no music, no third-party logos/materials** (official
-rules: video must not include third-party trademarks or copyrighted music).
+Source of truth for speech timing: `DEMO-SCRIPT.md`. This is the frame-by-frame recording sheet. **Total 1:52 ≤ 1:55** (hard cap 2:00). English, own voice, browser screen only — **no music, no third-party logos/materials** (official rules: video must not include third-party trademarks or copyrighted music).
 
-**Hook (stage 46):** «Агентні сайти вже є — але ніхто не може сказати, що вони
-реально відкривають» → **"Agentic sites already exist — but nobody can say what
-they actually expose."**
+**Hook (stage 46):** «Агентні сайти вже є — але ніхто не може сказати, що вони реально відкривають» → **"Agentic sites already exist — but nobody can say what they actually expose."**
 
 | # | Time | On screen | Say (English, ≈2.5 w/s) |
 |---|---|---|---|
@@ -21,21 +16,10 @@ they actually expose."**
 | 8 | **1:30–1:43** | **[Mandatory: «conformance ≠ trust»]** Hold on the report; the honesty banner «Conformance is not trust; consent is not safety» visible | «Every row is a consequence, every condition sits before the call, every consent is logged in the report. Conformance isn't trust; consent isn't safety — these are facts you can verify.» (30 w) |
 | 9 | **1:43–1:52** | Wide view of the page | «The report format is open — take it and reuse it. Code, docs and the checker are in the description. Thanks!» (18 w) |
 
-**Balance:** 244 w ≈ 98 s speech + machine ≈ 3 s (measured: analysis 686 ms,
-consent 190 ms, call → answer ~1.4 s) + pauses ≈ 11 s → **≈112 s = 1:52** ✓
-(inside 1:45–1:55, margin to 2:00).
+**Balance:** 244 w ≈ 98 s speech + machine ≈ 3 s (measured: analysis 686 ms, consent 190 ms, call → answer ~1.4 s) + pauses ≈ 11 s → **≈112 s = 1:52** ✓ (inside 1:45–1:55, margin to 2:00).
 
-**Mandatory-frame checklist:** live project in browser (1–7, the whole video is
-the real site) · consent card (7) · report with codes (4) · conformance ≠ trust
-(8) ✓ — all four present.
+**Mandatory-frame checklist:** live project in browser (1–7, the whole video is the real site) · consent card (7) · report with codes (4) · conformance ≠ trust (8) ✓ — all four present.
 
-**Fallback — 6 frames** (if recording runs long or a take goes wrong):
-merge **3+4+5 → one "report + cards" frame** and **8+9 → "conformance ≠ trust +
-close"** → frames: 1 hook · 2 problem · 3 report+codes+cards · 4 FAIL/UNVERIFIED
-example · 5 consent → call → provenance · 6 trust-phrase + close. Core loop and
-consent are never cut; if still long, cut frame 6's impact to one phrase:
-«Facts, not safety promises.»
+**Fallback — 6 frames** (if recording runs long or a take goes wrong): merge **3+4+5 → one "report + cards" frame** and **8+9 → "conformance ≠ trust + close"** → frames: 1 hook · 2 problem · 3 report+codes+cards · 4 FAIL/UNVERIFIED example · 5 consent → call → provenance · 6 trust-phrase + close. Core loop and consent are never cut; if still long, cut frame 6's impact to one phrase: «Facts, not safety promises.»
 
-**Hard rules (official video requirements):** < 2:00 · own voice, never AI ·
-browser footage only · YouTube **Public** · no music · no third-party
-trademarks/copyrighted material.
+**Hard rules (official video requirements):** < 2:00 · own voice, never AI · browser footage only · YouTube **Public** · no music · no third-party trademarks/copyrighted material.

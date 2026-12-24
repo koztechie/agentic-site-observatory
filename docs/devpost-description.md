@@ -2,183 +2,92 @@
 
 ## Inspiration
 
-Curated lists of agentic websites go stale the day they are published, the
-available conformance tooling is command-line, and nothing shows what a cross-site call will
-actually send before it happens. A public manifest declares capabilities — but not the full
-picture: which of those capabilities can really be called, under what conditions, and what a
-cross-site interaction will send and do. Conformance checkers answer pass/fail — they do not
-give a caller the day-to-day view needed to decide whether to connect.
+Curated lists of agentic websites go stale the day they are published, the available conformance tooling is command-line, and nothing shows what a cross-site call will actually send before it happens. A public manifest declares capabilities — but not the full picture: which of those capabilities can really be called, under what conditions, and what a cross-site interaction will send and do. Conformance checkers answer pass/fail — they do not give a caller the day-to-day view needed to decide whether to connect.
 
 ## What it does
 
-Paste any URL: the site reads the target's public agent files **in your
-browser** and streams a live report in about a second — what the site **declares**, what
-**can be invoked** (capability cards: arguments, owning agent, effect, conditions), under
-**which conditions** (`allowed_peers`, CORS, HTTPS), every row phrased as the consequence for
-a caller, with pass / fail / warn / unverified kept strictly apart. Wow moment: **one click,
-twelve checks stream live**. Then: the reverse *who can call this site* view; a **consent
-card** showing the exact recipient, payload, effect and key routing *before* you press
-**Call partner**; after the call, an answer tagged with provenance (`origin`/`network`/
-`agent`) — exportable as deterministic JSON. Workflow: `URL → discovery → checks → cards →
-consent → invocation → report`.
+Paste any URL: the site reads the target's public agent files **in your browser** and streams a live report in about a second — what the site **declares**, what **can be invoked** (capability cards: arguments, owning agent, effect, conditions), under **which conditions** (`allowed_peers`, CORS, HTTPS), every row phrased as the consequence for a caller, with pass / fail / warn / unverified kept strictly apart. Wow moment: **one click, twelve checks stream live**. Then: the reverse *who can call this site* view; a **consent card** showing the exact recipient, payload, effect and key routing *before* you press **Call partner**; after the call, an answer tagged with provenance (`origin`/`network`/ `agent`) — exportable as deterministic JSON. Workflow: `URL → discovery → checks → cards → consent → invocation → report`.
 
 ## Who it is for
 
-Primary: **owners and developers of agentic websites** — they publish the
-manifest and need to know what a visitor's agent will actually see. Secondary: **integration
-teams** deciding whether to connect a partner network, and **researchers/evaluators** who need
-portable evidence.
+Primary: **owners and developers of agentic websites** — they publish the manifest and need to know what a visitor's agent will actually see. Secondary: **integration teams** deciding whether to connect a partner network, and **researchers/evaluators** who need portable evidence.
 
 ## Two agents, one real site action
 
-The Observatory is itself a conforming two-agent
-network: a front **coordinator** greets the visitor and delegates audits to the **auditor**,
-which executes the grounded site action **`website_analyze_site`** — each check streams back
-as an event. The report comes from executing the action, not from canned model text.
+The Observatory is itself a conforming two-agent network: a front **coordinator** greets the visitor and delegates audits to the **auditor**, which executes the grounded site action **`website_analyze_site`** — each check streams back as an event. The report comes from executing the action, not from canned model text.
 
 ## Reproducible keyless demo vs your own model (BYOK)
 
-The default demo needs no account or
-key: agents run a **deterministic mock model**, badged `MOCK LLM — no real model`, so anyone
-can replay the whole flow (`keyAskedAnywhere=false`). For real inference, open **⚙ AI model
-settings** and paste your own key — stored only in your browser, sent only to the router you
-choose (checker's `P6` passes).
+The default demo needs no account or key: agents run a **deterministic mock model**, badged `MOCK LLM — no real model`, so anyone can replay the whole flow (`keyAskedAnywhere=false`). For real inference, open **⚙ AI model settings** and paste your own key — stored only in your browser, sent only to the router you choose (checker's `P6` passes).
 
 ## Real cross-site invocation — a separate statement about the model
 
-The cross-site call
-is **real**: the partner's network executes through the compatible runtime **in the visitor's
-browser**. What is mocked in the default mode is **the language model behind the agents**,
-not the invocation — with your own key the same flow drives a real model. The UI never blends
-the two claims.
+The cross-site call is **real**: the partner's network executes through the compatible runtime **in the visitor's browser**. What is mocked in the default mode is **the language model behind the agents**, not the invocation — with your own key the same flow drives a real model. The UI never blends the two claims.
 
 ## How we built it
 
-Vanilla HTML/CSS/JavaScript on top of the spec's own browser `runtime`
-(Apache-2.0, our modifications listed) — no framework, no backend, no proxy. The Observatory
-site is itself a conforming two-agent network: its manifest and network files are generated
-and validated with the spec repo's `build_network.mjs` (`--check` was our daily build test).
-The open report format is our own component: [`components/report-format/`](https://github.com/koztechie/agentic-site-observatory/tree/main/components/report-format)
-ships the human spec, a machine-readable JSON Schema, four real example reports (three
-fixtures plus a live-network run) and a standalone, hardened parser/serializer — hostile JSON rejected, export→import byte-exact, both under
-test). Zero dependencies: tests run from a fresh `git clone`; CI re-runs them plus
-JSON/secret/license checks on every push.
+Vanilla HTML/CSS/JavaScript on top of the spec's own browser `runtime` (Apache-2.0, our modifications listed) — no framework, no backend, no proxy. The Observatory site is itself a conforming two-agent network: its manifest and network files are generated and validated with the spec repo's `build_network.mjs` (`--check` was our daily build test). The open report format is our own component: [`components/report-format/`](https://github.com/koztechie/agentic-site-observatory/tree/main/components/report-format) ships the human spec, a machine-readable JSON Schema, four real example reports (three fixtures plus a live-network run) and a standalone, hardened parser/serializer — hostile JSON rejected, export→import byte-exact, both under test). Zero dependencies: tests run from a fresh `git clone`; CI re-runs them plus JSON/secret/license checks on every push.
 
 ## Challenges
 
-- **Interop with a moving spec.** The profile changed during the build (0.2 → 0.3); we
-  pinned exact commits (normative-at-start `e4a8727`, verified-with `b33d11b`) and mapped
-  every `OBS-*` code to the official rule it mirrors (`sourceRuleId`), so nothing is relabeled.
-- **CORS is an obstacle and evidence.** A foreign browser's inability to read a manifest is
-  itself a finding — so we never proxy around it; unreadable files become UNVERIFIED, never
-  a guessed verdict.
-- **Honest boundaries.** Browser-level checks cannot claim a full SSRF shield or a full
-  multi-network audit (first declared network only, labelled `meta.networks`), and the
-  demo's model is badged `MOCK LLM` while the invocation itself is real.
+- **Interop with a moving spec.** The profile changed during the build (0.2 → 0.3); we pinned exact commits (normative-at-start `e4a8727`, verified-with `b33d11b`) and mapped every `OBS-*` code to the official rule it mirrors (`sourceRuleId`), so nothing is relabeled.
+- **CORS is an obstacle and evidence.** A foreign browser's inability to read a manifest is itself a finding — so we never proxy around it; unreadable files become UNVERIFIED, never a guessed verdict.
+- **Honest boundaries.** Browser-level checks cannot claim a full SSRF shield or a full multi-network audit (first declared network only, labelled `meta.networks`), and the demo's model is badged `MOCK LLM` while the invocation itself is real.
 
 ## Accomplishments
 
-- **All 187 sites listed in the spec's agentic-websites directory run through our report:**
-  **184 (98%) produced a full 12-check report in a mean of 1.8 s**; **17 (9%) had at least
-  one FAIL**, 1 had a WARN, 27 contained UNVERIFIED rows, 2 were unreadable from the browser
-  and 1 timed out — **2,208 checks total: 2,138 pass, 21 fail, 1 warn, 48 unverified**
-  (raw log: `docs/baseline/agentic-websites-run-2026-12-22.jsonl`).
-- Official `check_site.mjs`: **PASS with 0 FAIL on all three public endpoints**
-  (2026-12-21, upstream pinned `b33d11b`).
-- **`npm test`: 12 fixtures + reproducibility + hostile-import + browser-limits — all green
-  from a fresh clone**; CI enforces the same suite on every push.
-- Shipped: the open report format (schema v1.2 + JSON Schema + 4 real examples), six final
-  screenshots, a **1:53** demo video in our own voice, MIT/Apache-2.0 notices.
+- **All 187 sites listed in the spec's agentic-websites directory run through our report:** **184 (98%) produced a full 12-check report in a mean of 1.8 s**; **17 (9%) had at least one FAIL**, 1 had a WARN, 27 contained UNVERIFIED rows, 2 were unreadable from the browser and 1 timed out — **2,208 checks total: 2,138 pass, 21 fail, 1 warn, 48 unverified** (raw log: `docs/baseline/agentic-websites-run-2026-12-22.jsonl`).
+- Official `check_site.mjs`: **PASS with 0 FAIL on all three public endpoints** (2026-12-21, upstream pinned `b33d11b`).
+- **`npm test`: 12 fixtures + reproducibility + hostile-import + browser-limits — all green from a fresh clone**; CI enforces the same suite on every push.
+- Shipped: the open report format (schema v1.2 + JSON Schema + 4 real examples), six final screenshots, a **1:53** demo video in our own voice, MIT/Apache-2.0 notices.
 
 ## What we learned
 
-- **Conformance and readability are different axes** — a site can pass file-level checks
-  while a foreign browser still cannot read its manifest; the UNVERIFIED state is what keeps
-  the report honest instead of optimistic.
-- **Showing the payload before the call changes the question** from "is this safe?" to
-  "do I accept these exact terms?" — consent became a readable, exportable artifact.
-- **Determinism paid for itself:** byte-identical reports (except timing) turned every bug
-  into a URL plus a diff.
+- **Conformance and readability are different axes** — a site can pass file-level checks while a foreign browser still cannot read its manifest; the UNVERIFIED state is what keeps the report honest instead of optimistic.
+- **Showing the payload before the call changes the question** from "is this safe?" to "do I accept these exact terms?" — consent became a readable, exportable artifact.
+- **Determinism paid for itself:** byte-identical reports (except timing) turned every bug into a URL plus a diff.
 
 ## What's next
 
 - Audit **all declared networks** and label deeper evaluation levels explicitly.
-- A real-model run with a visitor-provided key (our checker's `P2` INFO marks exactly this
-  gap — we do not claim it was verified).
+- A real-model run with a visitor-provided key (our checker's `P2` INFO marks exactly this gap — we do not claim it was verified).
 - Grow the report format with community feedback — issues and PRs on the repository.
 
 ## Built with
 
-[Open Agentic Web specification](https://github.com/cognizant-ai-labs/agentic-web)
-(pinned `b33d11b`) · its browser `runtime` (Apache-2.0) · `build_network.mjs` · our
-[report format component](https://github.com/koztechie/agentic-site-observatory/tree/main/components/report-format)
-(SCHEMA + JSON Schema + examples) · vanilla JavaScript, zero dependencies · GitHub Pages +
-Netlify mirror · optional LLM via **Otari** or **OpenRouter** on the visitor's own key
-(BYOK — the site never pays).
+[Open Agentic Web specification](https://github.com/cognizant-ai-labs/agentic-web) (pinned `b33d11b`) · its browser `runtime` (Apache-2.0) · `build_network.mjs` · our [report format component](https://github.com/koztechie/agentic-site-observatory/tree/main/components/report-format) (SCHEMA + JSON Schema + examples) · vanilla JavaScript, zero dependencies · GitHub Pages + Netlify mirror · optional LLM via **Otari** or **OpenRouter** on the visitor's own key (BYOK — the site never pays).
 
 ## How this differs from the official conformance checker
 
-Observatory is a **complement**,
-not a replacement: it provides file-level diagnostics *in the browser, for any URL, in
-seconds*, phrased as consequences for a caller, with a strict split of
-pass / fail / warn / unverified. Its check codes are its own (`OBS-*` namespace) and each
-check names the official rule it mirrors (`sourceRuleId` + spec section) — official
-conformance output is only ever `check_site.mjs` (Node + Chrome), which this site does not
-execute.
+Observatory is a **complement**, not a replacement: it provides file-level diagnostics *in the browser, for any URL, in seconds*, phrased as consequences for a caller, with a strict split of pass / fail / warn / unverified. Its check codes are its own (`OBS-*` namespace) and each check names the official rule it mirrors (`sourceRuleId` + spec section) — official conformance output is only ever `check_site.mjs` (Node + Chrome), which this site does not execute.
 
 ## This report is not a certificate
 
-*Conformance is not trust; consent is not safety.*
-Every report states facts, conditions and consequences only — never a safety verdict, never
-a claim about the publisher beyond what the published files show.
+*Conformance is not trust; consent is not safety.* Every report states facts, conditions and consequences only — never a safety verdict, never a claim about the publisher beyond what the published files show.
 
 ## Status: New
 
-Built for this challenge from scratch — first commit **2026-12-19**, after
-the submission period opened (2026-11-11); no pre-existing project was carried over.
+Built for this challenge from scratch — first commit **2026-12-19**, after the submission period opened (2026-11-11); no pre-existing project was carried over.
 
 ## Concrete uses — one scenario per audience
 
-1. **Site owner —** pre-flight your own URL before you ship: does the manifest resolve, can a
-   foreign browser read it, is `front_man` valid, did a secret leak — each failure stated as
-   the caller's consequence, i.e. exactly what to fix.
-2. **Agent-runtime developer —** capability cards (tool, argument schema, owning agent, effect,
-   conditions) plus the reverse *who can call this site* view: everything needed before wiring
-   a peer into your runtime.
-3. **Integration team —** confirm the partner's manifest loads from your origin, read the
-   consent card (exact payload, effect, key routing), make one gated test call, keep the
-   provenance-tagged answer as compatibility evidence.
-4. **Researcher / evaluator —** export the deterministic report (schema v1.2, pinned spec
-   commit, per-check `sourceRuleId`): diffable, archiveable evidence with a reproducible test
-   suite behind it.
+1. **Site owner —** pre-flight your own URL before you ship: does the manifest resolve, can a foreign browser read it, is `front_man` valid, did a secret leak — each failure stated as the caller's consequence, i.e. exactly what to fix.
+2. **Agent-runtime developer —** capability cards (tool, argument schema, owning agent, effect, conditions) plus the reverse *who can call this site* view: everything needed before wiring a peer into your runtime.
+3. **Integration team —** confirm the partner's manifest loads from your origin, read the consent card (exact payload, effect, key routing), make one gated test call, keep the provenance-tagged answer as compatibility evidence.
+4. **Researcher / evaluator —** export the deterministic report (schema v1.2, pinned spec commit, per-check `sourceRuleId`): diffable, archiveable evidence with a reproducible test suite behind it.
 
 ## Open source and reuse
 
-Original code is MIT; the bundled runtime Apache-2.0
-(modifications listed). The **report format is a standalone component** —
-[`components/report-format/`](https://github.com/koztechie/agentic-site-observatory/tree/main/components/report-format)
-ships schema v1.2, a machine-readable JSON Schema and four real example reports with a
-hardened parser/serializer (hostile JSON rejected; export→import byte-exact, covered by
-tests). Reuse it right now: the format, the `OBS-*` ↔ official-rule mapping, the fixture
-harness and the whole site as a static template — no accounts, no backend, no keys.
+Original code is MIT; the bundled runtime Apache-2.0 (modifications listed). The **report format is a standalone component** — [`components/report-format/`](https://github.com/koztechie/agentic-site-observatory/tree/main/components/report-format) ships schema v1.2, a machine-readable JSON Schema and four real example reports with a hardened parser/serializer (hostile JSON rejected; export→import byte-exact, covered by tests). Reuse it right now: the format, the `OBS-*` ↔ official-rule mapping, the fixture harness and the whole site as a static template — no accounts, no backend, no keys.
 
 ## Links
 
-Live demo: https://koztechie.github.io/agentic-site-observatory/ ·
-Mirror: https://agentic-site-observatory.netlify.app ·
-Repository: https://github.com/koztechie/agentic-site-observatory ·
-Report format: [components/report-format](https://github.com/koztechie/agentic-site-observatory/tree/main/components/report-format) (SCHEMA + JSON Schema + examples) ·
-Licenses: MIT (`LICENSE`) + Apache-2.0 (`site/runtime/LICENSE.txt`,
-`THIRD_PARTY_NOTICES.md`).
+Live demo: https://koztechie.github.io/agentic-site-observatory/ · Mirror: https://agentic-site-observatory.netlify.app · Repository: https://github.com/koztechie/agentic-site-observatory · Report format: [components/report-format](https://github.com/koztechie/agentic-site-observatory/tree/main/components/report-format) (SCHEMA + JSON Schema + examples) · Licenses: MIT (`LICENSE`) + Apache-2.0 (`site/runtime/LICENSE.txt`, `THIRD_PARTY_NOTICES.md`).
 
 ## Verification (exact dates and versions)
 
-- Official checker — **PASS, 0 FAIL on all three public endpoints** (2026-12-21, pinned
-  `b33d11b`); logs and per-INFO explanations: `docs/baseline/STAGE1-CHECKS.md`. One honest
-  INFO: `P2` real-model request skipped — no API key was set.
-- Ecosystem run — **187/187** spec-directory sites through the production site (2026-12-22):
-  `docs/baseline/agentic-websites-run-2026-12-22.jsonl`.
+- Official checker — **PASS, 0 FAIL on all three public endpoints** (2026-12-21, pinned `b33d11b`); logs and per-INFO explanations: `docs/baseline/STAGE1-CHECKS.md`. One honest INFO: `P2` real-model request skipped — no API key was set.
+- Ecosystem run — **187/187** spec-directory sites through the production site (2026-12-22): `docs/baseline/agentic-websites-run-2026-12-22.jsonl`.
 - Spec pins: normative-at-start `e4a8727` vs verified-with `b33d11b` — `docs/SPEC-COMMIT.txt`.
-- Test suite — **`npm test`: 12 fixtures green** from a fresh clone (Node 22); CI re-runs it
-  plus JSON/secret/license checks on every push.
+- Test suite — **`npm test`: 12 fixtures green** from a fresh clone (Node 22); CI re-runs it plus JSON/secret/license checks on every push.
 - Keyless demo rehearsed end-to-end in **≤1:55** (`docs/DEMO-SCRIPT.md`).
