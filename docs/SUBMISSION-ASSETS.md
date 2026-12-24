@@ -8,7 +8,8 @@
 |---|---|
 | Project title | `Agentic Site Observatory` |
 | Tagline | `Agentic Site Observatory turns an agentic website's public declarations into inspectable evidence: what it exposes, who can call it, under which conditions, and what happens when another agent actually calls it.` |
-| Description | `docs/writeup-devpost.md` (готовий English-текст, копіювати звідти) |
+| Description | **`docs/devpost-description.html`** — готовий HTML для поля Devpost (1555 слів, markdown уже конвертовано; джерело — `docs/writeup-devpost.md`, секція «Текст заявки») |
+| Testing instructions (якщо окреме поле) | `No account or API key required: open the live URL, press "Try the partner site", read the streaming report, open the consent card and make one gated test call — everything runs in the browser (static hosting, no backend, no proxy). To run the test suite: git clone, then npm test (Node 22, zero dependencies).` |
 | Project URL (live site) | `https://koztechie.github.io/agentic-site-observatory/` |
 | Source code URL | `https://github.com/koztechie/agentic-site-observatory` |
 | Demo video URL | `https://youtu.be/RJscw3dNKAA` — **Public**, 1:53 (113.08 s), English, own voice; відкривається без входу (перевірено 2026-12-22) |
