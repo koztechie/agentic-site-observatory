@@ -1,0 +1,36 @@
+{
+  "liveUrl": {
+    "loaded": true,
+    "title": "Agentic Site Observatory",
+    "exampleButton": "Try the partner site →",
+    "cookies": ""
+  },
+  "example": {
+    "reportReady": true,
+    "summary": "12 checks · 12 passed · 0 failed · 0 warned · 0 unverified · 413 ms"
+  },
+  "categories": "{\"pass\":true,\"warn\":false}",
+  "failExample": {
+    "errorShown": true,
+    "title": "No agent files published"
+  },
+  "consent": {
+    "shown": true,
+    "fields": "{\"recipient\":true,\"payload\":true,\"keyRouting\":true}"
+  },
+  "crossSite": {
+    "answerShown": true,
+    "provenance": "{\"chars\":600,\"hasPeer\":true,\"hasRaw\":true}"
+  },
+  "export": {
+    "status": "Report saved: observatory-report-mp-guesthouse-partner.netlify.app-2026-12-24.json"
+  },
+  "video": {
+    "plays": true,
+    "durationSec": 113.081,
+    "under2min": true,
+    "loginWall": false,
+    "unavailable": false
+  },
+  "consoleErrors": []
+}
