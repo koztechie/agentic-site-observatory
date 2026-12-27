@@ -12,11 +12,12 @@
 | Дата/час | 2026-12-21: 14:10 перший запуск; 14:32 після етапу 3.1; 15:25 після етапу 3.2 (OBS-*); **16:00 — фінальний production-прогін після деплою manifest-правки (етап 3.5): PASS/0 FAIL** (mirror-лог 15:25 чинний; partner-лог чинний — код партнера не змінювався) |
 | Node.js | v22.24.0 |
 | Chrome | Google Chrome 159.0.8154.112 (headless) |
-| OS | Linux 7.0.0-48-generic x86_64 |
+| OS | Linux 7.0.0-56-generic x86_64 (оновлено ядро до 27.12; на 21.12 було 7.0.0-48-generic) |
 | Upstream commit (checker) | `b33d11b` (clone чистий, крім задокументованих локальних правок `examples/guesthouse`) |
 | Latest upstream на момент тесту | `59efd72` (2026-12-20) — не використовувався тоді; **етап 54 (24.12) виконано**: актуальний upstream `287d599` прогнано окремим клоном — **PASS/0 FAIL** (`stage54-checksite-latest-upstream-2026-12-24.txt`); репо лишається закріпленим на `b33d11b`, 27.12 після фінального фіксу — PASS/0 FAIL (`stage-namespace-checksite-2026-12-27.txt`) |
-| Observatory commit | `d45cc55` |
-| `--local-site` | **НЕ використовувався** — усі три прогони проти публічних HTTPS URL |
+| Observatory commit | `d45cc55` на 21.12; **у фінальних прогонах 24–27.12 — поточний `main` (останній `f289dad`, 27.12)** |
+| `--local-site` | **НЕ використовувався** — усі прогони проти публічних HTTPS URL |
+| Фінальна верифікація (27.12) | `stage-final-{production,mirror,partner}-2026-12-27.txt` — **PASS, 0 FAIL/WARN на всіх трьох** після останнього виправлення namespace; плюс `stage-namespace-checksite-2026-12-27.txt` (production) |
 
 ## Результати (повні логи поруч, не лише слово PASS)
 
@@ -60,3 +61,16 @@ node conformance/check_site.mjs "https://mp-guesthouse-partner.netlify.app/"
 > inference was verified; the keyless mode is the documented default. `P4`
 > is INFO because every published action is read-only, so there is no
 > irreversible action to ask about. Nothing unverified is reported as PASS.
+
+## Інвентар повних логів (`docs/baseline/`)
+
+| Група файлів | Що зберігає |
+|---|---|
+| `stage1-{production,netlify-mirror,partner-public}.txt` + `STAGE1-CHECKS.md` | перші повні прогони 21.12 + середовище, причина/вплив кожного INFO, команда відтворення |
+| `stage54-checksite-2026-12-24.txt`, `stage54-checksite-latest-upstream-2026-12-24.txt` | Clean-machine QA 24.12: закріплений `b33d11b` **і** актуальний upstream `287d599` — PASS/0 FAIL |
+| `stage-final-{production,mirror,partner}-2026-12-27.txt`, `stage-namespace-checksite-2026-12-27.txt` | **фінальна** верифікація всіх трьох публічних URL після останнього фіксу — PASS/0 FAIL/WARN |
+| `STAGE54-CLEAN-QA.md`, `stage54-clean-profile-2026-12-24.json` | чистий профіль: 5/5 пунктів, повний демо-прогін, відео <2:00, обидва хости |
+| `stage57-selfqa-2026-12-24.json` | Self-QA Go/No-Go: 12/12, consent→600 chars, 0 console-помилок, відео 113.081 s |
+| `agentic-websites-run-2026-12-22.jsonl` | сирі результати прогону всіх **187 сайтів** spec-каталогу (2208 чеків) |
+| `cross-site-30.txt`, `partner-direction{1,2}-*.txt`, `observatory-stage1-pass.txt` | історичні докази крос-сайт виклику, partner-напрямків і першого Stage-1 PASS |
+| `phase2-demo.png`, `observatory-page.png` | візуальні контрольні точки (історичні; для подачі — `docs/screenshots/final-*` і `devpost/`) |
