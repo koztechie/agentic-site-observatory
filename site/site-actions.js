@@ -39,7 +39,9 @@ function readStateAction() {
     },
     execute: () => ({
       page: { title: document.title, url: location.href },
-      check_codes: [
+      // Official upstream checker codes (Part A of docs/CHECK-CODES.md), NOT
+      // Observatory's own OBS-* diagnostics (Part B + report.sourceRuleId).
+      official_check_codes: [
         { code: "S1", meaning: "the URL leads to a published agent-manifest.json" },
         { code: "M2", meaning: "public agent files are readable from another origin (CORS)" },
         { code: "M3", meaning: "each network entry has name, front_man and hocon" },
@@ -52,6 +54,7 @@ function readStateAction() {
         { code: "P6", meaning: "the visitor's key goes only to the model router" },
       ],
       caveats: [
+        "Code namespaces: official_check_codes are upstream check_site.mjs codes (Part A of docs/CHECK-CODES.md); Observatory's own report uses OBS-* diagnostics with sourceRuleId links (Part B) — never relabeled official results.",
         "Conformance is not trust: passing checks is a fact about files and behaviour, not a safety verdict.",
         "Consent is not safety: agreeing to a call records a decision, not a guarantee.",
       ],
