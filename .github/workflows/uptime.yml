@@ -1,0 +1,32 @@
+name: Judging uptime monitor
+
+# Stage 60: free liveness monitoring during the judging window (11-18 Jan 2027).
+# No secrets, no third-party account, no changes to the submitted site/.
+# A failed probe produces a GitHub error annotation + email/app notification
+# to the repository owner (GitHub scheduled workflows fire within ~5-30 min).
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe all three public hosts (HTTP 200 + CORS *)
+        run: |
+          set -e
+          for BASE in \
+            https://koztechie.github.io/agentic-site-observatory \
+            https://agentic-site-observatory.netlify.app \
+            https://mp-guesthouse-partner.netlify.app; do
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$BASE/agent-manifest.json")
+            ACAO=$(curl -sI -H "Origin: https://x.example" --max-time 20 "$BASE/agent-manifest.json" | tr -d '\r' | grep -ci 'access-control-allow-origin: \*' || true)
+            echo "$BASE -> $CODE  ACAO=$ACAO"
+            if [ "$CODE" != "200" ] || [ "$ACAO" != "1" ]; then
+              echo "::error::Uptime failure: $BASE (HTTP $CODE, ACAO=$ACAO) — check DEPLOY.md and switch the Devpost URL to the mirror if needed"
+              exit 1
+            fi
+          done
+          echo "all three public hosts respond 200 + ACAO *"
