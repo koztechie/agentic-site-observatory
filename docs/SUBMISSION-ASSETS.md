@@ -34,3 +34,8 @@
 - [ ] Live URL відкривається ✓ (щоденні деплої)
 - [ ] Repo публічний ✓
 - [ ] Останній перечит правил Devpost — 10.01 перед подачею (етап/checklist)
+
+## Підтвердження подачі (27 грудня 2026)
+
+- **SUBMITTED:** https://devpost.com/software/agentic-site-observatory — logged-out перевірка 27.12 (відео, 5 скріншотів, фінальний опис, усі лінки); деталі в `docs/baseline/SUBMISSION-CONFIRMED-2026-12-27.md`.
+
