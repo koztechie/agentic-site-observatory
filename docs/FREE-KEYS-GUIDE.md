@@ -19,17 +19,14 @@
 
 На https://koztechie.github.io/agentic-site-observatory/ для **кожного** провайдера (і сильнішої, і малої вільної моделі) пройти чотири сценарії: (а) привітання, (б) аналіз URL, (в) делегування `coordinator → auditor`, (г) пояснення помилки. Окремо перевірити Otari без грошей: коректне повідомлення про відсутність ключа/кредиту без падіння й без вигаданого PASS. Логи/скріншоти зберегти в `docs/baseline/` **без ключів у кадрі**.
 
-## Крок 3 — офіційний чекер із ключем (пункт 4 плану, може закрити P2 INFO)
+## Крок 3 — офіційний чекер із ключем (виправлено після живого прогону 27.12)
 
-`conformance/README.md` (рядки 146–165) підтримує префікс `CONFORMANCE_` для провайдерів, зокрема **OpenRouter** (`CONFORMANCE_OPENROUTER_API_KEY`, адреса `https://openrouter.ai`) і **Gemini** (`CONFORMANCE_GEMINI_API_KEY`, `https://generativelanguage.googleapis.com`). Тобто реальний модельний запит P2 можна перевірити **без Otari**:
+**Важливе уточнення (виправляє попередню обіцянку):** хоча `conformance/README.md` описує `CONFORMANCE_GEMINI_API_KEY` і `CONFORMANCE_OPENROUTER_API_KEY`, **закріплений чекер `b33d11b` для нашого поданого маніфесту бере ключ виключно під `byok_router` = `https://api.otari.ai/api/v1`** (`conformance/check_site.mjs:800–820`, `key_vault.mjs:55`). Живий прогін із реальним Gemini-ключем 27.12 дав **`Result: PASS`, 0 FAIL/WARN, але P2 лишився `INFO`: «skipped the real model request, since CONFORMANCE_OTARI_API_KEY is not set»** — лог `docs/baseline/stage-p2-gemini.txt` (0 ключів у файлі, sha256 `cd54331bbdca3ef1ceb33d604b92efa13bd585863a252e82805f5a020a91ea3b`).
 
-```bash
-cd /mnt/data/05_Хакатони/agentic-web
-CONFORMANCE_OPENROUTER_API_KEY="$OR_KEY" node conformance/check_site.mjs "https://koztechie.github.io/agentic-site-observatory/" > "/mnt/data/05_Хакатони/Open Agentic Web Challenge/docs/baseline/stage-p2-openrouter.txt" 2>&1
-grep -E "^(FAIL|WARN)|^Result:|P2" "/mnt/data/05_Хакатони/Open Agentic Web Challenge/docs/baseline/stage-p2-openrouter.txt" | head -10
-```
-
-Очікувано: `Result: PASS`, **0 FAIL/WARN**, P2 більше не «skipped … no key was set». Якщо так — оновити **лише текст** у формі Devpost до 11.01 18:00 Київ (дозволено Етапом 61 без шлюзу), зазначивши реальний прогон із вільною моделлю; **код і прод (`site/**`) не чіпати**.
+**Наслідок:** за чинної політики Етапу 61 (`site/**` заморожено) **P2 не можна закрити Gemini/Groq/OpenRouter-ключем** — потрібен саме Otari-ключ, якого не існує (FAQ 17.12: «No credits left»). Тому:
+- **не змінювати** `agent-manifest.json` і не заявляти P2 PASS у формі Devpost;
+- лишити P2 чесно поясненим як INFO (браузерний прогон із реальною моделлю можна перевірити окремо для себе через панель BYOK на сайті з Google/Groq/OpenRouter, але це **не** змінює офіційний P2);
+- якщо після 18.01.2027 колись змінити `byok_router` у маніфесті — лише за явним дозволом і повним шлюзом Етапу 54, тоді й `CONFORMANCE_GEMINI_API_KEY` / `CONFORMANCE_OPENROUTER_API_KEY` запрацюють для P2.
 
 ## Безпека й приватність (обов'язково)
 
