@@ -280,12 +280,22 @@ try {
   if (!sumAns.includes("unverified") || !sumAns.includes(String(brokenReport.checks.length))) {
     qaProblems.push("summary answer incomplete: " + sumAns.slice(0, 160));
   }
+  // Human-readable chat answers only: no raw JSON or stub artifacts.
+  for (const [kind, ans] of [["failures", failAns], ["call", callAns], ["summary", sumAns]]) {
+    if (typeof ans !== "string" || !ans.trim()) {
+      qaProblems.push(`${kind} answer must be a non-empty string`);
+      continue;
+    }
+    for (const needle of ['{"', "requestId", "mock summary"]) {
+      if (ans.includes(needle)) qaProblems.push(`${kind} answer must not contain ${needle}: ` + ans.slice(0, 160));
+    }
+  }
   if (qaProblems.length) {
     failed += 1;
     console.log("FAIL  quick answers");
     for (const p of qaProblems) console.log(`      ${p}`);
   } else {
-    console.log("ok    quick answers — failures quote OBS-N3/OBS-N4/OBS-R1 with consequences, call lists agents, summary counts");
+    console.log("ok    quick answers — failures quote OBS-N3/OBS-N4/OBS-R1 with consequences, call lists agents, summary counts, no raw JSON/stub artifacts");
   }
 
   if (capProblems.length) {
