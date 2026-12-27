@@ -349,6 +349,24 @@ try {
   mustThrow("oversized payload", "x".repeat(MAX_IMPORT_BYTES + 1), /too large/);
   mustThrow("checks over limit", JSON.stringify({ ...good, checks: Array.from({ length: 501 }, (_, i) => ({ code: "OBS-S1", id: "i" + i, status: "pass", consequence: "c", detail: null, ms: 1 })) }), /too long/);
 
+  // hostile code format, field types, meta.networks and unknown-field stripping
+  mustThrow("code as markup", JSON.stringify({ ...good, checks: [{ ...good.checks[0], code: 'OBS-<img src=x onerror=alert(1)>' }] }), /unexpected format/);
+  mustThrow("consequence wrong type", JSON.stringify({ ...good, checks: [{ ...good.checks[0], consequence: { evil: 1 } }] }), /consequence/);
+  mustThrow("detail wrong type", JSON.stringify({ ...good, checks: [{ ...good.checks[0], detail: ["x"] }] }), /detail/);
+  mustThrow("meta.networks wrong type", JSON.stringify({ ...good, meta: { ...good.meta, networks: "nope" } }), /meta\.networks: expected an object/);
+  mustThrow("meta.networks.declared wrong type", JSON.stringify({ ...good, meta: { ...good.meta, networks: { declared: "2", checked: [] } } }), /meta\.networks\.declared/);
+  mustThrow("meta.networks.checked too long", JSON.stringify({ ...good, meta: { ...good.meta, networks: { declared: 1, checked: Array.from({ length: 21 }, () => ({ status: "ok" })) } } }), /meta\.networks\.checked: too long/);
+  mustThrow("meta.filesFetched too long", JSON.stringify({ ...good, meta: { ...good.meta, filesFetched: Array.from({ length: 301 }, () => ({ path: "p" })) } }), /filesFetched too long/);
+
+  // unknown properties are dropped, never propagated from an untrusted import
+  try {
+    const withExtra = JSON.stringify({ ...good, injected: "evil", checks: [{ ...good.checks[0], onmouseover: "alert(1)" }], meta: { ...good.meta, stealth: true } });
+    const out = JSON.parse(serializeReport(parseReport(withExtra)));
+    if ("injected" in out || "stealth" in out.meta || "onmouseover" in out.checks[0]) {
+      importProblems.push("unknown fields survived import normalization");
+    }
+  } catch (e) { importProblems.push(`valid report with extra fields rejected: ${e.message}`); }
+
   // effect class allowlist
   if (effectClass('eff-read" onmouseover="alert(1)') !== "eff-unknown") {
     importProblems.push("effectClass passed an evil class through");
