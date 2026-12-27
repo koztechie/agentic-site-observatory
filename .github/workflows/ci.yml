@@ -22,7 +22,7 @@ jobs:
           node-version: 22
 
       # Zero dependencies: no npm install needed — the suite is self-contained.
-      - name: npm test (9 fixtures + reproducibility + safety + limits)
+      - name: npm test (12 fixtures + reproducibility + safety + limits + component equivalence)
         run: npm test
 
       - name: Validate JSON fixtures and published files
@@ -34,7 +34,7 @@ jobs:
             -print0 | xargs -0 -n1 node -e 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))'
           echo "all JSON files parse"
 
-      - name: Report JSON Schema validation (runs when schema.json is added)
+      - name: Report JSON Schema validation (machine schema + 4 examples)
         # components/report-format/SCHEMA.md is the human spec; the machine
         # schema + real example reports live next to it and are validated here.
         run: |
