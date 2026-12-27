@@ -89,4 +89,4 @@ production branches of every step verified 2026-12-21.
   Analyze → report **686 ms** → Show failures **26 ms** → consent **190 ms**
   (all 4 fields) → Call → answer **1354 ms** (388 chars,
   `consentLog [allowed, completed]`) — **total 2996 ms, 0 exceptions**.
-- `npm test` (**9 fixtures**) before every take; sequence of frames = [`VIDEO-STORYBOARD.md`](VIDEO-STORYBOARD.md).
+- `npm test` (**12 fixtures + safety/limits/equivalence checks**) before every take; sequence of frames = [`VIDEO-STORYBOARD.md`](VIDEO-STORYBOARD.md).

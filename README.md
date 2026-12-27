@@ -22,7 +22,7 @@
 > 11 January 2027) by [Eugene Kozlovsky (koztechie)](https://github.com/koztechie).
 > Confirmed by final tests: the official `check_site.mjs` returns **PASS on all three public
 > endpoints** ([logs + environment](docs/baseline/STAGE1-CHECKS.md)), the self-contained suite
-> passes **`npm test` 9/9 fixtures**, and the full demo runs **without any key or account**
+> passes **`npm test` 12/12 fixtures**, and the full demo runs **without any key or account**
 > ([rehearsed script](docs/DEMO-SCRIPT.md)).
 
 ## What it does
@@ -68,7 +68,7 @@
 
 - Official checker, three public endpoints — **PASS, 0 FAIL** each: primary, mirror, partner
   (full logs, environment and per-INFO explanations: [`docs/baseline/STAGE1-CHECKS.md`](docs/baseline/STAGE1-CHECKS.md)).
-- `npm test` — 9 fixtures + reproducibility + quick answers + capability cards + safe-report-import
+- `npm test` — 12 fixtures + reproducibility + quick answers + capability cards + safe-report-import + browser-loading limits + component equivalence
   (malicious JSON rejected, no HTML/handler creation) + UI regressions; self-contained in a fresh clone.
 - Keyless walkthrough from a clean browser profile: analyze → report → cards → consent → call →
   export ([`docs/DEMO-FALLBACKS.md`](docs/DEMO-FALLBACKS.md)).
@@ -82,7 +82,7 @@ The site is fully static — clone and serve the `site/` folder with any static 
 git clone https://github.com/koztechie/agentic-site-observatory
 cd agentic-site-observatory
 python3 -m http.server 8099 --directory site   # → http://localhost:8099/
-npm test                                        # 9/9 fixtures, no external repos needed
+npm test                                        # 12/12 fixtures, no external repos needed
 ```
 
 **Requirements:** Node.js **22+** (pinned in `.nvmrc` / `package.json` `engines`;

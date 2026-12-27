@@ -14,7 +14,7 @@
 | Chrome | Google Chrome 159.0.8154.112 (headless) |
 | OS | Linux 7.0.0-48-generic x86_64 |
 | Upstream commit (checker) | `b33d11b` (clone чистий, крім задокументованих локальних правок `examples/guesthouse`) |
-| Latest upstream на момент тесту | `59efd72` (2026-12-20) — **не використовувався**; перепін на нього/актуальний = етап 54 |
+| Latest upstream на момент тесту | `59efd72` (2026-12-20) — не використовувався тоді; **етап 54 (24.12) виконано**: актуальний upstream `287d599` прогнано окремим клоном — **PASS/0 FAIL** (`stage54-checksite-latest-upstream-2026-12-24.txt`); репо лишається закріпленим на `b33d11b`, 27.12 після фінального фіксу — PASS/0 FAIL (`stage-namespace-checksite-2026-12-27.txt`) |
 | Observatory commit | `d45cc55` |
 | `--local-site` | **НЕ використовувався** — усі три прогони проти публічних HTTPS URL |
 
