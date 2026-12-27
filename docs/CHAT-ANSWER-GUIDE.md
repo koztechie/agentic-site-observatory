@@ -30,3 +30,7 @@
 2. **Повний чистий прогін Етапу 54** (шлюз Етапу 61): свіжий профіль Chrome → 12/12 + картки + consent → крос-сайт 600 chars + експорт, 0 console-помилок; відео `RJscw3dNKAA` 113.081 s <2:00; обидва хости 200 + `ACAO *`; **офіційний `check_site.mjs` PASS/0 FAIL** на всіх трьох публічних endpoints (`docs/baseline/STAGE54-CLEAN-QA.md` як зразок).
 3. Деплой обох хостів (`docs/DEPLOY.md`), **sha256-паритет 6/6** локальний `main` = gh.io = Netlify, повторний `check_site` після деплою.
 4. Запис у `docs/DAILY.md` і `docs/RISKS.md` (дата, причина, diff, результат перевірок). **Відкат при будь-якому FAIL:** `git revert <commit>` → редеплой → повторний PASS; не лишати зламаний прод у період судження.
+
+## Залежний пункт 4 плану перемоги (MODIFICATIONS.md і твердження в заявці)
+
+**На 27.12.2026 оновлювати нічого:** factual diff `site/runtime` проти upstream `b33d11b` показує лише `ui.js` (**11 рядків +/-, 4 a11y-правки**), і саме це зафіксовано в `site/runtime/MODIFICATIONS.md` та в поданій заявці (`docs/devpost-description.md`, абзац «What was created for this submission»: *«four documented accessibility fixes … nothing else changed»*). Якщо пункт 2 колись буде впроваджено (після 18.01 або за явним зняттям Етапу 61), **тоді й лише тоді** додати новий запис у `site/runtime/MODIFICATIONS.md` і оновити текст заяви про кількість правок (до 11.01 18:00 Київ — у формі Devpost; пізніше — лише якщо дозволять правила), пройшовши шлюз Етапу 54/61.
