@@ -51,7 +51,7 @@ headless Chrome); SDK — 0; сторонніх origin у власному ко�
   (3 формальних збіги — `type="password"`, мініфікована змінна, заглушка
   `[REDACTED]` у вендорному бандлі).
 - Vaucher `.local/otari-voucher.md` — у `.gitignore`, поза трекінгом ✓.
-- `docs/registration.md` — інструкції без особистих даних учасника ✓.
+- `docs/baseline/SUBMISSION-CONFIRMED-2026-12-27.md` — підтвердження подачі без особистих даних учасника ✓.
 - Приватні/локальні файли поза репо: `plan-64-stages.md` (ignored),
   `.local/`, `PROMPT.md` (ignored) ✓.
 
@@ -76,4 +76,4 @@ Cognizant/Devpost**, не партнерських безкоштовних кр
 **(Текст вставлено у writeup і `devpost-description.md` 2026-12-24.)**
 
 **Джерело:** офіційні правила (живе читання 2026-12-20, розділи 4 «How To Enter»
-та «Financial or Preferential Support»); `docs/registration.md` (реєстрація 18.12).
+та «Financial or Preferential Support»); `docs/baseline/SUBMISSION-CONFIRMED-2026-12-27.md` (подача 27.12).
