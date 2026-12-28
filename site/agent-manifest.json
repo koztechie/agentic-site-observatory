@@ -20,7 +20,7 @@
   "llm_router": {
     "base_url": "browser://mock",
     "mock": true,
-    "byok_router": "https://api.otari.ai/api/v1"
+    "byok_router": "https://generativelanguage.googleapis.com/v1beta/openai"
   },
   "allowed_peers": [
     "http://localhost:8080",
