@@ -29,8 +29,8 @@ cd /mnt/data/05_Хакатони/agentic-web
 read -s -p "New Gemini key: " CONFORMANCE_GEMINI_API_KEY; echo
 export CONFORMANCE_GEMINI_API_KEY
 node conformance/check_site.mjs "https://koztechie.github.io/agentic-site-observatory/" \
-  | tee "/mnt/data/05_Хакатони/Open Agentic Web Challenge/docs/baseline/stage-p2-gemini-PASS.txt"
-grep -E "^(FAIL|WARN)|^Result:|P2" "/mnt/data/05_Хакатони/Open Agentic Web Challenge/docs/baseline/stage-p2-gemini-PASS.txt" | head -10
+  | tee "/mnt/data/05_Хакатони/Open Agentic Web Challenge/docs/baseline/stage-p2-gemini-503-2026-12-28.txt"
+grep -E "^(FAIL|WARN)|^Result:|P2" "/mnt/data/05_Хакатони/Open Agentic Web Challenge/docs/baseline/stage-p2-gemini-503-2026-12-28.txt" | head -10
 ```
 Очікувано: `Result: PASS`, **0 FAIL/WARN**, **P2 `PASS`** замість `INFO` (реальна модель прийняв запит). Після цього — і лише тоді — оновити текст у формі Devpost (дозволено до 11.01 18:00) і зняти P2-застереження з опису; `site/**` більше не чіпати.
 ## Безпека й приватність (обов'язково)
@@ -39,3 +39,5 @@ grep -E "^(FAIL|WARN)|^Result:|P2" "/mnt/data/05_Хакатони/Open Agentic W
 - Тримати ключ лише в `localStorage` браузера (visitor BYOK) або тимчасово в змінній shell-сесії для чекера; `site/checks.js` перевіряє `keyInUrls=0`, а FAQ 17.12 вимагає надсилати ключ відвідувача прямо провайдеру, ніколи на наш сервер.
 - Не витрачати реальні гроші: для OpenRouter брати лише `:free` моделі, для Google/Groq — лише безкоштовний тариф із лімітами; зупинитися при першому попередженні про платно.
 - Після перевірки за потреби видалити ключ із браузера (Settings → Clear setup) і з env-сесії (`unset OR_KEY`). Політика Етапу 61 і доступність хостів до 18.01 залишаються чинними.
+
+**Спроба 1 (28.12, із новим ключем автора): P2 ще НЕ закрито.** Ключ і сайт працюють коректно (`P1 PASS`, `P6 PASS`: ключ пішов лише на `generativelanguage.googleapis.com`), але жорстко задана в `key_vault.mjs:138` модель `models/gemini-3.8-flash` три рази поспіль відповіла **503 «This model is currently experiencing high demand»** → `Result: FAIL. Nothing failed, but the check couldn't make its one real model request … Try again later.` Лог без ключа: `docs/baseline/stage-p2-gemini-503-2026-12-28.txt`. Повторити ту саму команду через кілька хвилин/годин; якщо 503 триває — це зовнішній збій Gemini, а не дефект заявки (без ключа всі три endpoints лишаються `PASS/0 FAIL`).
